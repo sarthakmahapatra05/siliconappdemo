@@ -11,12 +11,7 @@ after the documentation-review fix pass, again after merging `decisions.md`'s
 v4.3 schema revision).** Every line number below was re-extracted fresh via
 `grep -n` against the current files, not patched by estimation.
 
-**⚠ Schema status:** the schema doc is v4.3, applying `decisions.md`'s
-Faculty Advisor Group restructuring, programs rebuild, and related changes
-(ADR-026–054) — **pending institute confirmation.** v4.2 (65 active tables)
-is what's actually been demo'd/discussed with the institute so far; v4.3
-(67 active tables) is the team's working next revision. Treat accordingly
-when a task session needs to know which is "current."
+**⚠ Schema status:** the schema doc's content (`SiliconInduction_DB_Schema_v4_2.md` — filename unchanged) is v4.3 as of 2026-07-24, applying `decisions.md`'s Faculty Advisor Group restructuring, programs rebuild, and related changes (ADR-026–054). **This is the actual mainline now — not a separate working revision.** (Corrected 2026-07-24 — this note previously said v4.3 was "the team's working next revision," separate from a v4.2 mainline; that was accurate right up until the merge happened the same day, and this note simply wasn't updated afterward, the same gap `_BRIEFING.md` had before it was caught.) **Still pending institute confirmation** — the institute hasn't explicitly signed off, but the team is proceeding rather than waiting (project owner's call, not a technical one). If institute feedback ever requires changes to `faculty_advisor_groups`/`programs`/etc., that's a real rework risk against everything built since this merge, not just a documentation update.
 
 **⚠️ Read this before using Section 3:** the PRD's `§5.x` and `§7.x`
 subsections are **not in numeric order in the physical file** — §5.18,
@@ -297,7 +292,7 @@ warning at the top of this document.*
 | §5.11 Admin Dashboard (React Vite, Staff Access Only) | 328–343 |
 | §5.12 Faculty Incharge & Advisor Dashboard | 344–361 |
 | §5.13 Guest User Access | 362–371 |
-| §5.14 AI Features (FUTURE, Phase 7) | 372–381 |
+| §5.14 AI Features (FUTURE, Phase 8 — corrected 2026-07-24, this section previously said Phase 7; PRD §10's own table has always had AI Features at Phase 8) | 372–381 |
 | §6.1 Technology Choices & Rationale | 382–407 |
 | §6.2 Deployment Architecture | 408–415 |
 | §6.3 Database Schema Overview | 416–434 |
