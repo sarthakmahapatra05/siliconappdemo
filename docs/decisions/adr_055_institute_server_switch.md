@@ -1,6 +1,6 @@
 # ADR-055: Switch to Institute-Provided Server (Supersedes ADR-003)
 
-**Status:** Decided 2026-07-26 — **partially specified, pending details from institute IT** (see Open Questions below; do not treat this as fully actionable until those are answered)
+**Status:** Decided 2026-07-26 — **partially specified, pending details from institute IT** (1 of 6 original open questions answered — server is in Bhubaneswar, likely near/on campus; specs, root access, OS, network policy, and dedicated-vs-shared status still pending, plus 2 new domain questions added the same day)
 **Deciders:** Debansu, Sarthak
 
 ## Context
@@ -87,15 +87,40 @@ wrong and rewriting twice costs more time than waiting for real numbers):
 
 ## Open Questions (blocking full re-plan, not blocking this ADR's existence)
 
-1. Server specs (CPU/RAM/storage)?
-2. Root/sudo access, or will IT manage some layers directly?
-3. OS?
-4. Outbound network policy — can the server reach Cloudflare's tunnel
-   service? Any firewall/proxy the team needs to know about?
-5. Physical location — on/near campus, or elsewhere?
-6. Is this a dedicated server for this project, or shared with other
-   institute workloads (affects the same "shared-host" resource
-   contention caveat `TAD.md` already carries for the Oracle VM)?
+**Q5 answered 2026-07-26: Bhubaneswar.** Good news, not just an answer —
+if this is on or near Silicon University's own campus, it's likely
+*better* latency to students/faculty than Oracle's Hyderabad region
+ever was (the whole reason Hyderabad was chosen over Mumbai in ADR-003
+was proximity to the institute). Still worth confirming whether it's
+literally on-campus or at a separate facility in the city, but not
+blocking.
+
+**Still open (1-4, 6), team to confirm with institute IT — optimal answer noted for each so it's clear what to push for, not just what's acceptable:**
+
+| # | Question | Optimal answer | Why it matters if less than optimal |
+|---|---|---|---|
+| 1 | Server specs (CPU/RAM/storage)? | ≥4 cores, ≥16GB RAM, ≥100GB storage — matches or approaches Oracle's 4 OCPU/24GB that `RECOVERY.md`'s Postgres tuning and the PRD's 1,000-2,000-concurrent-user target were sized against | Lower specs are workable (this is a college induction app, not enterprise SaaS) but need `RECOVERY.md`'s tuning parameters recalculated, not reused as-is — see Consequences above |
+| 2 | Root/sudo access? | Full root/sudo for the dev team, not IT-managed layers | Without it, Docker Compose as currently designed may not be deployable at all — this is close to a hard requirement for the plan as built, not a preference |
+| 3 | OS? | Ubuntu 22.04 or 24.04 LTS — every command in `manual_steps.md` already assumes this, zero rework needed | Any Debian-based distro needs only minor adjustment; anything else (RHEL/CentOS/Windows Server) is a real rework, not a minor one — flag immediately if this is the case, don't let it surface on Day 1 |
+| 4 | Outbound network policy? | Unrestricted outbound HTTPS (443) — this is all Cloudflare Tunnel needs, and it's rarely blocked even on restrictive institutional networks | If there's a mandatory outbound proxy the tunnel would need to route through, that's worth knowing now, not when the tunnel fails to establish |
+| 6 | Dedicated or shared? | Dedicated to this project | If shared with other institute workloads, that's the same resource-contention risk `TAD.md` already documents for the Oracle VM (which itself runs Postgres/Valkey/Bun/Strapi/Nginx/monitoring together) — now potentially compounded by unrelated institute systems too |
+
+**Domain name — added 2026-07-26, per project owner request, since an
+institute-owned server raises it naturally:**
+
+| # | Question | Optimal answer | Why it matters if less than optimal |
+|---|---|---|---|
+| 7 | Does the institute have an existing domain/subdomain convention they'd want this under (vs. the `siliconinduction.in` placeholder `manual_steps.md`/`RECOVERY.md` already use)? | Institute provides a real subdomain (e.g. `induction.<institute-domain>`) | If not, `siliconinduction.in` remains the working placeholder — not blocking, already the documented fallback |
+| 8 | Who manages DNS for that subdomain — does IT do a one-time CNAME delegation to Cloudflare and hand off, or does IT want to manage DNS/SSL themselves without Cloudflare in the loop? | One-time CNAME delegation, Cloudflare Tunnel architecture unchanged | If IT wants to manage DNS/SSL independently, that's a bigger architectural change — removes the zero-inbound-ports design `SACD.md` and `TAD.md` are built around, not just a domain-name swap |
+
+**What can proceed in parallel, regardless of when these come back**
+(added 2026-07-26): everything that doesn't require a running server —
+Session 10's Drizzle schema files, Session 9's `docker-compose.yml`/SQL
+scripts (with resource limits placeholdered, not guessed), Session 12's
+Auth backend code (testable locally before final deployment), and all
+Flutter/React UI work against the PRD §7 API contract. Only actual
+*deployment* and DNS finalization are blocked. See `SEVEN_DAY_PLAN.md`'s
+Day 1 for how this is being sequenced in practice.
 
 ## References
 

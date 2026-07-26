@@ -70,55 +70,79 @@ against the real endpoint the same day it lands, not left for later.
 
 **⚠ Updated 2026-07-26 (ADR-055):** Oracle Cloud is out — its credit-card
 signup requirement is a hard blocker neither developer can clear right
-now. Switching to an institute-provided server. **This changes Day 1's
-risk profile, not just its steps:** self-service Oracle signup was
-entirely within the team's own control; institute IT is not. If server
-access (specs, root/sudo, network policy — see ADR-055's Open Questions)
-doesn't come back fast, Day 1 slips, and this plan has no slack anywhere
-to absorb that. Treat contacting institute IT as the single most
-urgent action in the whole plan — more urgent than starting any code.
+now. Switching to an institute-provided server, confirmed physically in
+Bhubaneswar (likely near/on campus — possibly *better* latency than
+Oracle's Hyderabad region, not just a workaround). Specs, root access,
+OS, network policy, and dedicated-vs-shared status are still pending
+institute IT — see ADR-055's Open Questions for the full list and the
+optimal answer for each.
 
-*Nothing else can start meaningfully until this day's backend work
-lands — this is the one day where "parallel streams" mostly means
-"parallel setup," not parallel features.*
+**This changes Day 1's risk profile, not just its steps:** self-service
+Oracle signup was entirely within the team's own control; institute IT
+is not. **But this does NOT mean Day 1 is blocked end to end** — most of
+today's work has zero dependency on the server and should proceed right
+now, in parallel with the institute IT conversation, not wait for it.
+
+**PARALLEL-SAFE — proceed now, regardless of when server details land:**
+- Contact institute IT (see below) — this is the one urgent, time-boxed
+  action, but it doesn't consume either developer's full day.
+- Cloudflare account + Firebase project + Gemini key (`manual_steps.md`
+  Parts 1.3-1.5) — self-service, no credit card, unaffected by the
+  Oracle switch.
+- Session 9 in Claude Code: `docker-compose.yml`, `create_roles.sql`,
+  `column_privileges.sql`, `seed_staff.sql`, `.env.example` — write all
+  of this now. **Resource limits (Postgres `shared_buffers`, Valkey
+  `maxmemory`, container CPU/memory limits) get an explicit
+  `# PENDING — institute server specs, see ADR-055` placeholder instead
+  of a guessed number** — don't leave them silently wrong, mark them
+  visibly incomplete.
+- Session 10 in Claude Code: all 12 Drizzle schema files — purely code
+  against the schema doc, zero server dependency. This can occupy the
+  rest of today entirely if institute IT hasn't responded yet.
+- Any Session 12 (Auth) backend code that can be written and unit-tested
+  without a deployed server.
+
+**BLOCKED until server access confirmed — will be updated once details
+land, not assumed:**
+- Actually deploying the Docker Compose skeleton (`postgres`, `valkey`,
+  `pgbouncer` healthy — Session 9-D's checklist / `manual_steps.md`
+  Part 7, steps 1-7).
+- Running the first migration against a real database.
+- Finalizing `docker-compose.yml`'s resource limits and `RECOVERY.md`'s
+  Postgres tuning parameters (currently sized for Oracle's 4 OCPU/24GB —
+  do not reuse as-is once real specs arrive; recalculate).
+- Cloudflare Tunnel hostname finalization — domain name is still
+  pending too (ADR-055's Open Questions 7-8), separate from the compute
+  question.
 
 - **Morning, immediately, in parallel:**
-  - Person 1: **contact institute IT right now** for server access —
-    specs, root/sudo level, OS, and whether the server can reach
-    Cloudflare's tunnel service outbound (ADR-055's Open Questions,
-    all six). This replaces "Oracle account creation" as the
-    time-critical parallel task — same urgency, different target, but
-    now with a response time outside the team's control. Also do
-    Cloudflare account + Firebase project + Gemini key
-    (`manual_steps.md` Parts 1.3-1.5 — these are still self-service, no
-    credit card needed, unaffected by the Oracle switch) in the same
-    window.
-  - Person 2, same time: Session 9 in Claude Code — `docker-compose.yml`,
-    `create_roles.sql`, `column_privileges.sql`, `seed_staff.sql`,
-    `.env.example`. None of this needs the server to exist yet, only to
-    exist by the time it's deployed — **but don't finalize resource
-    limits (Postgres `shared_buffers`, Valkey `maxmemory`, etc.) until
-    real specs come back from IT; placeholder them clearly instead of
-    guessing.**
-- **Once server access is confirmed:** deploy the skeleton — `postgres`,
-  `valkey`, `pgbouncer` healthy first (Session 9-D's checklist /
-  `manual_steps.md` Part 7, steps 1-7 — Part 3's Oracle-specific steps no
-  longer apply, replaced by whatever institute IT's access process is).
-- **Afternoon:** Session 10 — all 12 Drizzle schema files (mechanical,
-  well-specified via `MASTER_REFERENCE_INDEX.md` line ranges — good fit
-  for the lighter-supervision stream slot; this doesn't depend on the
-  server either) + first migration once infra is live.
-- **Evening:** Session 11 — triggers (6) + seed data. Run the full
-  verification checklist: all 67 active tables exist, all roles/
-  privileges applied, health endpoint green.
+  - Person 1: **contact institute IT right now** — server specs,
+    root/sudo level, OS, outbound network policy, dedicated-vs-shared
+    (ADR-055's Open Questions 1-4, 6), plus the two domain questions
+    (7-8: institute subdomain vs. the `siliconinduction.in` placeholder,
+    and who manages DNS). Also do the parallel-safe account setup above
+    in the same window.
+  - Person 2, same time: start Session 9 + Session 10 (both fully
+    parallel-safe, per above) — there's a full day of real work here
+    regardless of institute IT's response time.
+- **Once server access is confirmed (today or later):** deploy the
+  skeleton, finalize resource limits against real specs, run the first
+  migration. This step's timing is now genuinely uncertain — see below.
+- **Session 11** (triggers + seed data) follows the same day server
+  access lands, not necessarily Day 1 itself if IT's response is slow.
 
 **If institute IT hasn't responded by midday:** don't wait passively —
 escalate through whatever channel gets a faster response (advisor,
-department head, whoever owns the IT relationship), and use the
-uncommitted time productively (more of Session 10's schema-file writing,
-which has zero dependency on the server). This is the one place in the
-plan where "keep working on something" and "the critical path is stalled"
-can both be true at once — don't let the first fact hide the second.
+department head, whoever owns the IT relationship), and keep working
+the parallel-safe list above. This is the one place in the plan where
+"keep working on something" and "the critical path is stalled" can both
+be true at once — don't let the first fact hide the second. **If server
+access lands after Day 1, Sessions 9-11's deployment steps (not the
+code-writing, which should already be done) shift to Day 2, compressing
+Auth into Day 2-3 instead of Day 2 alone** — a one-day slip here is
+absorbable if caught immediately; treat it as a decision point to
+re-confirm the rest of the week's schedule, not something to silently
+carry forward uncorrected.
 
 **End-of-day gate:** if this isn't done by end of Day 1, every following
 day's estimate shifts by the same amount — this is the one day with zero
