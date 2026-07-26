@@ -230,7 +230,13 @@ Dependencies: none (first feature)
 Repeat for: Auth, Campus Navigator, CMS/Modules, Announcements,
 Live Q&A, AttendX (+ Feedback Gate + Student Mentor Attendance),
 Clubs, Live Quiz, Admin Dashboard, Faculty Dashboard, Guest Access,
-Event Documents, Content Access Tracking, Induction Marks, App Feedback
+Event Documents, Content Access Tracking, Induction Marks, App Feedback,
+Anti-Ragging Reporting (16 features total as of v4.3 — see below)
+
+**For the actual day-by-day sequencing and parallel-stream assignment of
+all 16 features, see `SEVEN_DAY_PLAN.md`** (added 2026-07-24, once the
+project's timeline compressed from an estimated 9 weeks to 7 days) — this
+list is the complete feature inventory; that document is the schedule.
 
 **Note (v4.2, retargeted v4.3):** The "Announcements" feature entry now also covers
 `direct_messages` (Gap A — recipient_id retargeted to users(id), any
@@ -240,10 +246,11 @@ students, sourced from `students.faculty_advisor_group_id` — v4.3,
 ADR-029; was `faculty_advisories` in v4.2). No new feature or table was
 added — both changes extend existing tables — but the feature's schema
 line range and ADR list (ADR-020, ADR-021, ADR-029) should be included when this
-entry is built in Session 4. (Also new since v4.2: an "Anti-Ragging
-Reporting" feature exists as of v4.3 — antiragging_reports table,
-ADR-040/048/050 — not part of the 15-feature list above since it wasn't
-part of the original plan; add it as a 16th entry if/when it's scheduled.)
+entry is built in Session 4. (Also new since v4.2: "Anti-Ragging
+Reporting" — antiragging_reports table, ADR-040/048/050 — is now the
+16th feature, scheduled in `SEVEN_DAY_PLAN.md` Day 6; not part of the
+original 15-feature list since it postdates it, but no longer an
+if/when-scheduled item.)
 
 **Section 5 — ADR Index**
 ```

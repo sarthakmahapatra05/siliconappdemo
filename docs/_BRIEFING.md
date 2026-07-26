@@ -23,18 +23,29 @@ Claude account: Single Claude Pro account (institute-paid, confirmed
                  2026-07-19) — see Key Decisions below. Sessions 3-7 in
                  Claude Pro chat; Sessions 9-12 become Claude Code in a
                  repo once Session 7 finishes (tasks.md TRANSITION section).
-Active phase:   Phase 0 — Foundation (not yet started; Sessions 3-11 are
-                 documentation/infra setup, Session 12 is first real feature build).
+Timeline:       **7 days, full scope, no feature cut — see SEVEN_DAY_PLAN.md**
+                 (added 2026-07-24, supersedes the PRD §10 "9 weeks from
+                 Phase 0" estimate). Three parallel Claude Code streams
+                 (Backend/Infra, Flutter Mobile, Realtime+Dashboards).
+                 AttendX deliberately scheduled Days 3-5, not last —
+                 it's the highest-risk feature and needs time to fix
+                 issues the load test surfaces (Day 5), not zero slack
+                 on Day 7.
+Active phase:   Phase 0 — Foundation (not yet started; TRANSITION step
+                 complete — repo prepared, zipped, ready to push).
                  Sessions 3-7 complete (root files, MASTER_REFERENCE_INDEX.md,
                  TAD.md all 7 sections, SACD.md all 10 sections, all 18 ADR
-                 files — written 2026-07-24). Next: TRANSITION (repo
-                 creation, hand-off to Claude Code) then Session 9
-                 (Docker Compose + Oracle VM, per manual_steps.md).
+                 files — written 2026-07-24). Next: push the repo, open
+                 Claude Code, start Day 1 of SEVEN_DAY_PLAN.md (account/
+                 infra provisioning + Session 9 in parallel).
                  Note: ADR-026–054 (v4.3, decisions.md) do not yet have
                  standalone files — separate, not-yet-decided scope
                  question, not silently folded into Session 7.
 Blockers:       NONE (institute confirmation on v4.3 is outstanding, not
-                 blocking further build work — see decisions.md)
+                 blocking further build work — see decisions.md. Anti-
+                 Ragging Reporting's institute/policy-review need,
+                 ADR-040, is a separate outstanding item — see
+                 SEVEN_DAY_PLAN.md Day 6.)
 ```
 
 **decisions.md merge (2026-07-24):** a second work-stream, running in a

@@ -10,21 +10,27 @@ work.
 
 1. Read `docs/_BRIEFING.md` first — always-current project status,
    schema version, active phase, open decisions.
-2. For any schema or PRD question, use `docs/MASTER_REFERENCE_INDEX.md`
+2. **Read `docs/SEVEN_DAY_PLAN.md`** — the project is on a 7-day
+   compressed timeline (full scope, no feature cut), not the original
+   9-week estimate. Know which day and which stream (Backend/Infra,
+   Flutter Mobile, or Realtime+Dashboards) the current task belongs to
+   before starting it — this affects how much parallelism to expect and
+   which other work might be landing in `main` at the same time.
+3. For any schema or PRD question, use `docs/MASTER_REFERENCE_INDEX.md`
    to find the relevant line range in `docs/SiliconInduction_DB_Schema_v4_2.md`
    or `docs/SiliconInduction_PRD_v1_7.md` — don't read either whole file
    unless the task genuinely needs all of it. Both are large (schema doc
    ~2,000+ lines, PRD ~860 lines).
-3. For anything touching auth, permissions, or data access, read
+4. For anything touching auth, permissions, or data access, read
    `docs/SACD.md` before writing code — it's the single authoritative
    security reference (DB roles, column-level privileges, JWT, password
    hashing, AttendX security, content access control, guest security,
    API security).
-4. For "why is this table/column shaped this way," check
+5. For "why is this table/column shaped this way," check
    `docs/SCHEMA_DESIGN_DECISIONS.md` before assuming something is a
    mistake — several intentional 3NF violations and design choices are
    documented there with rationale.
-5. For business logic not visible as a single column (computed rules,
+6. For business logic not visible as a single column (computed rules,
    cross-table derivations), check `docs/BUSINESS_LOGIC.md`.
 
 ## Current schema status — read this before touching any table
@@ -95,6 +101,7 @@ docs/
 ├── SACD.md                             — security & access control (read before any auth/permissions work)
 ├── decisions.md                        — v4.3 restructuring log (ADR-026–054), pending institute confirmation
 ├── decisions/adr_*.md                  — standalone ADR files (ADR-001–025, except 008-014 which predate this list)
+├── SEVEN_DAY_PLAN.md                   — current build timeline (7 days, full scope) — supersedes PRD §10's duration/status columns
 ├── manual_steps.md                     — account setup + installation checklist (free-tier plan)
 ├── PRODUCTION_PLAN.md                  — Oracle VM + Cloudflare setup detail
 ├── RECOVERY.md                         — disaster recovery, Postgres tuning, Argon2id params
