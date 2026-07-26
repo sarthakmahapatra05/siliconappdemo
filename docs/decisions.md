@@ -19,6 +19,8 @@ point — that file wasn't available here to fix directly.
 
 *Continues the ADR convention from `SiliconInduction_DB_Schema_v4_2.md` §9 (last entry: ADR-021). This log starts at ADR-026. Baseline: schema v4.2 (2026-07-18).*
 
+**⚠ Merge status, added 2026-07-24 (later the same day as the renumbering above):** every decision in this file has since been fully merged into the mainline schema doc, PRD, context.md, tasks.md, `_GLOSSARY.md`, `_TRACKER.md`, `TAD.md`, `SCHEMA_DESIGN_DECISIONS.md`, `BUSINESS_LOGIC.md`, `_BRIEFING.md`, and `_MANIFEST.md` — not left as a separate, unapplied proposal. This file remains the detailed rationale record (the schema doc's §9 ADR Reference has only a condensed summary of each). **Still true:** the merge itself is pending institute confirmation (see `SEVEN_DAY_PLAN.md` and `_BRIEFING.md`'s Blockers line) — "merged into the mainline" and "confirmed by the institute" are two different things; only the first has happened.
+
 > ⚠ **Overall status: TESTING — not fully resolved.** Every ADR below is marked "Decided" in the sense that the team has settled on it internally, but none of it has been cross-verified with the institute yet. Applied to `SiliconInduction_DB_Schema_v4_3_TESTING.md` for review. Treat "Decided" here as "our working decision, pending institute confirmation" — not a green light to migrate production. See the Open Items list at the bottom for what's explicitly still outstanding, and treat anything touching Faculty Advisor Groups, the `programs` rebuild, or AttendX scoping as provisional until the institute has looked at it.
 
 **Session:** 2026-07-22 — Faculty Advisor Group restructuring, teacher role model, general schema changes, password management.
