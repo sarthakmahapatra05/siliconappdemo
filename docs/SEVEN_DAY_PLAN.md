@@ -68,31 +68,57 @@ against the real endpoint the same day it lands, not left for later.
 
 ### Day 1 — Foundation (the whole team's critical path)
 
+**⚠ Updated 2026-07-26 (ADR-055):** Oracle Cloud is out — its credit-card
+signup requirement is a hard blocker neither developer can clear right
+now. Switching to an institute-provided server. **This changes Day 1's
+risk profile, not just its steps:** self-service Oracle signup was
+entirely within the team's own control; institute IT is not. If server
+access (specs, root/sudo, network policy — see ADR-055's Open Questions)
+doesn't come back fast, Day 1 slips, and this plan has no slack anywhere
+to absorb that. Treat contacting institute IT as the single most
+urgent action in the whole plan — more urgent than starting any code.
+
 *Nothing else can start meaningfully until this day's backend work
 lands — this is the one day where "parallel streams" mostly means
 "parallel setup," not parallel features.*
 
 - **Morning, immediately, in parallel:**
-  - Person 1: push the repo, open Claude Code, start account/infra
-    provisioning (`manual_steps.md` Parts 1-5 — Oracle account, VM
-    creation, Cloudflare, Firebase, Gemini key). These have real
-    unavoidable wait times (account verification, VM provisioning, DNS
-    propagation) — start them **first**, before anything else, so they're
-    not blocking later in the day.
+  - Person 1: **contact institute IT right now** for server access —
+    specs, root/sudo level, OS, and whether the server can reach
+    Cloudflare's tunnel service outbound (ADR-055's Open Questions,
+    all six). This replaces "Oracle account creation" as the
+    time-critical parallel task — same urgency, different target, but
+    now with a response time outside the team's control. Also do
+    Cloudflare account + Firebase project + Gemini key
+    (`manual_steps.md` Parts 1.3-1.5 — these are still self-service, no
+    credit card needed, unaffected by the Oracle switch) in the same
+    window.
   - Person 2, same time: Session 9 in Claude Code — `docker-compose.yml`,
     `create_roles.sql`, `column_privileges.sql`, `seed_staff.sql`,
-    `.env.example`. None of this needs the VM to exist yet, only to
-    exist by the time it's deployed.
-- **Once the VM is up:** deploy the skeleton — `postgres`, `valkey`,
-  `pgbouncer` healthy first (Session 9-D's checklist / `manual_steps.md`
-  Part 7, steps 1-7).
+    `.env.example`. None of this needs the server to exist yet, only to
+    exist by the time it's deployed — **but don't finalize resource
+    limits (Postgres `shared_buffers`, Valkey `maxmemory`, etc.) until
+    real specs come back from IT; placeholder them clearly instead of
+    guessing.**
+- **Once server access is confirmed:** deploy the skeleton — `postgres`,
+  `valkey`, `pgbouncer` healthy first (Session 9-D's checklist /
+  `manual_steps.md` Part 7, steps 1-7 — Part 3's Oracle-specific steps no
+  longer apply, replaced by whatever institute IT's access process is).
 - **Afternoon:** Session 10 — all 12 Drizzle schema files (mechanical,
   well-specified via `MASTER_REFERENCE_INDEX.md` line ranges — good fit
-  for the lighter-supervision stream slot) + first migration once infra
-  is live.
+  for the lighter-supervision stream slot; this doesn't depend on the
+  server either) + first migration once infra is live.
 - **Evening:** Session 11 — triggers (6) + seed data. Run the full
   verification checklist: all 67 active tables exist, all roles/
   privileges applied, health endpoint green.
+
+**If institute IT hasn't responded by midday:** don't wait passively —
+escalate through whatever channel gets a faster response (advisor,
+department head, whoever owns the IT relationship), and use the
+uncommitted time productively (more of Session 10's schema-file writing,
+which has zero dependency on the server). This is the one place in the
+plan where "keep working on something" and "the critical path is stalled"
+can both be true at once — don't let the first fact hide the second.
 
 **End-of-day gate:** if this isn't done by end of Day 1, every following
 day's estimate shifts by the same amount — this is the one day with zero

@@ -29,8 +29,11 @@ of re-deriving it.*
 
 ### Deployment Stack Summary
 ```
-Compute:      Oracle Cloud ARM VM — 4 OCPU/24GB, Hyderabad (ap-hyderabad-1)
-              [corrected 2026-07-19 from Mumbai — see context.md §19]
+Compute:      Institute-provided server [changed 2026-07-26, ADR-055 —
+              was Oracle Cloud ARM VM (4 OCPU/24GB/Hyderabad); Oracle's
+              credit-card signup requirement was a hard blocker. Specs/
+              OS/access/network policy pending institute IT — do not
+              assume the old specs transfer]
 Runtime:      Docker Compose
 Database:     PostgreSQL 16-alpine (silicon_app)
 Pool:         PgBouncer, transaction mode, 500 client → 20 real connections
@@ -569,13 +572,13 @@ now scoped to all 18 missing files, not just the original 8, per
 _BRIEFING.md Q-1 resolved 2026-07-24).*
 
 ```
-ADR-001: SIC not email [PENDING FILE — context.md §9]
-ADR-002: Biometric removed [PENDING FILE — context.md §9]
-ADR-003: Oracle Cloud VM not college server, Hyderabad region [PENDING FILE — context.md §9, §19]
-ADR-004: Valkey not Redis [PENDING FILE — context.md §9]
-ADR-005: Firebase Storage not S3/Drive [PENDING FILE — context.md §9]
-ADR-006: Password reset deferred [PENDING FILE — context.md §9]
-ADR-007: Biometric hash never stored [PENDING FILE — context.md §9]
+ADR-001: SIC not email [FILE: decisions/adr_001_auth_username.md]
+ADR-002: Biometric removed [FILE: decisions/adr_002_biometric_drop.md]
+ADR-003: Oracle Cloud VM not college server, Hyderabad region [FILE: decisions/adr_003_oracle_cloud_vm.md — SUPERSEDED by ADR-055, 2026-07-26]
+ADR-004: Valkey not Redis [FILE: decisions/adr_004_valkey_not_redis.md]
+ADR-005: Firebase Storage not S3/Drive [FILE: decisions/adr_005_firebase_storage.md]
+ADR-006: Password reset deferred [FILE: decisions/adr_006_password_reset_deferred.md]
+ADR-007: Biometric hash never stored [FILE: decisions/adr_007_no_biometric_hash.md]
 ADR-008: users split (CTI pattern) [FILE: decisions/adr_008.md]
 ADR-009: [FILE: decisions/adr_009.md]
 ADR-010: Developer role flag [FILE: decisions/adr_010.md — SUPERSEDED by ADR-015]
@@ -583,17 +586,17 @@ ADR-011: [FILE: decisions/adr_011.md]
 ADR-012: Configurable dispute window [FILE: decisions/adr_012.md]
 ADR-013: [FILE: decisions/adr_013.md]
 ADR-014: qna_boards model [FILE: decisions/adr_014.md]
-ADR-015: Staff user type (supersedes ADR-010) [PENDING FILE — context.md §18.5, §18.10]
-ADR-016: student_field_edit_permissions removed [FILE: schema doc §9, line 2015]
-ADR-017: event_schedules/event_instances removed [FILE: schema doc §9, line 2016]
-ADR-018: question_answers/question_answer_votes activated [FILE: schema doc §9, line 2017]
-ADR-019: attendx_sessions.chk_session_mode added [FILE: schema doc §9, line 2018]
-ADR-020: direct_messages.recipient_id retargeted [FILE: schema doc §9, line 2019]
-ADR-021: announcements advisory_group (Gap B) [FILE: schema doc §9, line 2020]
-ADR-022: AI model — Gemini 3.5 Flash [FILE: schema doc §9, line 2021; _BRIEFING.md Key Decisions]
-ADR-023: Hosting platform — free tier only [FILE: schema doc §9, line 2022; _BRIEFING.md Key Decisions]
-ADR-024: uq_one_official_answer constraint added [FILE: schema doc §9, line 2023]
-ADR-025: trg_student_mentors_revoke_grants added [FILE: schema doc §9, line 2024 — reworked same day into trg_fa_group_mentor_revoke_grants, see ADR-026]
+ADR-015: Staff user type (supersedes ADR-010) [FILE: decisions/adr_015_staff_user_type.md]
+ADR-016: student_field_edit_permissions removed [FILE: decisions/adr_016_student_field_edit_removed.md; schema doc §9, line 2015]
+ADR-017: event_schedules/event_instances removed [FILE: decisions/adr_017_event_schedules_removed.md; schema doc §9, line 2016]
+ADR-018: question_answers/question_answer_votes activated [FILE: decisions/adr_018_question_answers_activated.md; schema doc §9, line 2017]
+ADR-019: attendx_sessions.chk_session_mode added [FILE: decisions/adr_019_chk_session_mode.md; schema doc §9, line 2018]
+ADR-020: direct_messages.recipient_id retargeted [FILE: decisions/adr_020_direct_messages_retargeted.md; schema doc §9, line 2019]
+ADR-021: announcements advisory_group (Gap B) [FILE: decisions/adr_021_announcements_advisory_group.md; schema doc §9, line 2020]
+ADR-022: AI model — Gemini 3.5 Flash [FILE: decisions/adr_022_gemini_model.md; schema doc §9, line 2021; _BRIEFING.md Key Decisions]
+ADR-023: Hosting platform — free tier only [FILE: decisions/adr_023_free_tier_hosting.md; schema doc §9, line 2022; _BRIEFING.md Key Decisions]
+ADR-024: uq_one_official_answer constraint added [FILE: decisions/adr_024_official_answer_constraint.md; schema doc §9, line 2023]
+ADR-025: trg_student_mentors_revoke_grants added [FILE: decisions/adr_025_mentor_revocation_trigger.md; schema doc §9, line 2024 — reworked same day into trg_fa_group_mentor_revoke_grants, see ADR-026]
 ADR-026: faculty_advisor_groups replaces faculty_advisories+student_mentors [FILE: schema doc §9, line 2025 — full rationale in decisions.md]
 ADR-027: FK by id not group_name [FILE: schema doc §9, line 2026]
 ADR-028: Reassignment history in role_change_audit [FILE: schema doc §9, line 2027]
@@ -623,7 +626,15 @@ ADR-051: chk_session_mode relaxed for group-within-event [FILE: schema doc §9, 
 ADR-052: Live Quiz/QnA group-wise reporting only [FILE: schema doc §9, line 2051]
 ADR-053: programs.parent_id dropped [FILE: schema doc §9, line 2052]
 ADR-054: events.location_id renamed [FILE: schema doc §9, line 2053]
+ADR-055: Switch to institute-provided server, supersedes ADR-003 [FILE: decisions/adr_055_institute_server_switch.md; schema doc §9, line 2054 — partially specified, pending institute IT details]
 ```
+
+**Note (updated 2026-07-26 — this whole block was previously stale for
+ADR-001–007, ADR-015, and ADR-016–025):** all of those were marked
+`[PENDING FILE]` or `[FILE: schema doc §9 only]` here despite Session 7
+(2026-07-24) having already written standalone files for every one of
+them. This index simply wasn't updated after Session 7 landed — fixed
+now, along with adding ADR-055 and marking ADR-003 superseded.
 
 **Note:** ADR-026–054 originated in a separate chat thread's `decisions.md`
 (schema v4.3, applied there to `SiliconInduction_DB_Schema_v4_3_TESTING.md`)

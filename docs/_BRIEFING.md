@@ -41,8 +41,16 @@ Active phase:   Phase 0 — Foundation (not yet started; TRANSITION step
                  Note: ADR-026–054 (v4.3, decisions.md) do not yet have
                  standalone files — separate, not-yet-decided scope
                  question, not silently folded into Session 7.
-Blockers:       NONE (institute confirmation on v4.3 is outstanding, not
-                 blocking further build work — see decisions.md. Anti-
+Blockers:       **YES — institute IT server details (specs, access, OS,
+                 network policy — ADR-055's Open Questions).** This is a
+                 real blocker on Day 1 of SEVEN_DAY_PLAN.md, unlike the
+                 items below: Docker Compose can't be meaningfully
+                 deployed, and Postgres/Valkey tuning can't be trusted,
+                 until these come back. Contact institute IT immediately
+                 if not already done — this is now the most time-critical
+                 open item in the whole project.
+                 (Separately, not blocking: institute confirmation on
+                 v4.3 is still outstanding — see decisions.md. Anti-
                  Ragging Reporting's institute/policy-review need,
                  ADR-040, is a separate outstanding item — see
                  SEVEN_DAY_PLAN.md Day 6.)
@@ -131,7 +139,7 @@ Corrected/updated entries from earlier template versions are marked.*
 |---|---|---|---|
 | Auth identifier | Username (SIC — opaque, never parsed) | Institute-seeded, consistent across batch | ADR-001 |
 | Biometric | Removed | Not needed at institute scale, unreliable hardware | ADR-002 |
-| Compute | Oracle Cloud ARM VM, **Hyderabad (ap-hyderabad-1)** | Free forever, 4 core/24GB. **Corrected 2026-07-19** — was Mumbai, based on an incorrect belief the institute was in Pune; institute is Bhubaneswar, Odisha, and Hyderabad is ~525km closer. See context.md §19. | ADR-003 |
+| Compute | ~~Oracle Cloud ARM VM~~ → **Institute-provided server** (2026-07-26) | Oracle's credit-card signup requirement was a hard blocker — neither developer has one, and asking the institute for one doesn't fit the 7-day timeline. Compute layer only; specs/access/network policy pending institute IT — see ADR-055's Open Questions. | ADR-003 (superseded), ADR-055 |
 | Cache/nonce store | Valkey 9 (not Redis) | Same protocol, Linux Foundation, free — self-hosted, never a paid managed cache. Confirmed 2026-07-19: project is 100% free tier. | ADR-004 |
 | File storage | Firebase Cloud Storage, **Mumbai (asia-south1)** | No egress fees, direct download, free tier. Region kept at Mumbai even after the VM moved to Hyderabad — Google Cloud has no Hyderabad region; Mumbai/Delhi(asia-south2) are the only two India options, Mumbai is closer. Deliberate mixed-region setup, not an inconsistency. | ADR-005 |
 | Password reset | Deferred (forgot-password/email flow only) | No SMTP provisioned yet, staff-initiated reset is the fallback. Password *change* (logged-in, old→new) needs no token table — stateless endpoint, see BUSINESS_LOGIC.md §1.1. | ADR-006 |
@@ -199,9 +207,14 @@ Corrected/updated entries from earlier template versions are marked.*
 ## 🏗️ Deployment Stack (reference)
 
 ```
-Compute:      Oracle Cloud ARM VM — 4 OCPU / 24GB / Hyderabad (ap-hyderabad-1)
-              [corrected 2026-07-19 — was Mumbai, see context.md §19]
-Runtime:      Docker Compose (all services)
+Compute:      Institute-provided server [changed 2026-07-26 — was Oracle
+              Cloud ARM VM (4 OCPU/24GB/Hyderabad); Oracle's credit-card
+              signup requirement was a hard blocker. Specs/OS/access/
+              network policy pending institute IT — see ADR-055. Do NOT
+              assume the old 4 OCPU/24GB figures transfer to the new
+              server until confirmed.]
+Runtime:      Docker Compose (all services) [assumes root/sudo access on
+              the new server — unconfirmed, see ADR-055 Open Questions]
 Database:     PostgreSQL 16-alpine (named volume /data/pg)
 Pool:         PgBouncer (transaction mode, 500→20)
 Cache/Nonce:  Valkey 9-alpine (Redis-compatible, self-hosted, free —

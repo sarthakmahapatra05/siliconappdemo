@@ -494,7 +494,7 @@ reference.
 |---|---|---|
 | ADR-001 | SIC (username) not email as auth identifier | Decided |
 | ADR-002 | Biometric verification removed from AttendX | Decided |
-| ADR-003 | Oracle Cloud VM not college server (Hyderabad region — corrected 2026-07-19, was Mumbai) | Decided |
+| ADR-003 | Oracle Cloud VM not college server (Hyderabad region — corrected 2026-07-19, was Mumbai) | **SUPERSEDED by ADR-055** (2026-07-26 — Oracle's credit-card signup requirement turned out to be a hard blocker; switching to an institute-provided server. See ADR-055 for the full record, including the open questions on server specs/access still pending institute IT.) |
 | ADR-004 | Valkey 9 not Redis/Dragonfly/KeyDB | Decided |
 | ADR-005 | Firebase Storage not S3/Google Drive | Decided |
 | ADR-006 | Password reset via email deferred | Decided |

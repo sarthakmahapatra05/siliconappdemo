@@ -606,7 +606,18 @@ become **Claude Code sessions working directly in that repo**.
 
 ---
 
-## SESSION 9 — Infrastructure: Docker Compose + Oracle VM
+## SESSION 9 — Infrastructure: Docker Compose + Institute Server (was "Oracle VM" — see ADR-055, 2026-07-26)
+
+**⚠ Not yet fully reworked for the server switch — flagging rather than
+guessing.** Oracle Cloud is out (credit-card signup blocker, ADR-055);
+switching to an institute-provided server. This session's Docker Compose
+content below is still accurate for *what* gets containerized — that
+doesn't change. What needs re-verification once institute IT provides
+server details: resource limits (this session's scripts assumed Oracle's
+4 OCPU/24GB), and whatever access process replaces Oracle's console
+(SSH key setup, etc., wherever this session references it). See
+`SEVEN_DAY_PLAN.md` Day 1 and `ADR-055`'s Open Questions for what's
+still pending.
 
 **Goal:** Running Docker Compose with all services healthy on Oracle VM.
 

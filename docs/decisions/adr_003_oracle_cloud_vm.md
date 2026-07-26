@@ -1,6 +1,6 @@
 # ADR-003: Oracle Cloud VM Not College Server (Hyderabad Region)
 
-**Status:** Decided (region corrected 2026-07-19 — was Mumbai)
+**Status:** SUPERSEDED by ADR-055 (2026-07-26) — see that ADR. Kept here for the historical reasoning; do not build against this decision anymore.
 **Deciders:** Debansu, Sarthak
 
 ## Context
@@ -33,7 +33,12 @@ it wasn't caught sooner.
   the kind of shared-infrastructure risk during a single, high-stakes
   induction-day event that a self-hosted, self-controlled deployment
   avoids. Also means the project stops working the moment the student
-  developers graduate and lose institute server access.
+  developers graduate and lose institute server access. **(2026-07-26:
+  this is what ADR-055 now adopts — not because this reasoning was
+  wrong, but because Oracle's credit-card requirement at signup turned
+  out to be a hard blocker neither developer could clear in time. The
+  risks named here are real and now need active mitigation, not
+  retroactive dismissal — see ADR-055's Consequences.)**
 - **A paid cloud tier or managed platform (e.g. Railway).** Investigated
   and rejected — see `context.md` §20.2, which fact-checked a Railway
   comparison and found it both less reliable (no SLA on the relevant
