@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Silicon University Campus Navigator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="css/nav.css">
+</head>
+<body>
+<div class="header">
+  <div class="header-left">
+    <div class="status-dot"></div>
+    <div>
+      <div class="header-title">Silicon Campus Navigator</div>
+      <div class="header-subtitle">Interactive SVG map system v3.3</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <label class="ui-scale-control" for="uiScaleSelect">UI
+      <select class="ui-scale-select" id="uiScaleSelect" aria-label="UI scale">
+        <option value="1">100%</option>
+        <option value="1.5">150%</option>
+        <option value="2">200%</option>
+        <option value="2.5">250%</option>
+      </select>
+    </label>
+    <div class="mini-stat"><span id="nodeCount">0</span> nodes</div>
+    <div class="mini-stat"><span id="edgeCount">0</span> edges</div>
+    <div class="area-tabs">
+      <button class="area-tab active" type="button" data-view="graph">Graph</button>
+      <button class="area-tab" type="button" data-view="admin">Admin</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <aside class="sidebar">
+    <div class="sidebar-scroll">
+      <section class="section" data-view="graph admin">
+        <div class="sidebar-label">Current Objective</div>
+        <div class="objective-box">
+          <div class="objective-title">Navigate to Destination</div>
+          <div class="objective-row done" id="objRowMap">
+            <span class="objective-dot"></span>
+            <span id="objRowMapText">Campus map ready</span>
+          </div>
+          <div class="objective-row" id="objRowRoute">
+            <span class="objective-dot"></span>
+            <span id="objRowRouteText">Select a start and destination to plan your route</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" data-view="graph admin">
+        <div class="sidebar-label">Route Planner</div>
+        <div class="field-stack" id="routeFieldStack">
+          <div class="input-row">
+            <span class="rt-dot from"></span>
+            <select id="fromSelect" aria-label="Start location"></select>
+          </div>
+          <div class="route-divider"></div>
+          <div class="input-row">
+            <span class="rt-dot to"></span>
+            <select id="toSelect" aria-label="Destination"></select>
+          </div>
+          <label class="check-row"><input id="accessibleOnly" type="checkbox"> Accessible routes only</label>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="findRouteBtn">Calculate Route</button>
+            <button class="btn" type="button" id="clearRouteBtn">Clear</button>
+          </div>
+        </div>
+        <div class="route-stats">
+          <div class="stat-chip">Distance<span id="routeDistance">--</span></div>
+          <div class="stat-chip">Stops<span id="routeStops">--</span></div>
+          <div class="stat-chip">Walk<span id="routeTime">--</span></div>
+        </div>
+        <!-- Option B: resume navigation banner — shown on load if a saved route exists -->
+        <div id="resumeBanner" class="resume-banner hidden">
+          <div class="resume-banner-text">
+            <span class="resume-banner-icon">↩</span>
+            <span id="resumeBannerLabel">Resume navigation?</span>
+          </div>
+          <div class="btn-row" style="margin-top:6px;">
+            <button class="btn primary small" type="button" id="resumeAcceptBtn">Resume</button>
+            <button class="btn small" type="button" id="resumeDismissBtn">Dismiss</button>
+          </div>
+        </div>
+        <!-- Phase D: step progress bar -->
+        <div id="routeProgressWrap" class="hidden" style="margin-top:6px;">
+          <div class="route-progress-bar">
+            <div class="route-progress-fill" id="routeProgressFill"></div>
+          </div>
+          <div class="route-progress-label" id="routeProgressLabel"></div>
+        </div>
+        <div class="route-steps" id="routeSteps">
+          <div class="admin-note">Select a start and destination.</div>
+        </div>
+        <div class="route-finalizer hidden" id="routeFinalizerPanel">
+          <div class="route-finalizer-title">Path Finalizer</div>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="lockRouteBtn">Lock Route</button>
+            <button class="btn" type="button" id="changeRouteBtn">Change Route</button>
+            <button class="btn" type="button" id="undoRouteChangeBtn">Undo</button>
+            <button class="btn warn" type="button" id="cancelRouteChangeBtn">Cancel Change</button>
+          </div>
+          <div class="route-finalizer-note" id="routeFinalizerNote">Calculate a route in Admin to tune node preferences.</div>
+        </div>
+      </section>
+
+      <section class="section" data-view="graph admin">
+        <div class="sidebar-label">Find Location</div>
+        <div class="search-wrap">
+          <input class="input" id="searchInput" type="search" placeholder="Search buildings, fields, intermediate nodes">
+          <div class="list" id="locationList"></div>
+        </div>
+      </section>
+
+      <section class="section" data-view="graph admin">
+        <div class="sidebar-label">Legend</div>
+        <div class="legend-grid" id="legendGrid"></div>
+        <label class="check-row mt-8"><input id="showIntermediateToggle" type="checkbox" checked> Show path nodes</label>
+      </section>
+
+      <section class="section" data-view="admin">
+        <div class="sidebar-label">Admin</div>
+
+        <details class="admin-block" open>
+          <summary>Node Editor</summary>
+          <div class="admin-body">
+            <div class="field-row wide">
+              <span class="field-label">Search</span>
+              <input class="input" id="adminNodeSearch" type="search" placeholder="Filter nodes…" autocomplete="off">
+            </div>
+            <div class="field-row wide">
+              <span class="field-label">Selected Node</span>
+              <select id="adminNodeSelect" aria-label="Selected node" title="Selected node"></select>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Name</span>
+              <input class="input" id="adminNodeName" type="text" aria-label="Node name" title="Node name" placeholder="Node name">
+            </div>
+            <div class="field-row">
+              <span class="field-label">Type</span>
+              <select id="adminNodeType" aria-label="Node type" title="Node type">
+                <option value="academic">academic</option>
+                <option value="hostel">hostel</option>
+                <option value="sports">sports</option>
+                <option value="food">food</option>
+                <option value="gate">gate</option>
+                <option value="parking">parking</option>
+                <option value="garden">garden</option>
+                <option value="club">club</option>
+                <option value="stage">stage</option>
+                <option value="intermediate">intermediate</option>
+                <option value="stairwell">stairwell</option>
+                <option value="elevator">elevator</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <span class="field-label">X</span>
+              <input class="input" id="adminNodeX" type="number" min="0" max="800" step="1" placeholder="unplaced">
+            </div>
+            <div class="field-row">
+              <span class="field-label">Y</span>
+              <input class="input" id="adminNodeY" type="number" min="0" max="600" step="1" placeholder="unplaced">
+            </div>
+            <div class="field-row">
+              <span class="field-label">Preference</span>
+              <input class="input" id="adminPreference" type="number" min="0.1" max="6" step="0.05" aria-label="Node preference" title="Node preference" placeholder="1.00">
+            </div>
+            <label class="check-row"><input id="adminAccessible" type="checkbox"> Accessible node</label>
+            <label class="check-row"><input id="allowNodeMoveToggle" type="checkbox"> Allow drag reposition on map</label>
+            <!-- Building Link panel: parent_building for ALL types (entry node behaviour)
+                 floor_from / floor_to only shown for stairwell / elevator -->
+            <div id="floorTransitionFields">
+              <div class="sidebar-label mt-8">Building Link</div>
+              <div class="field-row">
+                <span class="field-label">Building</span>
+                <select id="adminParentBuilding" title="Link this node to a building's floor plan. In Graph view, tapping this node will open that building's floor overlay.">
+                  <option value="">(none)</option>
+                </select>
+              </div>
+              <div id="floorTransitionExtra" class="hidden">
+                <div class="field-row">
+                  <span class="field-label">From Floor</span>
+                  <input class="input" id="adminFloorFrom" type="text" placeholder="e.g. GF" maxlength="8" autocomplete="off">
+                </div>
+                <div class="field-row">
+                  <span class="field-label">To Floor</span>
+                  <input class="input" id="adminFloorTo" type="text" placeholder="e.g. 1F" maxlength="8" autocomplete="off">
+                </div>
+              </div>
+              <div class="admin-note" id="buildingLinkNote">Any node linked to a building will open its floor overlay when tapped in Graph view.</div>
+            </div>
+            <div class="btn-row">
+              <button class="btn primary" type="button" id="saveNodeBtn">Save Node</button>
+              <button class="btn primary" type="button" id="placeNodeBtn">Place Selected On Map</button>
+              <button class="btn" type="button" id="clearPositionBtn">Clear Position</button>
+              <button class="btn" type="button" id="startAddNodeBtn">Add Node On Map</button>
+              <button class="btn" type="button" id="connectionModeBtn">Edit Connections</button>
+            </div>
+            <div class="field-row">
+              <span class="field-label">New Node</span>
+              <input class="input" id="newNodeName" type="text" placeholder="New intermediate name">
+            </div>
+            <div class="admin-note">Nodes stay hidden until they have X/Y map coordinates. Select a node, click <b>Place Selected On Map</b>, then click the correct spot on the map.</div>
+            <div class="admin-conn-list" id="connectionList"></div>
+            <div style="margin-top:18px;padding-top:10px;border-top:1px solid rgba(231,76,60,0.25);display:flex;align-items:center;gap:8px;">
+              <span style="font-size:calc(9px * var(--ui-scale));color:var(--red);letter-spacing:1px;opacity:0.7;flex:1">⚠ DANGER ZONE</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn warn" type="button" id="deleteNodeBtn">Delete Node</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="admin-block">
+          <summary>Path Shape Editor</summary>
+          <div class="admin-body">
+            <div class="field-row wide">
+              <span class="field-label">Path Edge</span>
+              <select id="edgeSelect"></select>
+            </div>
+            <div class="btn-row">
+              <button class="btn primary" type="button" id="editPathBtn">Edit Path Shape</button>
+              <button class="btn" type="button" id="undoBendBtn">Undo Bend</button>
+              <button class="btn" type="button" id="clearShapeBtn">Clear Shape</button>
+            </div>
+            <div class="admin-note">While editing, click the map to add bend points. Drag yellow bend handles to refine the route geometry.</div>
+          </div>
+        </details>
+
+        <details class="admin-block">
+          <summary>Floor SVG Uploads</summary>
+          <div class="admin-body">
+            <div class="field-row wide">
+              <span class="field-label">Building</span>
+              <select id="floorBuildingSelect"></select>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Floor</span>
+              <input class="input" id="floorLabel" type="text" value="GF" placeholder="GF, 1F, 2F">
+            </div>
+            <div class="btn-row">
+              <button class="btn primary" type="button" id="uploadFloorBtn">Upload Floor SVG</button>
+              <button class="btn" type="button" id="openFloorBtn">Open Floors</button>
+              <button class="btn" type="button" id="floorPermissionBtn">Grant Public Access</button>
+              <input class="hidden" id="floorFileInput" type="file" accept=".svg,image/svg+xml">
+            </div>
+            <div class="floor-list" id="floorAssetList"></div>
+            <div class="admin-note" id="floorPermissionNote"></div>
+            <div class="admin-note">Uploaded floor SVGs are written into the project <b>map</b> folder when the browser allows folder access. The app stores only file references.</div>
+          </div>
+        </details>
+
+        <details class="admin-block">
+          <summary>Data Import/Export</summary>
+          <div class="admin-body">
+            <div class="btn-row">
+              <button class="btn" type="button" id="importXlsxBtn">Import XLSX</button>
+              <button class="btn" type="button" id="exportXlsxBtn">Export XLSX</button>
+              <input class="hidden" id="importXlsxInput" type="file" accept=".xlsx,.xls">
+              <button class="btn" type="button" id="exportJsonBtn">Export Project JSON</button>
+              <button class="btn" type="button" id="importJsonBtn">Import Project JSON</button>
+              <input class="hidden" id="importJsonInput" type="file" accept=".json,application/json">
+              <button class="btn warn" type="button" id="resetLocalBtn">Reset Local Edits</button>
+            </div>
+            <div class="admin-note"><b>XLSX</b> exports/imports node topology only (positions, connections, types). Custom path shapes are <b>not</b> included in XLSX. Project JSON stores floor file references; keep the <b>map</b> folder with the backup.</div>
+            <div class="admin-note mt-4" id="storageUsageNote"></div>
+          </div>
+        </details>
+      </section>
+    </div>
+  </aside>
+
+  <main class="map-area" id="mapArea">
+    <div class="map-chrome">
+      <div class="map-chrome-title" id="mapChromeTitle">Silicon University Campus</div>
+      <div class="map-chrome-meta">
+        <span>Viewport 800 x 600</span>
+        <span><b id="placedNodeCount">0</b> placed</span>
+        <span><b id="unplacedNodeCount">0</b> unplaced</span>
+        <span id="roleBadge" class="role-badge role-guest">Guest View</span>
+        <!-- Phase D: shows which building/floor the overlay is displaying -->
+        <span id="floorIndicatorBadge" class="floor-indicator-badge hidden"></span>
+      </div>
+    </div>
+    <div class="map-stage" id="mapStage">
+      <img class="campus-map" src="map/Silicon_Campus.svg" alt="Silicon University campus SVG base map">
+      <div class="map-frame-title">Campus SVG Base / Admin Placement Layer</div>
+      <div class="alignment-grid" aria-hidden="true"></div>
+      <div class="map-axis x" aria-hidden="true"><span>X 0</span><span>200</span><span>400</span><span>600</span><span>800</span></div>
+      <div class="map-axis y" aria-hidden="true"><span>Y 0</span><span>150</span><span>300</span><span>450</span><span>600</span></div>
+      <div class="placement-empty" id="placementEmpty"><strong>Placement Layer Empty</strong>Select a node in Admin and place it on this aligned map.</div>
+      <div class="map-scale-bar">100 map units</div>
+      <svg id="overlay" viewBox="0 0 800 600" aria-label="Interactive campus graph overlay">
+        <g id="groupLayer"></g>
+        <g id="edgeLayer"></g>
+        <g id="routeLayer"></g>
+        <g id="nodeLayer"></g>
+        <g id="bendLayer"></g>
+      </svg>
+    </div>
+    <div class="mode-badge" id="modeBadge">Mode: Idle</div>
+    <div class="coords-bar" id="coordsBar">X:0 Y:0</div>
+    <div class="map-help">UI-aligned map space is 800 x 600. Select a node in Admin, place it on the map, then drag to refine coordinates.</div>
+    <div class="map-controls">
+      <button class="map-btn" type="button" id="zoomInBtn" aria-label="Zoom in" title="Zoom in">+</button>
+      <button class="map-btn" type="button" id="zoomOutBtn" aria-label="Zoom out" title="Zoom out">−</button>
+      <button class="map-btn" type="button" id="fitBtn" aria-label="Fit map to view" title="Fit map to view">⤢</button>
+      <button class="map-btn" type="button" id="undoBtn" aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)" disabled>↩</button>
+      <button class="map-btn" type="button" id="redoBtn" aria-label="Redo (Ctrl+Shift+Z)" title="Redo (Ctrl+Shift+Z)" disabled>↪</button>
+    </div>
+    <div class="tooltip" id="tooltip">
+      <div class="tooltip-title" id="tooltipTitle"></div>
+      <div class="tooltip-sub" id="tooltipSub"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="popup" id="popup"></div>
+
+    <div class="floor-overlay" id="floorOverlay">
+      <div class="floor-head">
+        <div>
+          <div class="floor-title" id="floorTitle">Floor Plan</div>
+          <div class="header-subtitle" id="floorSubtitle">Uploaded SVG floor assets</div>
+          <!-- Phase C: sequential navigation breadcrumb -->
+          <div id="floorPhaseIndicator" class="floor-phase-indicator hidden">
+            <span id="floorPhaseLabel">Floor Navigation</span>
+          </div>
+        </div>
+        <div class="btn-row">
+          <!-- Phase C: back button — visible in fullscreen floor navigation mode -->
+          <button class="btn small" type="button" id="floorBackBtn"
+                  style="display:none" aria-label="Back to campus map">← Campus</button>
+          <button class="btn small" type="button" id="closeFloorBtn">Close</button>
+        </div>
+      </div>
+      <div class="floor-content">
+        <!-- Floor canvas: SVG image + node/edge overlay layers stacked -->
+        <div class="floor-canvas-wrap" style="position:relative;flex:1;overflow:hidden;">
+          <div class="floor-canvas" id="floorCanvas"></div>
+          <!-- Phase A: floor node/edge SVG layer, absolutely positioned over floorCanvas -->
+          <svg id="floorNodeOverlay" class="floor-node-overlay"
+               style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible;">
+            <g id="floorEdgeLayerSvg"></g>
+            <g id="floorRouteLayerSvg"></g>
+            <g id="floorNodeLayerSvg"></g>
+          </svg>
+          <div class="mode-badge" id="floorModeBadge" style="display:none;">Floor Mode: Idle</div>
+        </div>
+        <div class="floor-side">
+          <div class="sidebar-label">Floors</div>
+          <div class="floor-tabs" id="floorTabs"></div>
+
+          <!-- Phase A: floor node admin tools — only visible in Admin view -->
+          <div id="floorAdminPanel" class="hidden">
+            <div class="sidebar-label mt-8">Floor Nodes</div>
+            <div class="btn-row">
+              <button class="btn primary small" type="button" id="floorAddNodeBtn">Add Node</button>
+              <button class="btn small" type="button" id="floorConnectionModeBtn">Edit Connections</button>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Name</span>
+              <input class="input" id="floorNewNodeName" type="text" placeholder="e.g. Room 204" autocomplete="off">
+            </div>
+            <div class="field-row">
+              <span class="field-label">Type</span>
+              <select id="floorNewNodeType">
+                <option value="academic">academic</option>
+                <option value="intermediate">intermediate</option>
+                <option value="food">food</option>
+                <option value="sports">sports</option>
+                <option value="club">club</option>
+                <option value="stage">stage</option>
+              </select>
+            </div>
+            <label class="check-row"><input id="floorNewNodeAccessible" type="checkbox" checked> Accessible</label>
+            <div class="admin-note">Click the floor plan to place a node after pressing Add Node.</div>
+
+            <!-- Selected floor node info -->
+            <div id="floorNodeEditor" class="hidden">
+              <div class="sidebar-label mt-8">Selected Floor Node</div>
+              <div class="field-row">
+                <span class="field-label">Name</span>
+                <input class="input" id="floorNodeName" type="text" autocomplete="off">
+              </div>
+              <div class="field-row">
+                <span class="field-label">Type</span>
+                <select id="floorNodeType">
+                  <option value="academic">academic</option>
+                  <option value="intermediate">intermediate</option>
+                  <option value="food">food</option>
+                  <option value="sports">sports</option>
+                  <option value="club">club</option>
+                  <option value="stage">stage</option>
+                </select>
+              </div>
+              <label class="check-row"><input id="floorNodeAccessible" type="checkbox" checked> Accessible</label>
+              <!-- Phase B: link this floor node to a campus stairwell/elevator for unified routing -->
+              <div class="field-row">
+                <span class="field-label">Entry via</span>
+                <select id="floorNodeStairwellSelect" title="Campus stairwell or elevator that reaches this floor node">
+                  <option value="">(none)</option>
+                </select>
+              </div>
+              <div class="admin-note" id="floorNodePos" style="font-family:monospace;font-size:0.85em;"></div>
+              <div class="admin-conn-list" id="floorConnectionList"></div>
+              <!-- Phase A-coord: per-edge travel cost override (Option C) -->
+              <div id="floorEdgeCostEditor" class="hidden">
+                <div class="sidebar-label mt-8">Edge Travel Time</div>
+                <div class="admin-note" id="floorEdgeCostLabel">Select a connection above to edit its travel time.</div>
+                <div class="field-row">
+                  <span class="field-label">Seconds</span>
+                  <input class="input" id="floorEdgeCostInput" type="number" min="1" max="999" step="1" placeholder="10">
+                </div>
+                <div class="btn-row">
+                  <button class="btn primary small" type="button" id="floorEdgeCostSaveBtn">Set Time</button>
+                  <button class="btn small" type="button" id="floorEdgeCostResetBtn">Reset to Default</button>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn primary small" type="button" id="floorSaveNodeBtn">Save</button>
+                <button class="btn small warn" type="button" id="floorDeleteNodeBtn">Delete</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-note mt-10">Open from a building marker or the Floor SVG Uploads panel.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SHARED MUTABLE GLOBALS
+     Declared here (Option A) so every module file below can read
+     and write them without import/export boilerplate. Load order
+     of the <script src> tags below is the dependency contract.
+     ═══════════════════════════════════════════════════════════════ -->
+<script>
+  // ── Persistent data ──────────────────────────────────────────
+  let NODES                     = [];
+  let RAW_EDGES                 = [];
+  let EDGE_SHAPES               = {};
+  let EDGE_PREFERENCES          = {};
+  let LOCKED_ROUTE_CONSTRAINTS  = [];
+  let FLOOR_SVGS                = {};
+  let STRUCTURE_GROUPS          = [];
+  // Phase A: floor-wise node data (separate coordinate space from NODES)
+  let FLOOR_NODES               = [];   // { id, building, floor, svg_x, svg_y, type, label, is_accessible, preference, placed, stairwell_node }
+  let FLOOR_EDGES               = [];   // [[nodeA_id, nodeB_id], ...]
+  // Phase B: per-building floor plan permissions
+  // { building_id: { public: bool } }  — admin always bypasses, guest respects this
+  let FLOOR_PERMISSIONS         = {};
+  // Phase A-coord: per-floor-edge travel cost overrides (Option C)
+  // { floorEdgeKey: { travel_seconds: number } }
+  let FLOOR_EDGE_COSTS          = {};
+  // Phase A-coord: floor edge bend shapes (container now, editor in Phase C)
+  // { floorEdgeKey: [{x, y}, ...] }
+  let FLOOR_EDGE_SHAPES_FLOOR   = {};
+
+  // ── Derived / runtime graph ───────────────────────────────────
+  let nodeMap                   = {};
+  let floorNodeMap              = {};   // id → floor node, rebuilt by rebuildFloorNodeMap()
+  let graph                     = {};
+  let _uniqueEdgesCache         = null;   // invalidated by invalidateEdgeCache()
+
+  // ── Viewport state ────────────────────────────────────────────
+  let scale   = 1;
+  let panX    = 0;
+  let panY    = 0;
+  let uiScale = 1;
+
+  // ── Route state ───────────────────────────────────────────────
+  let activeRoute       = null;
+  let routeResolved     = null;
+  let routeChangeDraft  = null;
+  // Phase D: navigation UX — runtime only, not persisted
+  let visitedSteps  = new Set();   // node IDs marked as visited in route steps
+  let activeStepId  = '';          // currently focused/highlighted step node ID
+
+  // ── UI / interaction state ────────────────────────────────────
+  let currentView   = 'graph';
+  let mode          = 'idle';
+  // Phase B: 'admin' always has full access; 'guest' respects FLOOR_PERMISSIONS
+  // In Admin view currentUserRole is forced to 'admin'.
+  // In Graph view it reflects the actual viewer role.
+  let currentUserRole     = 'guest';
+  let selectedNodeId      = '';
+  let selectedFloorNodeId = '';   // selected node inside floor overlay
+  let selectedEdgeKey     = '';
+  let draggingNode        = null;
+  let draggingBend        = null;
+  let floorDraggingNode   = null; // { id, dirty } for floor node drag
+  let panning             = null;
+  let lastHoverNode       = null;
+  let toastTimer          = null;
+  let popupTimer          = null;
+  let connectionSourceId       = '';
+  let floorConnectionSourceId  = '';  // source for floor-level edge editing
+  let pathShapeFrame  = 0;
+  let dragNodeFrame   = 0;
+
+  // ── Floor overlay state ───────────────────────────────────────
+  let floorZoom            = 1;
+  let floorPanX            = 0;
+  let floorPanY            = 0;
+  let floorPanning         = null;
+  let floorOverlayBuilding = '';
+  let floorOverlayFloor    = '';
+
+  // ── Universal undo/redo history stack ────────────────────────
+  // Each entry: { label: string, undo: fn, redo: fn }
+  // Undo pops from HISTORY, pushes to REDO_STACK.
+  // Any new mutation clears REDO_STACK.
+  const HISTORY_MAX   = 50;
+  let HISTORY         = [];   // stack of committed actions (newest last)
+  let REDO_STACK      = [];   // stack of undone actions (newest last)
+
+  // ── Misc runtime ─────────────────────────────────────────────
+  let nearLabelFrame    = 0;
+  let zoomIdleTimer     = null;
+  let hoverMapPoint     = null;
+  let hoverRevealTimer  = null;
+  let pendingHoverMapPoint = null;
+  let mapDirectoryHandle   = null;
+  let lastInaccessibleRouteWarningKey = '';
+  // Phase C: sequential view state
+  let fullscreenFloor = false;  // true when floor overlay is in fullscreen navigation mode
+  let mapPointers         = new Map();  // pointerId → {x, y}
+  let floorPointers       = new Map();  // pointerId → {x, y}
+  let pinchStartDist      = 0;          // initial distance between two map fingers
+  let floorPinchStartDist = 0;          // initial distance between two floor fingers
+
+  // ── Element cache — populated by scanning all [id] elements ──
+  // Modules reference DOM elements as el.someId instead of
+  // document.getElementById('someId') on every call.
+  const el = {};
+  document.querySelectorAll('[id]').forEach(node => { el[node.id] = node; });
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MODULES — load order is the dependency contract
+     data → engine → state → render → admin → route → events
+     ═══════════════════════════════════════════════════════════════ -->
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/state.js"></script>
+<script src="js/render.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/route.js"></script>
+<script src="js/events.js"></script>
+
+</body>
+</html>

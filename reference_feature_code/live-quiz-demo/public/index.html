@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Quiz — Student</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0a0f1e; color: #e2e8f0; min-height: 100vh; }
+
+    .screen { display: none; padding: 20px; max-width: 600px; margin: 0 auto; }
+    .screen.active { display: block; }
+
+    h1 { font-size: 24px; font-weight: 800; color: #38bdf8; margin-bottom: 6px; }
+    h2 { font-size: 18px; font-weight: 700; color: #f1f5f9; margin-bottom: 16px; }
+    p  { color: #94a3b8; font-size: 14px; line-height: 1.6; }
+
+    .card { background: #111827; border: 1px solid #1e2d45; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+
+    input, select {
+      width: 100%; padding: 12px 14px; border-radius: 8px;
+      border: 1px solid #1e3050; background: #0d1424; color: #e2e8f0;
+      font-size: 15px; margin-bottom: 12px; outline: none;
+    }
+    input:focus, select:focus { border-color: #38bdf8; }
+
+    button {
+      padding: 12px 22px; border-radius: 8px; border: none;
+      font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.85; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary  { background: #38bdf8; color: #0a0f1e; }
+    .btn-danger   { background: #ef4444; color: #fff; }
+    .btn-outline  { background: transparent; border: 1px solid #38bdf8; color: #38bdf8; }
+
+    /* Join screen */
+    #join-screen { padding-top: 80px; text-align: center; }
+    #join-screen h1 { font-size: 32px; margin-bottom: 8px; }
+    #join-screen .subtitle { margin-bottom: 32px; }
+    #join-screen .card { text-align: left; }
+
+    /* Lobby */
+    .lobby-info { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+    .badge { background: #1a2840; border: 1px solid #243550; border-radius: 6px; padding: 6px 12px; font-size: 12px; }
+    .badge span { color: #38bdf8; font-weight: 700; }
+    #lobby-count { font-size: 32px; font-weight: 900; color: #34d399; }
+
+    /* Question */
+    .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .q-progress { font-size: 12px; color: #64748b; font-family: monospace; }
+    .timer { font-size: 28px; font-weight: 900; color: #fbbf24; font-family: monospace; }
+    .timer.urgent { color: #ef4444; animation: pulse 0.5s infinite; }
+    @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:0.5 } }
+
+    .question-body { font-size: 17px; color: #f1f5f9; line-height: 1.6; margin-bottom: 20px; }
+
+    .options { display: grid; gap: 10px; }
+    .option {
+      padding: 14px 18px; border-radius: 10px; border: 2px solid #1e3050;
+      background: #0d1424; cursor: pointer; font-size: 14px; text-align: left;
+      transition: all 0.15s; display: flex; align-items: center; gap: 12px;
+    }
+    .option:hover:not(.disabled) { border-color: #38bdf8; background: #0f1e35; }
+    .option.selected   { border-color: #38bdf8; background: #0f1e35; }
+    .option.correct    { border-color: #34d399; background: #052e16; }
+    .option.wrong      { border-color: #ef4444; background: #2d0a0a; }
+    .option.disabled   { cursor: not-allowed; }
+    .option-label { font-weight: 800; color: #64748b; min-width: 22px; }
+
+    /* Feedback bar */
+    .feedback { padding: 14px 16px; border-radius: 8px; font-size: 14px; margin-top: 16px; display: none; }
+    .feedback.correct { background: #052e16; border: 1px solid #34d399; color: #34d399; }
+    .feedback.wrong   { background: #2d0a0a; border: 1px solid #ef4444; color: #ef4444; }
+    .feedback.active  { display: block; }
+
+    /* Rank badge */
+    .rank-badge { display: none; background: #1a2840; border: 1px solid #38bdf8; border-radius: 10px; padding: 14px; text-align: center; margin-top: 16px; }
+    .rank-badge.active { display: block; }
+    .rank-num { font-size: 36px; font-weight: 900; color: #fbbf24; }
+
+    /* Results */
+    .result-score { text-align: center; padding: 24px 0; }
+    .result-score .big { font-size: 56px; font-weight: 900; color: #34d399; }
+    .result-score .rank { font-size: 20px; color: #fbbf24; margin-top: 6px; }
+
+    .breakdown-item { border-bottom: 1px solid #1e2d45; padding: 14px 0; }
+    .breakdown-item:last-child { border-bottom: none; }
+    .breakdown-q { font-size: 14px; color: #cbd5e1; margin-bottom: 8px; }
+    .answer-row { display: flex; gap: 10px; font-size: 13px; flex-wrap: wrap; }
+    .ans-chip { padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+    .ans-chip.correct { background: #052e16; color: #34d399; border: 1px solid #34d399; }
+    .ans-chip.wrong   { background: #2d0a0a; color: #ef4444; border: 1px solid #ef4444; }
+    .explanation { font-size: 12px; color: #64748b; margin-top: 6px; font-style: italic; }
+
+    /* Status bar */
+    #status-bar { position: fixed; top: 0; left: 0; right: 0; background: #0d1424; border-bottom: 1px solid #1e2d45; padding: 8px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; z-index: 100; }
+    .ws-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; display: inline-block; margin-right: 6px; }
+    .ws-dot.connected { background: #34d399; }
+    #screen-wrap { padding-top: 36px; }
+  </style>
+</head>
+<body>
+
+<div id="status-bar">
+  <span><span class="ws-dot" id="ws-dot"></span><span id="ws-status">Disconnected</span></span>
+  <span id="user-label" style="color:#64748b"></span>
+</div>
+
+<div id="screen-wrap">
+
+<!-- ── JOIN SCREEN ──────────────────────────────────────────────────────── -->
+<div class="screen active" id="join-screen">
+  <div style="padding-top:60px; text-align:center;">
+    <h1>🎯 Live Quiz</h1>
+    <p class="subtitle" style="margin-bottom:32px">Silicon Induction — Student Panel</p>
+  </div>
+  <div class="card">
+    <h2>Join a Session</h2>
+    <label style="font-size:13px;color:#64748b;display:block;margin-bottom:6px">Who are you?</label>
+    <select id="user-select">
+      <option value="">Loading users...</option>
+    </select>
+    <label style="font-size:13px;color:#64748b;display:block;margin-bottom:6px">Session Code</label>
+    <input id="code-input" type="text" placeholder="e.g. AB3X7Q" maxlength="6"
+           style="text-transform:uppercase;letter-spacing:0.2em;font-size:18px;font-weight:700;text-align:center">
+    <button class="btn-primary" id="join-btn" style="width:100%;margin-top:4px">Join Session</button>
+    <p id="join-error" style="color:#ef4444;font-size:13px;margin-top:8px;display:none"></p>
+  </div>
+</div>
+
+<!-- ── LOBBY ────────────────────────────────────────────────────────────── -->
+<div class="screen" id="lobby-screen">
+  <div class="card">
+    <p style="font-size:12px;color:#64748b;margin-bottom:4px">SESSION</p>
+    <h2 id="lobby-title">—</h2>
+    <p id="lobby-host" style="margin-bottom:12px"></p>
+    <div class="lobby-info">
+      <div class="badge">Code: <span id="lobby-code">—</span></div>
+      <div class="badge">Category: <span id="lobby-category">—</span></div>
+    </div>
+  </div>
+  <div class="card" style="text-align:center">
+    <p style="color:#64748b;margin-bottom:8px;font-size:13px">Students joined</p>
+    <div id="lobby-count">0</div>
+    <p id="lobby-waiting-msg" style="color:#64748b;font-size:13px;margin-top:8px">Waiting for host to start...</p>
+    <!-- U3 — reuse the real status bar dot/text instead of a hardcoded static one -->
+    <div style="margin-top:16px">
+      <span class="ws-dot" id="lobby-ws-dot"></span>
+      <span id="lobby-ws-label" style="font-size:12px;color:#64748b">Disconnected</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── QUESTION ─────────────────────────────────────────────────────────── -->
+<div class="screen" id="question-screen">
+  <div class="card">
+    <div class="question-header">
+      <span class="q-progress" id="q-progress">Q 1 / ?</span>
+      <span class="timer" id="q-timer">30</span>
+    </div>
+    <p class="question-body" id="q-body">—</p>
+    <div class="options" id="options-grid"></div>
+    <div class="feedback" id="feedback-box"></div>
+    <div class="rank-badge" id="rank-badge">
+      <p style="font-size:12px;color:#64748b;margin-bottom:4px">YOUR RANK</p>
+      <div class="rank-num" id="rank-num">#—</div>
+      <p id="rank-score" style="font-size:13px;color:#94a3b8;margin-top:4px"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ── RESULTS ──────────────────────────────────────────────────────────── -->
+<div class="screen" id="results-screen">
+  <div class="card result-score">
+    <p style="font-size:12px;color:#64748b;margin-bottom:8px">FINAL SCORE</p>
+    <div class="big" id="result-score">—</div>
+    <div class="rank" id="result-rank">—</div>
+  </div>
+  <div class="card">
+    <h2>Question Breakdown</h2>
+    <div id="breakdown-list"></div>
+  </div>
+</div>
+
+</div><!-- end screen-wrap -->
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+const BASE = `${location.protocol}//${location.host}`;
+const WS   = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
+
+let ws, userId, sessionCode, sessionId;
+let currentSqId, questionStartTs, timeLimitMs = 30000;
+let timerInterval, answered = false;
+
+// Answers collected during session for breakdown
+const myAnswers = {};   // sqId → { selected, correct, body, options, explanation, correctId }
+
+// ── DOM helpers ───────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); $(id).classList.add('active'); };
+
+function setWsStatus(connected) {
+  // Status bar (always visible)
+  $('ws-dot').className = 'ws-dot' + (connected ? ' connected' : '');
+  $('ws-status').textContent = connected ? 'Connected' : 'Disconnected';
+  // U3 — lobby dot (mirrors actual WS state; was previously hardcoded to green)
+  const lobbyDot   = $('lobby-ws-dot');
+  const lobbyLabel = $('lobby-ws-label');
+  if (lobbyDot)   lobbyDot.className   = 'ws-dot' + (connected ? ' connected' : '');
+  if (lobbyLabel) lobbyLabel.textContent  = connected ? 'Connected' : 'Reconnecting...';
+  if (lobbyLabel) lobbyLabel.style.color  = connected ? '#34d399' : '#f87171';
+}
+
+function showError(msg) {
+  $('join-error').textContent = msg;
+  $('join-error').style.display = 'block';
+}
+
+// ── Load users ────────────────────────────────────────────────────────────────
+fetch(`${BASE}/api/users`).then(r => r.json()).then(({ data }) => {
+  const sel = $('user-select');
+  sel.innerHTML = '<option value="">Select your name...</option>';
+  data.filter(u => u.role === 'student').forEach(u => {
+    sel.innerHTML += `<option value="${u.id}">${u.name}</option>`;
+  });
+});
+
+// ── Join ──────────────────────────────────────────────────────────────────────
+$('join-btn').addEventListener('click', () => {
+  userId = $('user-select').value;
+  const code = $('code-input').value.trim().toUpperCase();
+  if (!userId) return showError('Select your name');
+  if (code.length !== 6) return showError('Enter a 6-character session code');
+
+  sessionCode = code;
+  $('user-label').textContent = $('user-select').options[$('user-select').selectedIndex].text;
+  connectWs();
+});
+
+$('code-input').addEventListener('keydown', e => { if (e.key === 'Enter') $('join-btn').click(); });
+
+// ── WebSocket ─────────────────────────────────────────────────────────────────
+let reconnectTimer = null; // E4 — track pending reconnect to prevent stacking
+
+function connectWs() {
+  // Cancel any pending reconnect before opening a new socket
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  if (ws) ws.close();
+  ws = new WebSocket(WS);
+
+  ws.onopen = () => {
+    setWsStatus(true);
+    // Decision 2: include feature in JOIN so router binds it to this socket
+    ws.send(JSON.stringify({ feature: 'quiz', event: 'JOIN', session_code: sessionCode, user_id: userId }));
+  };
+
+  ws.onclose = () => {
+    setWsStatus(false);
+    // E4 — schedule exactly one reconnect attempt; clear any previous timer first
+    if (sessionCode) {
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(() => { reconnectTimer = null; connectWs(); }, 3000);
+    }
+  };
+
+  ws.onerror = () => setWsStatus(false);
+
+  ws.onmessage = e => {
+    const msg = JSON.parse(e.data);
+    handleEvent(msg);
+  };
+}
+
+// ── WS Event handler ──────────────────────────────────────────────────────────
+function handleEvent(msg) {
+  console.log('📨', msg.event, msg);
+
+  switch (msg.event) {
+    case 'SESSION_STATE':      onSessionState(msg);       break;
+    case 'PARTICIPANT_UPDATE': onParticipantUpdate(msg);  break;
+    case 'QUESTION_START':     onQuestionStart(msg);      break;
+    case 'QUESTION_SKIPPED':   onQuestionSkipped(msg);    break;
+    case 'TIMER_SYNC':         onTimerSync(msg);          break;
+    case 'QUESTION_LOCKED':    onQuestionLocked(msg);     break;
+    case 'ANSWER_REVEAL':      onAnswerReveal(msg);        break;
+    case 'ANSWER_ACK':         onAnswerAck(msg);           break;
+    case 'LEADERBOARD':        onLeaderboard(msg);         break;
+    case 'SESSION_END':        onSessionEnd(msg);          break;
+    case 'PING':               ws.send(JSON.stringify({ feature: 'quiz', event: 'PONG', ts_ms: Date.now() })); break;
+    case 'ERROR':              onServerError(msg);         break;
+  }
+}
+
+function onSessionState(msg) {
+  if (msg.session_id) sessionId = msg.session_id;
+
+  if (msg.status === 'waiting') {
+    show('lobby-screen');
+    $('lobby-count').textContent = msg.participant_count ?? 0;
+    if (msg.title)    $('lobby-title').textContent    = msg.title;
+    if (msg.category) $('lobby-category').textContent = msg.category;
+    $('lobby-code').textContent = sessionCode;
+  } else if (msg.status === 'active' && msg.question) {
+    onQuestionStart({ ...msg.question, sq_id: msg.current_sq_id, time_remaining_ms: msg.time_remaining_ms });
+  } else if (msg.status === 'active' && !msg.question) {
+    // Fix B2 — session is active but between questions (no current question).
+    // Show a "between questions" state in the lobby rather than leaving the
+    // student on the join screen with no feedback.
+    show('lobby-screen');
+    if (msg.title)    $('lobby-title').textContent    = msg.title;
+    if (msg.category) $('lobby-category').textContent = msg.category;
+    $('lobby-code').textContent = sessionCode;
+    $('lobby-count').textContent = msg.participant_count ?? 0;
+    // R1 — use the id directly instead of querySelector('p') which hits the wrong element
+    $('lobby-waiting-msg').textContent = 'Session in progress — next question coming soon...';
+  } else if (msg.status === 'ended') {
+    fetchAndShowResults();
+  }
+}
+
+function onParticipantUpdate(msg) {
+  $('lobby-count').textContent = msg.participant_count ?? 0;
+}
+
+function onQuestionStart(msg) {
+  answered = false;
+  currentSqId = msg.sq_id;
+  questionStartTs = Date.now();
+  timeLimitMs = msg.time_limit_ms ?? 30000;
+
+  $('q-progress').textContent = `Q ${(msg.q_index ?? 0) + 1} / ${msg.total ?? '?'}`;
+  $('q-body').textContent = msg.body;
+
+  const grid = $('options-grid');
+  grid.innerHTML = '';
+  // M2 — parseOptions equivalent inline (JS client has no import).
+  // Handles both TEXT (SQLite demo) and parsed object (production JSONB).
+  const options = typeof msg.options === 'string' ? JSON.parse(msg.options) : (msg.options ?? []);
+  options.forEach(opt => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.dataset.id = opt.id;
+    div.innerHTML = `<span class="option-label">${opt.id.toUpperCase()}</span> ${opt.text}`;
+    div.addEventListener('click', () => submitAnswer(opt.id));
+    grid.appendChild(div);
+  });
+
+  $('feedback-box').className = 'feedback';
+  $('feedback-box').innerHTML = '';
+  $('feedback-box').style.cssText = ''; // R2 — clear inline styles set by onQuestionSkipped
+  $('rank-badge').className = 'rank-badge';
+
+  // Store question data for breakdown
+  myAnswers[currentSqId] = {
+    body: msg.body,
+    options,
+    correctId: null,
+    selected: null,
+    explanation: null,
+  };
+
+  startTimer(msg.time_remaining_ms ?? timeLimitMs);
+  show('question-screen');
+}
+
+function startTimer(ms) {
+  clearInterval(timerInterval);
+  let remaining = Math.ceil(ms / 1000);
+  $('q-timer').textContent = remaining;
+  $('q-timer').className = 'timer' + (remaining <= 5 ? ' urgent' : '');
+
+  timerInterval = setInterval(() => {
+    remaining--;
+    $('q-timer').textContent = Math.max(0, remaining);
+    $('q-timer').className = 'timer' + (remaining <= 5 ? ' urgent' : '');
+    if (remaining <= 0) clearInterval(timerInterval);
+  }, 1000);
+}
+
+function onTimerSync(msg) {
+  // Resync timer with server
+  clearInterval(timerInterval);
+  startTimer(msg.time_remaining_ms);
+}
+
+function submitAnswer(optionId) {
+  if (answered) return;
+  answered = true;
+
+  const timeTakenMs = Date.now() - questionStartTs;
+  ws.send(JSON.stringify({
+    feature: 'quiz',   // Decision 2
+    event: 'SUBMIT_ANSWER',
+    sq_id: currentSqId,
+    selected_option_id: optionId,
+    client_ts_ms: questionStartTs,
+  }));
+
+  if (myAnswers[currentSqId]) myAnswers[currentSqId].selected = optionId;
+
+  // Visual: mark selected
+  document.querySelectorAll('.option').forEach(el => {
+    el.classList.add('disabled');
+    if (el.dataset.id === optionId) el.classList.add('selected');
+  });
+}
+
+function onAnswerAck(msg) {
+  // Server confirmed receipt — wait for reveal
+}
+
+// Fix B3 — handle QUESTION_SKIPPED so students don't stay frozen on old question
+function onQuestionSkipped(msg) {
+  // R4 — only manipulate question-screen DOM if actually on that screen.
+  // If the student is in the lobby (joined between questions), QUESTION_SKIPPED
+  // arrives but .option elements and feedback-box don't exist yet — null crash.
+  const onQuestionScreen = document.getElementById('question-screen').classList.contains('active');
+
+  clearInterval(timerInterval);
+
+  if (onQuestionScreen) {
+    $('q-timer').textContent = '—';
+    document.querySelectorAll('.option').forEach(el => el.classList.add('disabled'));
+
+    const fb = $('feedback-box');
+    fb.innerHTML   = '⏭️ This question was skipped by the host.';
+    fb.className   = 'feedback active';
+    // R2 — set via cssText so onQuestionStart can clear all inline styles in one shot
+    fb.style.cssText = 'background:#111827;border-color:#334155;color:#64748b;display:block';
+  }
+  // If in lobby: do nothing — the lobby-waiting-msg already says "next question coming soon"
+}
+
+// Fix U2 — surface server errors visibly rather than silently console.error-ing
+function onServerError(msg) {
+  console.error('Server error:', msg.message);
+
+  // Show a brief non-blocking status message in the status bar
+  const statusEl = $('ws-status');
+  const prev = statusEl.textContent;
+  statusEl.textContent = `⚠️ ${msg.message}`;
+  statusEl.style.color = '#f87171';
+  setTimeout(() => {
+    statusEl.textContent = prev;
+    statusEl.style.color = '';
+  }, 4000);
+}
+
+function onQuestionLocked(msg) {
+  clearInterval(timerInterval);
+  $('q-timer').textContent = '0';
+  document.querySelectorAll('.option').forEach(el => el.classList.add('disabled'));
+  if (!answered) {
+    const fb = $('feedback-box');
+    fb.textContent = "⏰ Time's up — no answer submitted";
+    fb.className = 'feedback wrong active';
+  }
+}
+
+function onAnswerReveal(msg) {
+  const { correct_option_id, explanation } = msg;
+
+  if (myAnswers[currentSqId]) {
+    myAnswers[currentSqId].correctId    = correct_option_id;
+    myAnswers[currentSqId].explanation  = explanation;
+  }
+
+  // Colour options
+  document.querySelectorAll('.option').forEach(el => {
+    el.classList.add('disabled');
+    if (el.dataset.id === correct_option_id) el.classList.add('correct');
+    else if (el.classList.contains('selected')) el.classList.add('wrong');
+  });
+
+  // Show feedback — Fix #26: build content in one assignment, never +=
+  const selected = myAnswers[currentSqId]?.selected;
+  const isCorrect = selected === correct_option_id;
+  const fb = $('feedback-box');
+
+  if (selected) {
+    const mainText = isCorrect ? '✅ Correct!' : `❌ Wrong — correct answer is ${correct_option_id.toUpperCase()}`;
+    const explanationHtml = explanation
+      ? `<div class="explanation" style="margin-top:8px;color:${isCorrect ? '#34d399' : '#f87171'};opacity:0.85">${explanation}</div>`
+      : '';
+    fb.innerHTML = mainText + explanationHtml;
+    fb.className = `feedback ${isCorrect ? 'correct' : 'wrong'} active`;
+  } else if (explanation) {
+    // No answer submitted but explanation available
+    fb.innerHTML = `<div class="explanation" style="color:#64748b">💡 ${explanation}</div>`;
+    fb.className = 'feedback active';
+    fb.style.borderColor = '#1e3050';
+  }
+}
+
+function onLeaderboard(msg) {
+  // Fix #2 — server now sends student_id per entry so we can find ourselves
+  const me = (msg.rankings ?? []).find(r => r.student_id === userId);
+  if (me) {
+    $('rank-num').textContent  = `#${me.rank}`;
+    $('rank-score').textContent = `Score: ${me.score} pts`;
+    $('rank-badge').className  = 'rank-badge active';
+  }
+}
+
+function onSessionEnd(msg) {
+  clearInterval(timerInterval);
+  const lb = msg.final_leaderboard ?? [];
+
+  // L4 — show the results screen immediately with a loading state,
+  // then update with authoritative data once the fetch resolves.
+  // Avoids the flash of "0 pts / No score recorded" before the fetch.
+  $('result-score').textContent = '...';
+  $('result-rank').textContent  = 'Loading results...';
+  $('breakdown-list').innerHTML = '<p style="color:#334155;font-size:13px;text-align:center;padding:24px">Loading breakdown...</p>';
+  show('results-screen');
+
+  // Optimistic score from SESSION_END payload while fetch is in flight
+  const me = lb.find(r => r.student_id === userId);
+  if (me) {
+    $('result-score').textContent = `${me.score} pts`;
+    $('result-rank').textContent  = `Rank #${me.rank} of ${lb.length}`;
+  }
+
+  // Fetch authoritative score + full breakdown from DB
+  if (sessionId) {
+    fetch(`${BASE}/api/students/result/${sessionId}?userId=${userId}`)
+      .then(r => r.json())
+      .then(({ data }) => {
+        if (data) {
+          if (data.final_score != null) $('result-score').textContent = `${data.final_score} pts`;
+          if (data.final_rank  != null) $('result-rank').textContent  = `Rank #${data.final_rank} of ${data.total_participants}`;
+          renderBreakdown(data.breakdown ?? []);
+        } else {
+          // DB not yet written — fall back to in-memory
+          if (!me) {
+            $('result-score').textContent = '0 pts';
+            $('result-rank').textContent  = 'No score recorded';
+          }
+          renderBreakdownFromMemory();
+        }
+      })
+      .catch(() => {
+        if (!me) {
+          $('result-score').textContent = '—';
+          $('result-rank').textContent  = 'Could not load results';
+        }
+        renderBreakdownFromMemory();
+      });
+  } else {
+    if (!me) {
+      $('result-score').textContent = '0 pts';
+      $('result-rank').textContent  = 'No score recorded';
+    }
+    renderBreakdownFromMemory();
+  }
+}
+
+// Render breakdown from server API data (authoritative, survives reconnects)
+function renderBreakdown(breakdown) {
+  const list = $('breakdown-list');
+  if (!breakdown.length) {
+    list.innerHTML = '<p style="color:#334155;font-size:13px;text-align:center;padding:16px">No answers recorded.</p>';
+    return;
+  }
+  list.innerHTML = breakdown.map(q => {
+    // M2 — handles both SQLite TEXT and production JSONB parsed object
+    const opts = typeof q.options === 'string' ? JSON.parse(q.options) : (q.options ?? []);
+    const isCorrect = q.selected_option_id && q.selected_option_id === q.correct_option_id;
+    const selectedOpt = opts.find(o => o.id === q.selected_option_id);
+    const correctOpt  = opts.find(o => o.id === q.correct_option_id);
+    return `
+      <div class="breakdown-item">
+        <p class="breakdown-q">${q.body}</p>
+        <div class="answer-row">
+          ${q.selected_option_id
+            ? `<span class="ans-chip ${isCorrect ? 'correct' : 'wrong'}">Your answer: ${selectedOpt?.text ?? q.selected_option_id}</span>`
+            : `<span class="ans-chip wrong">No answer</span>`}
+          ${q.correct_option_id
+            ? `<span class="ans-chip correct">✓ ${correctOpt?.text ?? q.correct_option_id}</span>`
+            : ''}
+        </div>
+        ${q.explanation ? `<p class="explanation">💡 ${q.explanation}</p>` : ''}
+      </div>`;
+  }).join('');
+}
+
+// Render breakdown from in-memory myAnswers (fast path, may be incomplete after reconnect)
+function renderBreakdownFromMemory() {
+  const entries = Object.values(myAnswers);
+  if (!entries.length) {
+    $('breakdown-list').innerHTML = '<p style="color:#334155;font-size:13px;text-align:center;padding:16px">No answers recorded.</p>';
+    return;
+  }
+  renderBreakdown(entries.map(data => ({
+    body:               data.body,
+    options:            data.options,
+    selected_option_id: data.selected,
+    correct_option_id:  data.correctId,
+    explanation:        data.explanation,
+  })));
+}
+
+function fetchAndShowResults() {
+  if (sessionId) {
+    fetch(`${BASE}/api/students/result/${sessionId}?userId=${userId}`)
+      .then(r => r.json())
+      .then(({ data }) => {
+        if (!data) return;
+        $('result-score').textContent = data.final_score != null ? `${data.final_score} pts` : '—';
+        $('result-rank').textContent  = data.final_rank  != null
+          ? `Rank #${data.final_rank} of ${data.total_participants}`
+          : 'Session completed';
+        renderBreakdown(data.breakdown ?? []);
+      })
+      .catch(() => {
+        $('result-score').textContent = '—';
+        $('result-rank').textContent  = 'Session completed';
+      });
+  } else {
+    $('result-score').textContent = '—';
+    $('result-rank').textContent  = 'Session completed';
+  }
+  show('results-screen');
+}
+</script>
+</body>
+</html>

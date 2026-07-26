@@ -1,0 +1,17 @@
+{
+  "name": "SiliconInduction — Admin Dashboard",
+  "short_name": "SI Admin",
+  "description": "Admin dashboard for the SiliconInduction student induction platform: announcements, sessions, Q&A moderation, and squad oversight.",
+  "start_url": "./admin-dashboard.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2F5BFF",
+  "icons": [
+    { "src": "icons/admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

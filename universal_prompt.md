@@ -49,7 +49,7 @@ Before making any implementation:
 1. Read the relevant project documentation.
 2. Read the files inside:
    - `docs/`
-   - `design_html_files/`
+   - `design_files/`
    - `reference_feature_code/`
 3. Understand:
    - project architecture

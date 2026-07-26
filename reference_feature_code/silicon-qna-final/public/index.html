@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silicon — Q&amp;A</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #080808;
+      --bg2:      #0d0d0d;
+      --bg3:      #111111;
+      --border:   #1e1e1e;
+      --border2:  #2a2a2a;
+      --text:     #dddddd;
+      --muted:    #555555;
+      --muted2:   #333333;
+      --accent:   #f4e04d;
+      --green:    #4ade80;
+      --red:      #e63946;
+      --blue:     #8ecae6;
+      --orange:   #f4a261;
+      --teal:     #a8dadc;
+      --font-mono: 'DM Mono', monospace;
+      --font-body: 'Lora', serif;
+      --font-head: 'Playfair Display', serif;
+    }
+
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-body); }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+    /* ── Utility ── */
+    .mono  { font-family: var(--font-mono); }
+    .upper { text-transform: uppercase; letter-spacing: 0.1em; }
+    .small { font-size: 0.7rem; }
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+
+    /* ── Animations ── */
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes slideIn  { from { opacity:0; transform:translateX(110%); } to { opacity:1; transform:translateX(0); } }
+    @keyframes pulse    { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+    @keyframes spin     { to { transform: rotate(360deg); } }
+
+    .fade-up   { animation: fadeUp  0.3s ease forwards; }
+    .slide-in  { animation: slideIn 0.3s ease forwards; }
+
+    /* ══════════════════════════════════════════════════
+       LOGIN SCREEN
+    ══════════════════════════════════════════════════ */
+    #login-screen {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .login-box {
+      width: 100%; max-width: 400px;
+      border: 1px solid var(--border2);
+      padding: 40px 36px;
+      animation: fadeUp 0.4s ease;
+    }
+    .login-box h1 {
+      font-family: var(--font-head);
+      font-size: 2rem; font-weight: 900;
+      color: var(--accent); margin-bottom: 4px;
+    }
+    .login-box .subtitle {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      color: var(--muted); letter-spacing: 0.15em;
+      text-transform: uppercase; margin-bottom: 32px;
+    }
+    .field-label {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      color: var(--muted); letter-spacing: 0.12em;
+      text-transform: uppercase; display: block; margin-bottom: 6px;
+    }
+    .field-input {
+      width: 100%; background: var(--bg);
+      border: 1px solid var(--border2); color: var(--text);
+      padding: 10px 14px; font-family: var(--font-mono);
+      font-size: 0.85rem; outline: none; margin-bottom: 18px;
+      transition: border-color 0.2s;
+    }
+    .field-input:focus { border-color: var(--accent); }
+    .btn-primary {
+      width: 100%; padding: 11px;
+      background: var(--accent); color: #0a0a0a;
+      border: none; cursor: pointer;
+      font-family: var(--font-mono); font-size: 0.72rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      font-weight: 500; transition: opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .login-hint {
+      margin-top: 20px; padding: 14px;
+      background: #0d0d0d; border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 0.65rem;
+      color: var(--muted); line-height: 1.8;
+    }
+    .login-hint b { color: #888; }
+    #login-error {
+      font-family: var(--font-mono); font-size: 0.72rem;
+      color: var(--red); margin-bottom: 12px;
+    }
+
+    /* ══════════════════════════════════════════════════
+       APP SHELL
+    ══════════════════════════════════════════════════ */
+    #app { display: flex; flex-direction: column; height: 100vh; }
+
+    /* ── Header ── */
+    #header {
+      height: 60px; flex-shrink: 0;
+      border-bottom: 1px solid #141414;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 28px;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-brand {
+      display: flex; align-items: baseline; gap: 14px;
+    }
+    .brand-name {
+      font-family: var(--font-head); font-size: 1.25rem;
+      font-weight: 900; color: var(--accent); letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-family: var(--font-mono); font-size: 0.62rem;
+      color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase;
+    }
+    .sse-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--muted2); display: inline-block; margin-left: 6px;
+      transition: background 0.4s;
+    }
+    .sse-dot.live { background: var(--green); animation: pulse 2s infinite; }
+    .header-right { display: flex; align-items: center; gap: 14px; }
+    .user-info {
+      font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted);
+    }
+    #btn-logout {
+      padding: 6px 14px; background: none;
+      border: 1px solid var(--border2); color: var(--muted);
+      cursor: pointer; font-family: var(--font-mono); font-size: 0.65rem;
+      letter-spacing: 0.1em; text-transform: uppercase; transition: all 0.15s;
+    }
+    #btn-logout:hover { border-color: #444; color: #888; }
+    #btn-ask {
+      padding: 8px 18px; background: var(--accent); color: #0a0a0a;
+      border: none; cursor: pointer; font-family: var(--font-mono);
+      font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    /* ── Main layout ── */
+    #main { flex: 1; overflow-y: auto; }
+    .container { max-width: 840px; margin: 0 auto; padding: 28px 20px; }
+
+    /* ── SSE log banner ── */
+    #sse-log {
+      background: #090e09; border: 1px solid #1a2e1a;
+      padding: 10px 14px; margin-bottom: 20px;
+      font-family: var(--font-mono); font-size: 0.66rem;
+    }
+    .sse-log-title { color: var(--green); letter-spacing: 0.1em; margin-bottom: 4px; }
+    .sse-log-entry { color: #2a5a2a; }
+
+    /* ── Tabs ── */
+    #tabs {
+      display: flex; border-bottom: 1px solid #161616;
+      margin-bottom: 20px;
+      /* FIX #23: on 320px phones, 4 tabs with "My Questions" overflow the container.
+         Horizontal scroll lets all tabs stay accessible without wrapping or clipping. */
+      overflow-x: auto;
+      scrollbar-width: none;         /* Firefox */
+      -ms-overflow-style: none;      /* IE/Edge */
+    }
+    #tabs::-webkit-scrollbar { display: none; } /* Chrome/Safari */
+    .tab-btn {
+      padding: 10px 18px; background: none; border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted); font-family: var(--font-mono);
+      font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+      cursor: pointer; transition: color 0.15s; margin-bottom: -1px;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* ── Tag pills ── */
+    #tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
+    .tag-pill {
+      padding: 4px 12px; font-family: var(--font-mono); font-size: 0.67rem;
+      letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+      border: 1px solid var(--border2); background: transparent;
+      color: #666; border-radius: 2px; transition: all 0.15s;
+    }
+    .tag-pill.active {
+      border-color: var(--accent); background: var(--accent); color: #0a0a0a;
+    }
+
+    /* ── Q count ── */
+    #q-count {
+      font-family: var(--font-mono); font-size: 0.66rem;
+      color: var(--muted2); letter-spacing: 0.1em; text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    /* ── Question card ── */
+    .q-card {
+      border: 1px solid var(--border); background: var(--bg2);
+      margin-bottom: 2px; transition: border-color 0.2s;
+    }
+    .q-card:hover { border-color: var(--border2); }
+    .q-header {
+      padding: 18px 20px; cursor: pointer;
+      display: flex; gap: 14px; align-items: flex-start;
+    }
+    .q-vote {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 2px; min-width: 34px;
+    }
+    .vote-btn {
+      background: none; border: none; cursor: pointer;
+      font-size: 1.2rem; line-height: 1;
+      /* FIX #21: minimum 44×44px touch target per WCAG 2.5.5.
+         Previously padding:2px gave ~22×22px — mis-taps on mobile. */
+      padding: 10px 8px;
+      min-width: 44px; min-height: 44px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted2); transition: color 0.15s, transform 0.1s;
+    }
+    .vote-btn.voted { color: var(--accent); transform: scale(1.2); }
+    .vote-count {
+      font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted);
+    }
+    .vote-count.voted { color: var(--accent); }
+    .q-body { flex: 1; min-width: 0; }
+    .q-badges {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      align-items: center; margin-bottom: 8px;
+    }
+    .badge {
+      font-family: var(--font-mono); font-size: 0.58rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 2px;
+    }
+    .badge-resolved  { background:#1a3a1a; color:#4ade80; border:1px solid #2d5a2d; }
+    .badge-tag       { border:1px solid var(--border); color:var(--muted); }
+    .badge-owner     { border:1px solid var(--border2); color:#777; }
+    .badge-admin-id  { background:#1a0a0a; border:1px solid #3a1a1a; color:var(--red); }
+    .q-text {
+      font-family: var(--font-body); font-size: 0.93rem;
+      color: var(--text); line-height: 1.6; margin-bottom: 8px;
+    }
+    .q-meta {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted2);
+    }
+    .q-meta-right { margin-left: auto; }
+
+    /* ── Expanded section ── */
+    .q-expanded {
+      border-top: 1px solid #181818;
+      /* FIX #15: was hardcoded 68px — breaks on narrow screens.
+         Use padding-inline-start to align with the question body (34px vote col + 14px gap = 48px).
+         On mobile (< 480px) we collapse to flat left padding so nothing clips off-screen. */
+      padding: 0 20px 20px 48px;
+    }
+    @media (max-width: 480px) {
+      .q-expanded        { padding: 0 12px 18px 12px; }
+      .q-header          { padding: 14px 12px; gap: 10px; }
+      .q-vote            { min-width: 28px; }
+      #header            { padding: 0 14px; }
+      .header-right      { gap: 8px; }
+      .brand-sub         { display: none; }           /* too cramped on small phones */
+      #btn-logout        { display: none; }           /* logout via long-press menu in production */
+      .container         { padding: 16px 12px; }
+      .tab-btn           { padding: 10px 10px; font-size: 0.62rem; }
+    }
+
+    /* ── Answer card ── */
+    .a-card {
+      margin-top: 12px; padding: 14px 16px;
+      border-left: 3px solid var(--border2);
+      background: var(--bg3); position: relative;
+    }
+    .a-card.official { border-left-color: var(--orange); }
+    .official-badge {
+      position: absolute; top: 10px; right: 12px;
+      font-family: var(--font-mono); font-size: 0.56rem;
+      letter-spacing: 0.12em; color: var(--orange);
+      text-transform: uppercase;
+    }
+    .a-text {
+      font-size: 0.87rem; color: #ccc; line-height: 1.65; margin-bottom: 10px;
+    }
+    .a-meta {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .role-badge {
+      font-family: var(--font-mono); font-size: 0.58rem;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 2px 6px; border-radius: 2px; border: 1px solid;
+      flex-shrink: 0;
+    }
+    .role-student { color: var(--blue);   border-color: var(--blue); }
+    .role-teacher { color: var(--orange); border-color: var(--orange); }
+    .role-club    { color: var(--teal);   border-color: var(--teal); }
+    .role-admin   { color: var(--red);    border-color: var(--red); }
+
+    .a-vote-btn {
+      background: none; border: none; cursor: pointer;
+      display: flex; align-items: center; gap: 4px;
+      font-family: var(--font-mono); font-size: 0.72rem;
+      color: var(--muted2); transition: color 0.15s; padding: 0;
+    }
+    .a-vote-btn.voted { color: var(--accent); }
+    .btn-official {
+      margin-left: auto; padding: 3px 10px;
+      background: none; border: 1px solid #2a2a2a;
+      color: var(--muted); cursor: pointer;
+      font-family: var(--font-mono); font-size: 0.6rem;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      transition: all 0.15s;
+    }
+    .btn-official:hover { border-color: var(--orange); color: var(--orange); }
+    .btn-official.marked { border-color: var(--orange); color: var(--orange); background: #1a0d00; }
+
+    /* ── No-answers placeholder ── */
+    .no-answers {
+      color: var(--muted2); font-family: var(--font-mono);
+      font-size: 0.78rem; margin-top: 14px; letter-spacing: 0.05em;
+    }
+
+    /* ── Answer form ── */
+    .answer-form { margin-top: 18px; }
+    .answer-form-label {
+      font-family: var(--font-mono); font-size: 0.63rem;
+      color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .answer-form-label span { color: #888; }
+    textarea.answer-input {
+      width: 100%; background: var(--bg);
+      border: 1px solid #252525; color: var(--text);
+      padding: 11px 13px; font-family: var(--font-body);
+      font-size: 0.87rem; resize: vertical; outline: none;
+      line-height: 1.6; transition: border-color 0.2s;
+    }
+    textarea.answer-input:focus { border-color: var(--accent); }
+    textarea.answer-input::placeholder { color: var(--muted2); }
+    .btn-post-answer {
+      margin-top: 7px; padding: 7px 20px;
+      background: var(--accent); color: #0a0a0a;
+      border: none; cursor: pointer; font-family: var(--font-mono);
+      font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+      transition: opacity 0.15s;
+    }
+    .btn-post-answer:disabled { background: #1a1a1a; color: var(--muted2); cursor: not-allowed; }
+
+    /* ── Empty state ── */
+    #empty-state {
+      text-align: center; padding: 60px 0;
+      font-family: var(--font-mono); font-size: 0.78rem;
+      color: var(--muted2); letter-spacing: 0.08em;
+    }
+    #empty-state .empty-icon { font-size: 2rem; margin-bottom: 12px; }
+
+    /* ── Loader ── */
+    .spinner {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid var(--border2); border-top-color: var(--accent);
+      animation: spin 0.6s linear infinite; margin: 40px auto;
+    }
+
+    /* ══════════════════════════════════════════════════
+       ASK MODAL
+    ══════════════════════════════════════════════════ */
+    #modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.85);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; padding: 24px;
+    }
+    .modal-box {
+      background: var(--bg2); border: 1px solid #222;
+      width: 100%; max-width: 520px; padding: 30px;
+      animation: fadeUp 0.25s ease;
+    }
+    .modal-title {
+      font-family: var(--font-head); font-size: 1.15rem;
+      font-weight: 700; color: var(--accent); margin-bottom: 4px;
+    }
+    .modal-subtitle {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      color: var(--muted); letter-spacing: 0.1em; margin-bottom: 22px;
+    }
+    textarea.modal-textarea {
+      width: 100%; background: var(--bg);
+      border: 1px solid #252525; color: var(--text);
+      padding: 13px 15px; font-family: var(--font-body);
+      font-size: 0.9rem; resize: none; outline: none;
+      line-height: 1.65; transition: border-color 0.2s;
+    }
+    textarea.modal-textarea:focus { border-color: var(--accent); }
+    textarea.modal-textarea::placeholder { color: var(--muted2); }
+    .modal-tag-section { margin-top: 14px; margin-bottom: 22px; }
+    .modal-tag-label {
+      font-family: var(--font-mono); font-size: 0.63rem;
+      color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .modal-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .btn-cancel {
+      padding: 8px 18px; background: none; border: 1px solid #222;
+      color: var(--muted); cursor: pointer; font-family: var(--font-mono);
+      font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+      transition: border-color 0.15s;
+    }
+    .btn-cancel:hover { border-color: #444; }
+    .btn-submit {
+      padding: 8px 22px; background: var(--accent); color: #0a0a0a;
+      border: none; cursor: pointer; font-family: var(--font-mono);
+      font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+      transition: opacity 0.15s;
+    }
+    .btn-submit:disabled { background: #1a1a1a; color: var(--muted2); cursor: not-allowed; }
+    #modal-error {
+      font-family: var(--font-mono); font-size: 0.7rem;
+      color: var(--red); margin-bottom: 10px;
+    }
+
+    /* focus-visible ring for keyboard nav.
+       Buttons: yellow outline ring (no other focus cue exists).
+       Textareas + inputs: already show accent border-color on :focus,
+       so suppress the outline to avoid double-ring on keyboard nav. */
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    textarea:focus-visible,
+    input:focus-visible,
+    .field-input:focus-visible {
+      outline: none; /* border-color transition on :focus already signals focus */
+    }
+
+    /* FIX #16: char counter below textareas */
+    .char-counter {
+      font-family: var(--font-mono); font-size: 0.6rem;
+      color: var(--muted2); text-align: right;
+      margin-top: 3px; transition: color 0.2s;
+    }
+    .char-counter.near  { color: var(--orange); }
+    .char-counter.over  { color: var(--red); font-weight: 500; }
+
+    /* FIX #22: inline validation error below answer textarea */
+    .answer-inline-error {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      color: var(--red); margin-top: 4px; min-height: 1em;
+    }
+
+    /* FIX #19: loading state on submit buttons */
+    .btn-loading {
+      opacity: 0.6; cursor: not-allowed; pointer-events: none;
+    }
+    #toast-container {
+      position: fixed; bottom: 22px; right: 22px;
+      z-index: 999; display: flex; flex-direction: column; gap: 7px;
+    }
+    .toast {
+      background: var(--bg2); padding: 9px 16px;
+      font-family: var(--font-mono); font-size: 0.72rem;
+      letter-spacing: 0.07em; min-width: 220px;
+      animation: slideIn 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <h1>Silicon</h1>
+    <div class="subtitle">Induction Q&amp;A · Demo</div>
+    <div id="login-error" class="hidden"></div>
+    <label class="field-label" for="inp-userid">User ID</label>
+    <input class="field-input" id="inp-userid" type="text" placeholder="u_student" autocomplete="username" />
+    <label class="field-label" for="inp-pass">Password</label>
+    <input class="field-input" id="inp-pass" type="password" placeholder="password" autocomplete="current-password" />
+    <button class="btn-primary" id="btn-login">Sign In →</button>
+    <div class="login-hint">
+      <b>u_student</b> / password — Student<br>
+      <b>u_teacher</b> / password — Faculty<br>
+      <b>u_club</b>    / password — Club Incharge<br>
+      <b>u_admin</b>   / password — Admin (sees identities)
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app" class="hidden">
+  <header id="header">
+    <div class="header-brand">
+      <span class="brand-name">Silicon</span>
+      <span class="brand-sub">Q&amp;A Board</span>
+      <span class="sse-dot" id="sse-dot" title="SSE disconnected"></span>
+    </div>
+    <div class="header-right">
+      <span class="user-info" id="user-info"></span>
+      <button id="btn-logout">Logout</button>
+      <button id="btn-ask">+ Ask</button>
+    </div>
+  </header>
+
+  <div id="main">
+    <div class="container">
+      <!-- SSE log -->
+      <div id="sse-log" class="hidden">
+        <div class="sse-log-title">◉ SSE STREAM</div>
+        <div id="sse-log-entries"></div>
+      </div>
+
+      <!-- Tabs -->
+      <div id="tabs">
+        <button class="tab-btn active" data-tab="trending">Trending</button>
+        <button class="tab-btn" data-tab="unanswered">Unanswered</button>
+        <button class="tab-btn" data-tab="resolved">Resolved</button>
+        <button class="tab-btn" data-tab="mine">My Questions</button>
+      </div>
+
+      <!-- Tag filter -->
+      <div id="tags"></div>
+
+      <!-- Count -->
+      <div id="q-count"></div>
+
+      <!-- Questions list -->
+      <div id="q-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ASK MODAL ══ -->
+<div id="modal-overlay" class="hidden">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title-text">
+    <div class="modal-title" id="modal-title-text">Ask Anonymously</div>
+    <div class="modal-subtitle">Your identity is hidden from everyone except admins.</div>
+    <div id="modal-error" class="hidden"></div>
+    <textarea class="modal-textarea" id="modal-body" rows="4" placeholder="What's your question?"></textarea>
+    <div class="modal-tag-section">
+      <div class="modal-tag-label">Category</div>
+    <div class="modal-tags" id="modal-tags">
+      <!-- FIX #7: rendered statically so the single delegated listener works from init -->
+      <!-- FIX #21: only ONE pill marked active (General = default). Academics was -->
+      <!--          incorrectly also marked active, causing two highlighted pills on first open. -->
+      <button class="tag-pill" data-mtag="Academics">Academics</button>
+      <button class="tag-pill" data-mtag="Hostel">Hostel</button>
+      <button class="tag-pill" data-mtag="Clubs">Clubs</button>
+      <button class="tag-pill" data-mtag="Events">Events</button>
+      <button class="tag-pill" data-mtag="Fees">Fees</button>
+      <button class="tag-pill active" data-mtag="General">General</button>
+      <button class="tag-pill" data-mtag="Tech">Tech</button>
+    </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="btn-modal-cancel">Cancel</button>
+      <button class="btn-submit" id="btn-modal-submit" disabled>Post Question →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOASTS ══ -->
+<div id="toast-container"></div>
+
+<!-- FIX #20: visually hidden aria-live region for screen reader announcements.
+     SSE toasts appear visually but were silent to screen readers.
+     assertive = announced immediately, interrupting current reading. -->
+<div id="sr-live" aria-live="assertive" aria-atomic="true"
+     style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+            overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+// State
+// ══════════════════════════════════════════════════════════════════════════════
+const state = {
+  user:        null,       // SessionUser from /api/auth/me
+  questions:   [],         // loaded question list
+  answers:     {},         // questionId → answer[]
+  expandedId:  null,
+  drafts:      {},         // questionId → draft string
+  activeTab:   "trending",
+  activeTag:   "all",
+  sseLog:      [],
+  sseSource:   null,
+};
+
+const TAGS = ["Academics","Hostel","Clubs","Events","Fees","General","Tech"];
+const ROLE_COLOR = { student:"var(--blue)", teacher:"var(--orange)", club:"var(--teal)", admin:"var(--red)" };
+const ROLE_LABEL = { student:"Student", teacher:"Faculty", club:"Club Incharge", admin:"Admin" };
+
+// ══════════════════════════════════════════════════════════════════════════════
+// API helpers
+// ══════════════════════════════════════════════════════════════════════════════
+async function api(method, path, body) {
+  const res = await fetch(`/api${path}`, {
+    method,
+    credentials: "include",
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+const GET  = (p)    => api("GET",   p);
+const POST = (p, b) => api("POST",  p, b);
+const PATCH= (p, b) => api("PATCH", p, b);
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Toast
+// ══════════════════════════════════════════════════════════════════════════════
+function toast(msg, color = "var(--accent)") {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.style.borderLeft = `3px solid ${color}`;
+  el.style.color = color;
+  el.textContent = msg;
+  document.getElementById("toast-container").appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+  // FIX #20: mirror every toast into the aria-live region so screen readers
+  // announce it. Clear then set so repeated identical messages still fire.
+  const sr = document.getElementById("sr-live");
+  sr.textContent = "";
+  requestAnimationFrame(() => { sr.textContent = msg; });
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Time helper
+// ══════════════════════════════════════════════════════════════════════════════
+function timeAgo(ms) {
+  const d = Date.now() - ms;
+  if (d < 60000)    return "just now";
+  if (d < 3600000)  return `${Math.floor(d/60000)}m ago`;
+  if (d < 86400000) return `${Math.floor(d/3600000)}h ago`;
+  return `${Math.floor(d/86400000)}d ago`;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Auth
+// ══════════════════════════════════════════════════════════════════════════════
+async function checkSession() {
+  const user = await GET("/auth/me").catch(() => null);
+  if (user && user.id) {
+    state.user = user;
+    showApp();
+  } else {
+    showLogin();
+  }
+}
+
+function showLogin() {
+  document.getElementById("login-screen").classList.remove("hidden");
+  document.getElementById("app").classList.add("hidden");
+}
+
+function showApp() {
+  document.getElementById("login-screen").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  const r = state.user.role;
+  document.getElementById("user-info").innerHTML =
+    `${state.user.name} &middot; <span style="color:${ROLE_COLOR[r]}">${ROLE_LABEL[r]}</span>`;
+  initSSE();
+  buildTagFilter();
+  loadQuestions();
+}
+
+document.getElementById("btn-login").addEventListener("click", async () => {
+  const id    = document.getElementById("inp-userid").value.trim();
+  const pwd   = document.getElementById("inp-pass").value;
+  const err   = document.getElementById("login-error");
+  const btn   = document.getElementById("btn-login");
+  err.classList.add("hidden");
+  if (!id || !pwd) {
+    err.textContent = "Enter user ID and password.";
+    err.classList.remove("hidden");
+    return;
+  }
+  // FIX #25: disable button + change label during request to prevent double-submit
+  // and give the user clear feedback that something is happening.
+  btn.disabled    = true;
+  btn.textContent = "Signing in…";
+  try {
+    const user = await POST("/auth/login", { id, password: pwd });
+    state.user = user;
+    showApp();
+  } catch (e) {
+    err.textContent = e.message;
+    err.classList.remove("hidden");
+    // Restore button so the user can retry
+    btn.disabled    = false;
+    btn.textContent = "Sign In →";
+  }
+});
+
+// Enter key on login
+["inp-userid","inp-pass"].forEach(id =>
+  document.getElementById(id).addEventListener("keydown", e => e.key === "Enter" && document.getElementById("btn-login").click())
+);
+
+document.getElementById("btn-logout").addEventListener("click", async () => {
+  await POST("/auth/logout").catch(() => {}); // best-effort — always clear locally
+  // FIX #3: wipe all per-user state so a second login on the same tab
+  // never sees questions, answers, drafts, or upvote flags from the previous session.
+  state.user        = null;
+  state.questions   = [];
+  state.answers     = {};
+  state.drafts      = {};
+  state.expandedId  = null;
+  state.sseLog      = [];
+  state.activeTab   = "trending";
+  state.activeTag   = "all";
+  if (state.sseSource) {
+    state.sseSource.close();
+    state.sseSource = null;
+  }
+  // Hide SSE log in case we were admin
+  document.getElementById("sse-log").classList.add("hidden");
+  showLogin();
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// SSE
+// ══════════════════════════════════════════════════════════════════════════════
+function initSSE() {
+  // FIX #24: close the previous EventSource before creating a new one.
+  // The old source's request.signal "abort" event fires on the server when the
+  // browser garbage-collects the closed connection — triggering unregisterSSEClient
+  // and generating a confusing "[sse] -client" log after re-login.
+  // Closing explicitly here forces the abort immediately and synchronously,
+  // before the new source registers, so the server log stays clean.
+  if (state.sseSource) {
+    state.sseSource.close();
+    state.sseSource = null;
+    // Give the server-side abort signal a tick to fire and clean up the old
+    // writer before the new EventSource connects and registers a fresh one.
+    // This is best-effort — the server's dead-writer sweep handles stragglers.
+  }
+
+  const dot = document.getElementById("sse-dot");
+  const es  = new EventSource("/api/sse", { withCredentials: true });
+  state.sseSource = es;
+
+  es.onopen = () => {
+    dot.classList.add("live");
+    dot.title = "SSE connected";
+  };
+  es.onerror = () => {
+    dot.classList.remove("live");
+    dot.title = "SSE disconnected — reconnecting…";
+  };
+  es.onmessage = (e) => {
+    if (!e.data) return;
+    let event;
+    try { event = JSON.parse(e.data); } catch { return; }
+    handleSSEEvent(event);
+  };
+}
+
+function handleSSEEvent({ type, payload }) {
+  addSSELog(`[${type}]`);
+
+  if (type === "new_question") {
+    const exists = state.questions.find(q => q.id === payload.id);
+    if (!exists) {
+      state.questions.unshift(payload);
+      toast("↓ New question arrived", "var(--blue)");
+      renderQuestions();   // full render only for structural change (new card needed)
+    }
+
+  } else if (type === "upvote_update") {
+    // FIX #14: patch only the affected counter element — no full list re-render.
+    // renderQuestions() on every upvote rebuilt all innerHTML, re-registered all
+    // listeners, and caused visible flicker + scroll-position loss.
+    if (payload.targetType === "question") {
+      const q = state.questions.find(q => q.id === payload.id);
+      if (q) q.upvotes = payload.upvotes;          // keep state in sync
+
+      // Only update the DOM counter if it's currently visible
+      const countEl = document.getElementById(`qvote-${payload.id}`);
+      if (countEl) countEl.textContent = payload.upvotes;
+      // Note: hasUpvoted is NOT updated from SSE — the server count is authoritative
+      // for the number, but the voted highlight belongs to the current user's own action.
+
+    } else {
+      // answer upvote
+      for (const answers of Object.values(state.answers)) {
+        const a = answers.find(a => a.id === payload.id);
+        if (a) { a.upvotes = payload.upvotes; break; }
+      }
+      const countEl = document.getElementById(`avote-${payload.id}`);
+      if (countEl) countEl.textContent = payload.upvotes;
+    }
+    // No renderQuestions() call at all for upvote events
+
+  } else if (type === "new_answer") {
+    const ans = payload;
+    const list = state.answers[ans.questionId];
+    if (list) {
+      const exists = list.find(a => a.id === ans.id);
+      if (!exists) list.push(ans);
+      else Object.assign(exists, ans);
+    }
+    const q = state.questions.find(q => q.id === ans.questionId);
+    if (q) {
+      // FIX #5: if answers not yet cached (question never expanded), derive count
+      // from the existing q.answerCount + 1, NOT from the cache length which would
+      // be 0 (undefined cache → [].length === 0), resetting the badge incorrectly.
+      q.answerCount = list ? list.length : (q.answerCount || 0) + 1;
+      q.isResolved  = list
+        ? list.some(a => a.isOfficial)
+        : q.isResolved || ans.isOfficial;
+    }
+    toast("↓ A question got a new answer", "var(--teal)");
+    if (state.expandedId === ans.questionId) {
+      const answersEl = document.getElementById(`answers-${ans.questionId}`);
+      if (answersEl) {
+        answersEl.innerHTML = buildAnswers(ans.questionId);
+        attachExpandedListeners(ans.questionId);
+      }
+    }
+    renderQuestions();
+  }
+}
+
+function addSSELog(msg) {
+  // FIX #20: SSE debug log is only meaningful to admins.
+  // Students seeing raw "[new_answer]" event names looks broken, not helpful.
+  if (state.user?.role !== "admin") return;
+
+  const logId = crypto.randomUUID();
+  state.sseLog.unshift({ id: logId, text: msg });
+  if (state.sseLog.length > 5) state.sseLog.pop();
+
+  const logEl   = document.getElementById("sse-log");
+  const entries = document.getElementById("sse-log-entries");
+  logEl.classList.remove("hidden");
+  entries.innerHTML = state.sseLog.slice(0, 3)
+    .map(e => `<div class="sse-log-entry">${e.text}</div>`).join("");
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Questions
+// ══════════════════════════════════════════════════════════════════════════════
+async function loadQuestions() {
+  const list = document.getElementById("q-list");
+  list.innerHTML = `<div class="spinner"></div>`;
+
+  try {
+    const params = new URLSearchParams({
+      tab: state.activeTab,
+      tag: state.activeTag,
+    });
+    state.questions = await GET(`/questions?${params}`);
+    renderQuestions();
+  } catch (e) {
+    // FIX #17: e.message was injected directly as innerHTML — XSS vector.
+    // Use escHtml() so server error strings containing < > & can't execute as markup.
+    list.innerHTML = `<div class="no-answers" style="color:var(--red)">${escHtml(e.message)}</div>`;
+  }
+}
+
+function renderQuestions() {
+  const list  = document.getElementById("q-list");
+  const count = document.getElementById("q-count");
+  const qs    = state.questions;
+
+  count.textContent = `${qs.length} question${qs.length !== 1 ? "s" : ""} — ${state.activeTab}${state.activeTag !== "all" ? " · " + state.activeTag : ""}`;
+
+  if (qs.length === 0) {
+    const emptyMessages = {
+      trending:   { icon: "∅", msg: "No questions yet.",              cta: true  },
+      unanswered: { icon: "✓", msg: "Everything's been answered.",     cta: false },
+      resolved:   { icon: "◎", msg: "No resolved questions yet.",      cta: false },
+      mine:       { icon: "✎", msg: "You haven't asked anything yet.", cta: true  },
+    };
+    const { icon, msg, cta } = emptyMessages[state.activeTab] || emptyMessages.trending;
+    list.innerHTML = `
+      <div id="empty-state">
+        <div class="empty-icon">${icon}</div>
+        <div>${msg}</div>
+        ${cta
+          // FIX #16: was onclick="openModal()" — inline event handler, bypasses
+          // any future CSP and is an anti-pattern in this codebase.
+          // Use data-action attribute wired up in attachQuestionListeners instead.
+          ? `<button data-action="open-ask" style="
+              margin-top:16px; padding:8px 20px;
+              background:var(--accent); color:#0a0a0a; border:none; cursor:pointer;
+              font-family:var(--font-mono); font-size:0.68rem;
+              letter-spacing:0.12em; text-transform:uppercase;">
+              + Ask a question
+            </button>`
+          : ""}
+      </div>`;
+    return;
+  }
+
+  // FIX #18: preserve scroll position across re-renders so tab/tag changes
+  // don't yank the user to the top mid-browse. Only reset scroll on a new
+  // tab/tag selection — detected by whether expandedId is being cleared.
+  const scrollEl   = document.getElementById("main");
+  const savedScroll = scrollEl.scrollTop;
+
+  list.innerHTML = qs.map(q => buildQuestionCard(q)).join("");
+
+  // Re-expand if needed (structural re-render after new_answer SSE etc.)
+  if (state.expandedId) {
+    const card = document.getElementById(`q-${state.expandedId}`);
+    if (card) {
+      const expanded = card.querySelector(".q-expanded");
+      if (!expanded) renderExpanded(state.expandedId);
+    }
+  }
+
+  attachQuestionListeners();
+
+  // Restore scroll — browsers reset it when innerHTML is replaced
+  scrollEl.scrollTop = savedScroll;
+}
+
+function buildQuestionCard(q) {
+  const isAdmin   = state.user.role === "admin";
+  const adminBadge = isAdmin && q.anonId
+    ? `<span class="badge badge-admin-id">👁 ${q.anonId}</span>` : "";
+  const resolvedBadge = q.isResolved
+    ? `<span class="badge badge-resolved">✓ Resolved</span>` : "";
+  const ownerBadge = q.isOwner
+    ? `<span class="badge badge-owner">Your question</span>` : "";
+
+  const expandedHtml = state.expandedId === q.id ? buildExpanded(q) : "";
+
+  return `
+    <div class="q-card fade-up" id="q-${q.id}" data-id="${q.id}">
+      <div class="q-header" data-expand="${q.id}">
+        <div class="q-vote">
+          <button class="vote-btn ${q.hasUpvoted ? "voted" : ""}"
+            data-upvote-q="${q.id}" aria-label="Upvote question">↑</button>
+          <!-- FIX #22: vote-count span was a click-through to the expand handler.
+               Wrapping in a span with stopPropagation via data-upvote-q sibling
+               isn't enough — the count itself has no data-upvote-q so clicks on
+               the number fell through to q-header and toggled expand.
+               Solution: give the count span pointer-events:none so all clicks
+               route to the vote-btn button above it, which does stopPropagation. -->
+          <span class="vote-count ${q.hasUpvoted ? "voted" : ""}"
+            id="qvote-${q.id}"
+            style="pointer-events:none">${q.upvotes}</span>
+        </div>
+        <div class="q-body">
+          <div class="q-badges">
+            ${resolvedBadge}
+            <span class="badge badge-tag">${q.tag}</span>
+            ${ownerBadge}
+            ${adminBadge}
+          </div>
+          <p class="q-text">${escHtml(q.body)}</p>
+          <div class="q-meta">
+            <span>Anonymous · <span data-ts="${q.createdAt}">${timeAgo(q.createdAt)}</span></span>
+            <span class="q-meta-right">
+              ${q.answerCount} ${q.answerCount === 1 ? "answer" : "answers"}
+              <span style="margin-left:6px;color:var(--muted2)">${state.expandedId === q.id ? "▲" : "▼"}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+      ${expandedHtml}
+    </div>`;
+}
+
+function buildExpanded(q) {
+  const answersHtml = buildAnswers(q.id);
+  const draft = state.drafts[q.id] || "";
+  const roleBadgeHtml = `<span class="role-badge role-${state.user.role}">${ROLE_LABEL[state.user.role]}</span>`;
+  const MAX_ANSWER = 4000;
+  const draftLen   = draft.length;
+  const counterCls = draftLen > MAX_ANSWER ? "over" : draftLen > MAX_ANSWER * 0.85 ? "near" : "";
+
+  return `
+    <div class="q-expanded" id="expanded-${q.id}">
+      <div id="answers-${q.id}">${answersHtml}</div>
+      <div class="answer-form">
+        <div class="answer-form-label">
+          Post as <span>${escHtml(state.user.name)}</span> ${roleBadgeHtml}
+        </div>
+        <textarea class="answer-input" id="draft-${q.id}"
+          rows="3" placeholder="Write your answer…"
+          maxlength="${MAX_ANSWER}">${escHtml(draft)}</textarea>
+        <!-- FIX #16: live character counter -->
+        <div class="char-counter ${counterCls}" id="counter-${q.id}">${draftLen} / ${MAX_ANSWER}</div>
+        <!-- FIX #22: inline validation error -->
+        <div class="answer-inline-error hidden" id="ans-err-${q.id}"></div>
+        <button class="btn-post-answer" id="post-ans-${q.id}"
+          ${!draft.trim() ? "disabled" : ""}>Post Answer →</button>
+      </div>
+    </div>`;
+}
+
+function buildAnswers(qid) {
+  const list = state.answers[qid];
+  if (!list) return `<div class="spinner" style="margin:14px 0"></div>`;
+  if (list.length === 0) return `<p class="no-answers">— no answers yet. be the first.</p>`;
+
+  const canMarkOfficial = ["teacher","club","admin"].includes(state.user.role);
+
+  return [...list]
+    .sort((a,b) => (b.isOfficial - a.isOfficial) || (b.upvotes - a.upvotes))
+    .map(a => {
+      const officialBtn = canMarkOfficial
+        ? `<button class="btn-official ${a.isOfficial ? "marked" : ""}"
+             data-mark-official="${a.id}" data-qid="${qid}"
+             data-current="${a.isOfficial ? "1" : "0"}">
+             ${a.isOfficial ? "◆ Official" : "Mark official"}
+           </button>`
+        : "";
+      return `
+        <div class="a-card ${a.isOfficial ? "official" : ""}" id="a-${a.id}">
+          ${a.isOfficial ? `<div class="official-badge">◆ Official</div>` : ""}
+          <p class="a-text">${escHtml(a.body)}</p>
+          <div class="a-meta">
+            <button class="a-vote-btn ${a.hasUpvoted ? "voted" : ""}"
+              data-upvote-a="${a.id}" data-qid="${qid}" aria-label="Upvote answer">
+              <span>↑</span>
+              <span id="avote-${a.id}">${a.upvotes}</span>
+            </button>
+            <span class="mono small muted">${escHtml(a.answeredBy)}</span>
+            <span class="role-badge role-${a.role}">${ROLE_LABEL[a.role] || a.role}</span>
+            <span class="mono small muted" style="margin-left:auto">
+              <span data-ts="${a.createdAt}">${timeAgo(a.createdAt)}</span>
+            </span>
+            ${officialBtn}
+          </div>
+        </div>`;
+    }).join("");
+}
+
+async function renderExpanded(qid) {
+  // Load answers if not cached
+  if (!state.answers[qid]) {
+    try {
+      state.answers[qid] = await GET(`/answers?questionId=${qid}`);
+    } catch {
+      state.answers[qid] = [];
+    }
+  }
+  const card = document.getElementById(`q-${qid}`);
+  if (!card) return;
+
+  // Remove old expanded if present
+  const old = card.querySelector(".q-expanded");
+  if (old) old.remove();
+
+  const q = state.questions.find(q => q.id === qid);
+  if (!q) return;
+
+  card.insertAdjacentHTML("beforeend", buildExpanded(q));
+  attachExpandedListeners(qid);
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Event listeners
+// ══════════════════════════════════════════════════════════════════════════════
+function attachQuestionListeners() {
+  // FIX #16: empty state CTA uses data-action="open-ask" instead of inline onclick.
+  // Delegated here so it's always re-wired after renderQuestions() rebuilds the list.
+  const ctaBtn = document.querySelector("[data-action='open-ask']");
+  if (ctaBtn) ctaBtn.addEventListener("click", openModal);
+
+  // Expand toggle
+  document.querySelectorAll("[data-expand]").forEach(el => {
+    el.addEventListener("click", async (e) => {
+      if (e.target.closest("[data-upvote-q]")) return;
+      const qid = el.dataset.expand;
+      if (state.expandedId === qid) {
+        state.expandedId = null;
+        const exp = document.getElementById(`expanded-${qid}`);
+        if (exp) exp.remove();
+        renderQuestions();
+      } else {
+        state.expandedId = qid;
+        renderQuestions();
+        await renderExpanded(qid);
+      }
+    });
+  });
+
+  // Question upvote
+  document.querySelectorAll("[data-upvote-q]").forEach(btn => {
+    btn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      const qid = btn.dataset.upvoteQ;
+      try {
+        const { upvotes, hasUpvoted } = await POST(`/questions/${qid}/upvote`);
+        const q = state.questions.find(q => q.id === qid);
+        if (q) { q.upvotes = upvotes; q.hasUpvoted = hasUpvoted; }
+        // Update DOM directly — no full re-render
+        const countEl = document.getElementById(`qvote-${qid}`);
+        if (countEl) countEl.textContent = upvotes;
+        btn.classList.toggle("voted", hasUpvoted);
+        if (countEl) countEl.classList.toggle("voted", hasUpvoted);
+      } catch (e) { toast(e.message, "var(--red)"); }
+    });
+  });
+}
+
+function attachExpandedListeners(qid) {
+  // FIX #6: scope every querySelector to the specific expanded container, not
+  // document. Previously, document.querySelectorAll("[data-upvote-a]") matched
+  // ALL answer buttons on the page. Scoping to the container means:
+  // (a) listeners are only attached once per element, and
+  // (b) re-calling after innerHTML rebuild only touches the new nodes.
+  const container = document.getElementById(`expanded-${qid}`);
+  if (!container) return;
+
+  // Draft textarea — char counter (#16), inline error (#22), loading state (#19)
+  const textarea   = document.getElementById(`draft-${qid}`);
+  const postBtn    = document.getElementById(`post-ans-${qid}`);
+  const counterEl  = document.getElementById(`counter-${qid}`);
+  const ansErrEl   = document.getElementById(`ans-err-${qid}`);
+  const MAX_ANSWER = 4000;
+
+  function updateCounter() {
+    if (!counterEl) return;
+    const len = textarea.value.length;
+    counterEl.textContent = `${len} / ${MAX_ANSWER}`;
+    counterEl.className = "char-counter" +
+      (len > MAX_ANSWER       ? " over"  :
+       len > MAX_ANSWER * 0.85 ? " near" : "");
+  }
+
+  function clearAnsError() {
+    if (ansErrEl) { ansErrEl.textContent = ""; ansErrEl.classList.add("hidden"); }
+  }
+
+  if (textarea && postBtn) {
+    textarea.addEventListener("input", () => {
+      state.drafts[qid] = textarea.value;
+      postBtn.disabled = !textarea.value.trim();
+      updateCounter();
+      clearAnsError();
+    });
+
+    postBtn.addEventListener("click", async () => {
+      const body = textarea.value.trim();
+
+      // FIX #22: explicit inline error for whitespace-only or over-limit input
+      if (!body) {
+        if (ansErrEl) {
+          ansErrEl.textContent = "Answer cannot be empty or whitespace only.";
+          ansErrEl.classList.remove("hidden");
+        }
+        return;
+      }
+      if (body.length > MAX_ANSWER) {
+        if (ansErrEl) {
+          ansErrEl.textContent = `Too long — trim to ${MAX_ANSWER} characters.`;
+          ansErrEl.classList.remove("hidden");
+        }
+        return;
+      }
+
+      // FIX #19: loading state — disable + label change while request is in flight
+      postBtn.disabled = true;
+      postBtn.textContent = "Posting…";
+      postBtn.classList.add("btn-loading");
+      clearAnsError();
+
+      try {
+        const ans = await POST("/answers", { questionId: qid, body });
+        if (!state.answers[qid]) state.answers[qid] = [];
+        const exists = state.answers[qid].find(a => a.id === ans.id);
+        if (!exists) state.answers[qid].push(ans);
+        state.drafts[qid] = "";
+        const q = state.questions.find(q => q.id === qid);
+        if (q) q.answerCount = state.answers[qid].length;
+        const answersEl = document.getElementById(`answers-${qid}`);
+        if (answersEl) answersEl.innerHTML = buildAnswers(qid);
+        attachExpandedListeners(qid);
+        textarea.value = "";
+        postBtn.disabled = true;
+        postBtn.textContent = "Post Answer →";
+        postBtn.classList.remove("btn-loading");
+        if (counterEl) { counterEl.textContent = `0 / ${MAX_ANSWER}`; counterEl.className = "char-counter"; }
+        toast("Answer posted ✓");
+      } catch (e) {
+        if (ansErrEl) {
+          ansErrEl.textContent = e.message;
+          ansErrEl.classList.remove("hidden");
+        }
+        postBtn.disabled = false;
+        postBtn.textContent = "Post Answer →";
+        postBtn.classList.remove("btn-loading");
+      }
+    });
+  }
+
+  // FIX #6: scoped to container — only this question's answer upvote buttons
+  container.querySelectorAll("[data-upvote-a]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const aid = btn.dataset.upvoteA;
+      try {
+        const { upvotes, hasUpvoted } = await POST(`/answers/${aid}/upvote`);
+        const list = state.answers[qid];
+        if (list) {
+          const a = list.find(a => a.id === aid);
+          if (a) { a.upvotes = upvotes; a.hasUpvoted = hasUpvoted; }
+        }
+        const countEl = document.getElementById(`avote-${aid}`);
+        if (countEl) countEl.textContent = upvotes;
+        btn.classList.toggle("voted", hasUpvoted);
+      } catch(e) { toast(e.message, "var(--red)"); }
+    });
+  });
+
+  // FIX #6: scoped to container
+  container.querySelectorAll("[data-mark-official]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const aid     = btn.dataset.markOfficial;
+      const current = btn.dataset.current === "1";
+      try {
+        await PATCH(`/answers/${aid}/official`, { isOfficial: !current });
+        toast(current ? "Removed official mark" : "Marked as official ✓", "var(--orange)");
+        // Reload fresh answers from server
+        state.answers[qid] = await GET(`/answers?questionId=${qid}`);
+        // Update resolved state on the question
+        const q = state.questions.find(q => q.id === qid);
+        if (q) q.isResolved = state.answers[qid].some(a => a.isOfficial);
+        // FIX #4: only rebuild answersEl — do NOT also call renderExpanded which
+        // tears down and reconstructs the entire expanded block, causing a flicker
+        // and leaving the first attachExpandedListeners call with orphaned closures.
+        const answersEl = document.getElementById(`answers-${qid}`);
+        if (answersEl) {
+          answersEl.innerHTML = buildAnswers(qid);
+          attachExpandedListeners(qid);
+        }
+        // Re-render question list to update resolved badge and answer count
+        renderQuestions();
+      } catch(e) { toast(e.message, "var(--red)"); }
+    });
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Tabs + Tag filter
+// ══════════════════════════════════════════════════════════════════════════════
+document.getElementById("tabs").addEventListener("click", (e) => {
+  const btn = e.target.closest(".tab-btn");
+  if (!btn) return;
+  // FIX #19: scope active-clear to #tabs, not document — avoids matching
+  // any other .tab-btn elements that might exist elsewhere in the page.
+  document.getElementById("tabs").querySelectorAll(".tab-btn")
+    .forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  state.activeTab = btn.dataset.tab;
+  state.expandedId = null;
+  loadQuestions();
+});
+
+// FIX #18: tag filter listener registered ONCE at init time here.
+// Previously buildTagFilter() called container.addEventListener on every
+// showApp() call, stacking duplicate listeners on the #tags element.
+// Now buildTagFilter() only rebuilds the pill innerHTML; the listener lives here.
+document.getElementById("tags").addEventListener("click", (e) => {
+  const pill = e.target.closest(".tag-pill");
+  if (!pill) return;
+  state.activeTag = pill.dataset.tag;
+  state.expandedId = null;
+  // Scope active toggle to #tags only
+  document.getElementById("tags")
+    .querySelectorAll(".tag-pill")
+    .forEach(p => p.classList.toggle("active", p.dataset.tag === state.activeTag));
+  loadQuestions();
+});
+
+function buildTagFilter() {
+  // FIX #18: only rebuild pill HTML — listener is registered once above.
+  const container = document.getElementById("tags");
+  const all = ["all", ...TAGS];
+  container.innerHTML = all.map(t =>
+    `<button class="tag-pill ${t === state.activeTag ? "active" : ""}"
+      data-tag="${t}">${t}</button>`
+  ).join("");
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Ask modal
+// ══════════════════════════════════════════════════════════════════════════════
+let modalTag = "General";
+
+function openModal() {
+  const overlay   = document.getElementById("modal-overlay");
+  const bodyEl    = document.getElementById("modal-body");
+  const submitBtn = document.getElementById("btn-modal-submit");
+  const errEl     = document.getElementById("modal-error");
+  overlay.classList.remove("hidden");
+  bodyEl.value       = "";
+  errEl.classList.add("hidden");
+  submitBtn.disabled    = true;
+  // FIX #19: if a previous submit got stuck mid-flight (e.g. network error
+  // after button was already set to "Posting…"), restore the label on re-open.
+  submitBtn.textContent = "Post Question →";
+  submitBtn.classList.remove("btn-loading");
+  // Reset tag to General
+  modalTag = "General";
+  document.getElementById("modal-tags").querySelectorAll("[data-mtag]")
+    .forEach(p => p.classList.toggle("active", p.dataset.mtag === "General"));
+  // FIX #15: reset char counter to 0 / 2000 on every open.
+  // Previously the counter DOM element persisted showing the previous session's
+  // character count because only textarea.value was cleared, not the counter text.
+  const counter = document.getElementById("modal-char-counter");
+  if (counter) {
+    counter.textContent = `0 / ${QUESTION_MAX}`;
+    counter.className   = "char-counter";
+  }
+  requestAnimationFrame(() => bodyEl.focus());
+}
+
+// FIX #7: tag listener registered ONCE here at init time, not inside openModal.
+// Previously openModal() stacked a new listener on every invocation, causing
+// multiple simultaneous handlers that fought over classList.toggle state.
+document.getElementById("modal-tags").addEventListener("click", (e) => {
+  const pill = e.target.closest("[data-mtag]");
+  if (!pill) return;
+  modalTag = pill.dataset.mtag;
+  document.getElementById("modal-tags")
+    .querySelectorAll("[data-mtag]")
+    .forEach(p => p.classList.toggle("active", p.dataset.mtag === modalTag));
+});
+
+function closeModal() {
+  document.getElementById("modal-overlay").classList.add("hidden");
+}
+
+document.getElementById("btn-ask").addEventListener("click", openModal);
+document.getElementById("btn-modal-cancel").addEventListener("click", closeModal);
+document.getElementById("modal-overlay").addEventListener("click", (e) => {
+  if (e.target === document.getElementById("modal-overlay")) closeModal();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !document.getElementById("modal-overlay").classList.contains("hidden"))
+    closeModal();
+});
+
+// FIX #23: refresh all visible timeAgo values every 60 seconds.
+// Without this, "just now" stays frozen forever until the next full re-render.
+// We patch the DOM in-place rather than calling renderQuestions() to avoid
+// destroying expanded cards and losing scroll position.
+setInterval(() => {
+  // Question timestamps in q-meta (data-ts attribute carries the original ms value)
+  document.querySelectorAll("[data-ts]").forEach(el => {
+    el.textContent = timeAgo(Number(el.dataset.ts));
+  });
+}, 60_000);
+
+// ── Modal char counter (question body, max 2000) ──────────────────────────────
+const QUESTION_MAX = 2000;
+const modalBodyEl  = document.getElementById("modal-body");
+// Insert counter element right after the textarea in the modal
+const modalCounter = document.createElement("div");
+modalCounter.className = "char-counter";
+modalCounter.id        = "modal-char-counter";
+modalCounter.textContent = `0 / ${QUESTION_MAX}`;
+modalBodyEl.insertAdjacentElement("afterend", modalCounter);
+
+// FIX #16 + #19 combined on modal:
+document.getElementById("modal-body").addEventListener("input", (e) => {
+  const len = e.target.value.length;
+  const submitBtn = document.getElementById("btn-modal-submit");
+  submitBtn.disabled = !e.target.value.trim() || len > QUESTION_MAX;
+
+  // Update counter colour
+  modalCounter.textContent = `${len} / ${QUESTION_MAX}`;
+  modalCounter.className = "char-counter" +
+    (len > QUESTION_MAX        ? " over"  :
+     len > QUESTION_MAX * 0.85 ? " near"  : "");
+});
+
+document.getElementById("btn-modal-submit").addEventListener("click", async () => {
+  const body    = document.getElementById("modal-body").value.trim();
+  if (!body) return;
+  const btn = document.getElementById("btn-modal-submit");
+  const err = document.getElementById("modal-error");
+  // FIX #19: loading state on modal submit button
+  btn.disabled    = true;
+  btn.textContent = "Posting…";
+  err.classList.add("hidden");
+  try {
+    const newQ = await POST("/questions", { body, tag: modalTag });
+    state.questions.unshift(newQ);
+    state.answers[newQ.id] = [];
+    closeModal();
+    toast("Question posted anonymously ✓");
+    renderQuestions();
+  } catch (e) {
+    err.textContent = e.message;
+    err.classList.remove("hidden");
+    btn.disabled    = false;
+    btn.textContent = "Post Question →";
+  }
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// XSS safety
+// ══════════════════════════════════════════════════════════════════════════════
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#39;");
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Boot
+// ══════════════════════════════════════════════════════════════════════════════
+checkSession();
+</script>
+</body>
+</html>

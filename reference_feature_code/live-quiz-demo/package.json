@@ -1,0 +1,20 @@
+{
+  "name": "live-quiz-demo",
+  "version": "1.0.0",
+  "description": "SiliconInduction Live Quiz — standalone demo",
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --watch src/index.ts",
+    "start": "bun run src/index.ts",
+    "db:migrate": "bun run src/db/migrate.ts"
+  },
+  "dependencies": {
+    "hono": "^4.4.0",
+    "better-sqlite3": "^9.4.3",
+    "iovalkey": "^0.2.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.10",
+    "bun-types": "latest"
+  }
+}

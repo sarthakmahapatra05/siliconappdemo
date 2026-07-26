@@ -1,0 +1,17 @@
+{
+  "name": "SiliconInduction — Teacher Dashboard",
+  "short_name": "SI Teacher",
+  "description": "Teacher dashboard for the SiliconInduction student induction platform: session check-in, roster, and broadcast messaging.",
+  "start_url": "./teacher-dashboard.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2F5BFF",
+  "icons": [
+    { "src": "icons/teacher-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/teacher-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/teacher-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/teacher-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

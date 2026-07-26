@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>AttendX — Teacher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+/* ── Dark theme overrides for teacher dashboard ── */
+:root {
+  --bg:     #08090f;
+  --s1:     #0e1019;
+  --s2:     #141826;
+  --border: #1c2135;
+  --text:   #e2e8f8;
+  --muted:  #4b5680;
+  --dim:    #8892b0;
+  --green:  #22c55e;
+  --red:    #ef4444;
+  --yellow: #f59e0b;
+  --ag:     rgba(59,130,246,0.15);
+}
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
+
+/* Topbar override for dark */
+.topbar { background: var(--s1); border-color: var(--border); }
+.topbar-logo { color: #fff; font-size: 22px; }
+.topbar-name { color: var(--dim); }
+.btn-logout  { border-color: var(--border); color: var(--muted); }
+.btn-logout:hover { color: var(--text); border-color: var(--muted); }
+
+/* Layout */
+.main { display: grid; grid-template-columns: 290px 1fr 320px; flex: 1; overflow: hidden; }
+.col  { overflow-y: auto; padding: 16px; }
+.col-l { border-right:  1px solid var(--border); }
+.col-r { border-left:   1px solid var(--border); }
+
+/* Cards */
+.card { background: var(--s1); border-color: var(--border); margin-bottom: 14px; border-radius: 14px; }
+.card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg, transparent, rgba(59,130,246,.2), transparent); }
+.card-label { color: var(--muted); margin-bottom: 12px; }
+
+/* Inputs/selects dark */
+input[type=text], input[type=number], select {
+  background: var(--s2); border-color: var(--border); color: var(--text); font-size: 12px;
+}
+select option { background: var(--s2); }
+
+/* Session pill */
+.sess-pill { display:flex; align-items:center; gap:7px; padding:7px 11px; border-radius:8px;
+  font-size:11px; font-family:var(--mono); margin-bottom:10px;
+  border:1px solid var(--border); transition:all .3s; }
+.sess-pill.idle    { color:var(--muted); }
+.sess-pill.active  { color:var(--green);  border-color:rgba(34,197,94,.3);  background:rgba(34,197,94,.05);  }
+.sess-pill.dispute { color:var(--yellow); border-color:rgba(245,158,11,.3); background:rgba(245,158,11,.05); }
+.sess-pill.closed  { color:var(--red);    border-color:rgba(239,68,68,.3);  background:rgba(239,68,68,.05);  }
+.sess-dot { width:7px; height:7px; border-radius:50%; background:currentColor; flex-shrink:0; }
+.sess-pill.active .sess-dot { animation: blink 1.4s infinite; }
+
+/* Timer */
+.timer-bar-bg   { height:4px; background:var(--s2); border-radius:2px; overflow:hidden; margin:8px 0 4px; }
+.timer-bar-fill { height:100%; background:linear-gradient(90deg,var(--accent),#8b5cf6); border-radius:2px; transition:width 1s linear; }
+.countdown      { font-family:var(--mono); font-size:30px; font-weight:500; color:var(--accent); text-align:center; margin-top:6px; }
+.countdown.warn { color:var(--red); }
+
+/* QR */
+.qr-wrap  { display:flex; flex-direction:column; align-items:center; padding:12px 0; }
+.qr-box   { background:#fff; padding:18px; border-radius:18px; position:relative;
+  box-shadow:0 0 50px rgba(59,130,246,.18); transition:all .3s; line-height:0; }
+.qr-box.spin { opacity:.15; transform:scale(.93); }
+.qr-box img  { display:block; border-radius:4px; width:320px; height:320px; max-width:100%; }
+.qr-placeholder { width:320px; height:320px; display:flex; align-items:center; justify-content:center;
+  color:#888; font-size:13px; font-family:var(--mono); text-align:center; line-height:1.5; }
+.qr-badge { position:absolute; top:-10px; right:-10px; font-size:10px; font-family:var(--mono);
+  font-weight:600; padding:4px 10px; border-radius:24px; letter-spacing:1px; text-transform:uppercase; }
+.qr-badge.live  { background:var(--accent); color:#fff; }
+.qr-badge.grace { background:var(--yellow); color:#000; }
+.qr-meta { margin-top:10px; font-size:10px; font-family:var(--mono); color:var(--muted); text-align:center; }
+.qr-cd   { color:var(--accent); font-weight:500; }
+.qr-cd.warn { color:var(--yellow); }
+
+/* Stats */
+.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+.stat-box   { background:var(--s2); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center; }
+.stat-num   { font-family:var(--mono); font-size:26px; font-weight:500; }
+.stat-num.g { color:var(--green);  } .stat-num.r { color:var(--red);    }
+.stat-num.y { color:var(--yellow); } .stat-num.b { color:var(--accent); }
+.stat-lbl   { font-size:9px; font-family:var(--mono); color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-top:3px; }
+
+/* Present chips */
+.present-chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+.pchip { font-size:10px; font-family:var(--mono); padding:3px 9px; border-radius:20px; }
+.pchip.qr   { background:rgba(34,197,94,.1);  border:1px solid rgba(34,197,94,.25);  color:var(--green);  }
+.pchip.ov   { background:rgba(245,158,11,.1); border:1px solid rgba(245,158,11,.25); color:var(--yellow); }
+.pchip.disp { background:rgba(59,130,246,.1); border:1px solid rgba(59,130,246,.25); color:var(--accent); }
+
+/* Feed */
+.feed { max-height:300px; overflow-y:auto; display:flex; flex-direction:column-reverse; gap:3px; }
+
+/* Export */
+.export-box { background:var(--s2); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px; }
+.exp-lbl { font-size:9px; font-family:var(--mono); letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
+.exp-lbl.g { color:var(--green); } .exp-lbl.r { color:var(--red); }
+.exp-str { font-family:var(--mono); font-size:13px; color:var(--text); word-break:break-all;
+  line-height:1.7; min-height:24px; background:var(--s1); border:1px solid var(--border);
+  border-radius:6px; padding:8px 10px; margin-bottom:8px; }
+.copy-btn { width:100%; padding:8px; border:none; border-radius:8px; font-family:var(--mono);
+  font-size:11px; cursor:pointer; transition:filter .2s; font-weight:500; }
+.copy-btn.g { background:rgba(34,197,94,.12); color:var(--green); border:1px solid rgba(34,197,94,.25); }
+.copy-btn.r { background:rgba(239,68,68,.1);  color:var(--red);   border:1px solid rgba(239,68,68,.2); }
+.copy-btn:hover { filter:brightness(1.2); }
+.report-btn { width:100%; padding:10px; border:none; border-radius:9px; margin-top:8px; cursor:pointer;
+  background:rgba(139,92,246,.15); color:#a78bfa; border:1px solid rgba(139,92,246,.3);
+  font-family:var(--mono); font-size:12px; transition:background .2s; }
+.report-btn:hover { background:rgba(139,92,246,.25); }
+
+/* Buttons */
+.btn-t { width:100%; padding:10px; border:none; border-radius:9px; font-family:var(--mono);
+  font-size:12px; font-weight:500; cursor:pointer; transition:all .2s; margin-top:7px; }
+.btn-start { background:var(--accent); color:#fff; }
+.btn-start:hover { filter:brightness(1.15); transform:translateY(-1px); }
+.btn-end   { background:transparent; color:var(--red); border:1px solid var(--red); }
+.btn-end:hover   { background:rgba(239,68,68,.08); }
+.btn-reset { background:rgba(245,158,11,.12); color:var(--yellow); border:1px solid rgba(245,158,11,.25); }
+.btn-reset:hover { background:rgba(245,158,11,.18); }
+.btn-danger { background:rgba(239,68,68,.12); color:var(--red); border:1px solid rgba(239,68,68,.25); }
+.btn-danger:hover { background:rgba(239,68,68,.18); }
+.btn-t:disabled  { opacity:.4; cursor:not-allowed; transform:none !important; }
+.btn-sm-apply    { padding:7px 14px; border:none; border-radius:8px; font-family:var(--mono);
+  font-size:11px; cursor:pointer; font-weight:500; background:var(--accent); color:#fff; transition:filter .2s; }
+.btn-sm-apply:hover    { filter:brightness(1.15); }
+.btn-sm-apply:disabled { opacity:.4; cursor:not-allowed; }
+.admin-note { font-size:10px; color:var(--muted); line-height:1.6; font-family:var(--mono); margin-top:10px; }
+
+/* Nonce pills */
+.nonce-store { display:flex; flex-wrap:wrap; gap:3px; margin-top:6px; }
+.np { font-size:8px; font-family:var(--mono); padding:2px 6px; border-radius:20px; }
+.np.active { background:rgba(59,130,246,.12); border:1px solid rgba(59,130,246,.25); color:var(--accent); }
+.np.grace  { background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.3);  color:var(--yellow); }
+
+.fb-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); }
+.fb-row:last-child { border-bottom:none; }
+.fb-code { font-family:var(--mono); color:var(--yellow); font-size:12px; letter-spacing:1px; }
+.fb-meta { font-size:10px; color:var(--dim); }
+.fb-btns { display:flex; gap:6px; }
+.btn-fb-ok, .btn-fb-no { border:none; border-radius:7px; font-family:var(--mono); font-size:10px; padding:6px 8px; cursor:pointer; }
+.btn-fb-ok { background:rgba(34,197,94,.14); color:var(--green); border:1px solid rgba(34,197,94,.3); }
+.btn-fb-no { background:rgba(239,68,68,.12); color:var(--red); border:1px solid rgba(239,68,68,.28); }
+
+/* Report overlay */
+#report-overlay { position:fixed; inset:0; background:rgba(6,8,16,.96); z-index:100;
+  overflow-y:auto; display:none; animation:fup .3s ease; }
+.rep-inner  { max-width:800px; margin:0 auto; padding:36px 24px 80px; }
+.rep-hdr    { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:32px; }
+.rep-title  { font-family:var(--serif); font-size:36px; font-weight:600; color:#fff; letter-spacing:-1px; }
+.rep-title span { color:var(--accent); }
+.rep-meta   { font-family:var(--mono); font-size:11px; color:var(--muted); margin-top:5px; }
+.rep-close  { background:var(--s1); border:1px solid var(--border); color:var(--dim);
+  padding:8px 16px; border-radius:8px; font-family:var(--mono); font-size:11px; cursor:pointer; }
+.rep-close:hover { color:var(--text); }
+.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:28px; }
+@media(max-width:600px){ .kpis { grid-template-columns:1fr 1fr; } }
+.kpi { background:var(--s1); border:1px solid var(--border); border-radius:14px; padding:18px; text-align:center; }
+.kpi-num { font-family:var(--mono); font-size:32px; font-weight:500; }
+.kpi-lbl { font-size:9px; font-family:var(--mono); color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-top:4px; }
+.rep-section { margin-bottom:26px; }
+.rep-sec-title { font-family:var(--mono); font-size:9px; letter-spacing:2px; text-transform:uppercase;
+  color:var(--muted); margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+.fail-row { margin-bottom:8px; }
+.fail-row-hdr { display:flex; justify-content:space-between; font-size:11px; font-family:var(--mono); margin-bottom:3px; color:var(--dim); }
+.fail-bar-bg   { height:7px; background:var(--s2); border-radius:3px; overflow:hidden; }
+.fail-bar-fill { height:100%; border-radius:3px; transition:width .5s; }
+.anomaly { display:flex; gap:10px; padding:10px 12px; border-radius:10px; margin-bottom:8px; font-size:11px; }
+.anomaly.warn { background:rgba(245,158,11,.07); border:1px solid rgba(245,158,11,.18); }
+.anomaly.ok   { background:rgba(34,197,94,.05);  border:1px solid rgba(34,197,94,.15); }
+.a-icon  { font-size:15px; flex-shrink:0; margin-top:1px; }
+.a-title { font-weight:600; color:var(--text); margin-bottom:2px; }
+.a-desc  { color:var(--dim); line-height:1.5; }
+.rec { display:flex; gap:10px; padding:10px 12px; background:var(--s1); border:1px solid var(--border);
+  border-radius:10px; margin-bottom:8px; font-size:11px; color:var(--dim); line-height:1.6; }
+.rec-n { font-family:var(--mono); font-size:10px; color:var(--accent); background:var(--ag);
+  width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; border:1px solid rgba(59,130,246,.3); }
+.stu-table { width:100%; border-collapse:collapse; font-size:11px; }
+.stu-table th { text-align:left; font-family:var(--mono); font-size:9px; letter-spacing:1.5px;
+  text-transform:uppercase; color:var(--muted); padding:6px 10px; border-bottom:1px solid var(--border); }
+.stu-table td { padding:6px 10px; border-bottom:1px solid var(--s2); }
+.stu-table td:first-child { font-family:var(--mono); color:var(--accent); }
+.stu-table tr.absent td { color:var(--red); }
+.stu-table tr.absent td:first-child { color:var(--red); }
+
+/* Toast notifications */
+.toast-wrap { position:fixed; top:14px; right:14px; z-index:999; display:flex; flex-direction:column; gap:8px; width:min(92vw,360px); }
+.toast { border-radius:10px; border:1px solid var(--border); background:var(--s1); padding:10px 12px; font-size:12px; font-family:var(--mono); color:var(--text); box-shadow:0 10px 22px rgba(0,0,0,.35); animation:fup .18s ease; }
+.toast.ok { border-color:rgba(34,197,94,.35); color:var(--green); }
+.toast.warn { border-color:rgba(245,158,11,.35); color:var(--yellow); }
+.toast.err { border-color:rgba(239,68,68,.35); color:var(--red); }
+
+.brand-mark { font-size: 10px; color: var(--muted); font-family: var(--mono); letter-spacing: 1px; margin-right: 8px; }
+.brand-mark strong { color: var(--accent); font-weight: 500; }
+
+/* Confirm modal */
+.confirm-overlay { position:fixed; inset:0; z-index:1200; display:none; align-items:center; justify-content:center; background:rgba(4,7,14,.7); }
+.confirm-overlay.show { display:flex; }
+.confirm-modal { width:min(92vw,460px); background:var(--s1); border:1px solid var(--border); border-radius:14px; padding:18px; box-shadow:0 22px 48px rgba(0,0,0,.45); animation:fup .2s ease; }
+.confirm-title { font-family:var(--serif); font-size:26px; color:var(--text); margin-bottom:8px; }
+.confirm-msg { color:var(--dim); font-size:13px; line-height:1.6; margin-bottom:14px; }
+.confirm-actions { display:flex; justify-content:flex-end; gap:8px; }
+.confirm-btn { border-radius:9px; padding:9px 13px; border:1px solid var(--border); background:var(--s2); color:var(--text); font-family:var(--mono); font-size:11px; cursor:pointer; }
+.confirm-btn:hover { filter:brightness(1.12); }
+.confirm-btn.ok { background:var(--accent); color:#fff; border-color:transparent; }
+.confirm-btn.warn { background:rgba(245,158,11,.18); color:var(--yellow); border-color:rgba(245,158,11,.35); }
+.confirm-btn.danger { background:rgba(239,68,68,.16); color:var(--red); border-color:rgba(239,68,68,.35); }
+</style>
+</head>
+<body>
+
+<div class="toast-wrap" id="toast-wrap" aria-live="polite" aria-atomic="true"></div>
+
+<div class="confirm-overlay" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-msg">
+  <div class="confirm-modal">
+    <div class="confirm-title" id="confirm-title">Confirm</div>
+    <div class="confirm-msg" id="confirm-msg">Are you sure?</div>
+    <div class="confirm-actions">
+      <button class="confirm-btn" id="confirm-cancel" type="button">Cancel</button>
+      <button class="confirm-btn danger" id="confirm-ok" type="button">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="topbar-logo">Attend<span>X</span></div>
+  <div class="topbar-right">
+    <span class="brand-mark">Demos by <strong>D<sup>3</sup></strong></span>
+    <span class="topbar-name" id="t-name">—</span>
+    <span class="topbar-badge">Teacher</span>
+    <button class="btn-logout" onclick="logout()">Sign Out</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- LEFT: Controls -->
+  <div class="col col-l">
+    <div class="card" id="setup-card">
+      <div class="card-label">⚙️ Session Setup</div>
+      <div class="field">
+        <label>Class</label>
+        <select id="sel-class" title="Class">
+          <option value="CS-301" data-subject="Data Structures">CS-301 · Data Structures</option>
+          <option value="CS-401" data-subject="Algorithms">CS-401 · Algorithms</option>
+          <option value="CS-501" data-subject="Operating Systems">CS-501 · OS</option>
+        </select>
+      </div>
+      <div class="field"><label>Window</label><select id="sel-window" title="Attendance window duration">
+        <option value="60">1 Minute</option><option value="120" selected>2 Minutes</option><option value="180">3 Minutes</option>
+      </select></div>
+      <div class="field"><label>QR Refresh</label><select id="sel-refresh" title="QR refresh interval">
+        <option value="5">Every 5s</option><option value="10" selected>Every 10s</option><option value="15">Every 15s</option>
+      </select></div>
+      <div class="field"><label>Grace Overlap</label><select id="sel-grace" title="Grace overlap seconds">
+        <option value="0">None</option><option value="3" selected>3 seconds</option><option value="5">5 seconds</option>
+      </select></div>
+      <div class="field"><label>Dispute Window</label><select id="sel-dispute-window" title="Dispute window duration">
+        <option value="60">1 minute</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option>
+      </select></div>
+      <div class="field"><label>Warn At</label><select id="sel-warn" title="Seconds before end to show warning">
+        <option value="5">5 seconds</option><option value="10" selected>10 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option>
+      </select></div>
+      <div class="field" style="display:flex;align-items:center;gap:12px">
+        <label style="margin:0">Require feedback before scan</label>
+        <input type="checkbox" id="chk-feedback" checked>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sess-pill idle" id="sess-pill"><div class="sess-dot"></div><span id="sess-text">No active session</span></div>
+      <button class="btn-t btn-start" id="btn-start" onclick="startSession()">▶ Start Session</button>
+      <button class="btn-t btn-end"   id="btn-end"   onclick="endSession()" disabled>■ End Session</button>
+      <button class="btn-t btn-reset" id="btn-reset-session" onclick="resetSessionAdmin()" disabled>↻ Reset Session</button>
+      <div id="timer-section" style="display:none">
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);font-family:var(--mono);margin-top:12px;margin-bottom:3px">
+          <span>Window closes</span><span id="t-pct">100%</span>
+        </div>
+        <div class="timer-bar-bg"><div class="timer-bar-fill" id="t-bar" style="width:100%"></div></div>
+        <div class="countdown" id="t-cd">2:00</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">🔑 Active Nonces</div>
+      <div style="font-size:9px;color:var(--muted);margin-bottom:4px">🟣 current · 🟡 grace</div>
+      <div class="nonce-store" id="nonce-store"><span style="font-size:9px;color:var(--muted);font-style:italic;font-family:var(--mono)">Empty</span></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Admin Tools</div>
+      <button class="btn-t btn-danger" onclick="resetDb()">Reset DB</button>
+      <button class="btn-t btn-reset" onclick="resetAndSeedDb()">Reset + Seed Demo DB</button>
+      <div class="admin-note">`Reset DB` clears sessions, attendance, disputes, and scan logs. `Reset + Seed Demo DB` also recreates the demo users.</div>
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="col">
+    <div class="card">
+      <div class="card-label">📱 Live QR Code</div>
+      <div class="qr-wrap">
+        <div class="qr-box" id="qr-box">
+          <div class="qr-placeholder" id="qr-ph">Start session to<br>generate QR</div>
+          <img id="qr-img" style="display:none" alt="QR Code">
+          <div class="qr-badge live" id="qr-badge" style="display:none">LIVE</div>
+        </div>
+        <div class="qr-meta" id="qr-meta" style="display:none">
+          Refreshes in <span class="qr-cd" id="qr-cd">10</span>s · Gen #<span id="qr-gen">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-num g" id="st-present">0</div><div class="stat-lbl">Present</div></div>
+      <div class="stat-box"><div class="stat-num r" id="st-absent">0</div><div class="stat-lbl">Absent</div></div>
+      <div class="stat-box"><div class="stat-num y" id="st-override">0</div><div class="stat-lbl">Override</div></div>
+      <div class="stat-box"><div class="stat-num b" id="st-total">0</div><div class="stat-lbl">Enrolled</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">✅ Present Students</div>
+      <div class="present-chips" id="present-chips"><span style="font-size:10px;color:var(--muted);font-family:var(--mono)">None yet</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label" style="justify-content:space-between">
+        <span>📋 Live Feed</span>
+        <button onclick="document.getElementById('feed').innerHTML=''" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:9px;font-family:var(--mono)">CLEAR</button>
+      </div>
+      <div class="feed" id="feed"></div>
+    </div>
+
+    <div id="export-section" style="display:none">
+      <div class="card">
+        <div class="card-label">📋 ERP Export</div>
+        <div class="export-box">
+          <div class="exp-lbl g">✅ Present — paste into ERP "Mark Present"</div>
+          <div class="exp-str" id="exp-present">—</div>
+          <button class="copy-btn g" onclick="copyList('present')">📋 Copy Present</button>
+        </div>
+        <div class="export-box">
+          <div class="exp-lbl r">❌ Absent — paste into ERP "Mark Absent"</div>
+          <div class="exp-str" id="exp-absent">—</div>
+          <button class="copy-btn r" onclick="copyList('absent')">📋 Copy Absent</button>
+        </div>
+        <div style="font-size:10px;color:var(--muted);font-family:var(--mono);margin-top:6px">⚠️ Present includes overrides and approved disputes.</div>
+        <button class="report-btn" onclick="loadReport()">📊 View Failure Analysis Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="col col-r">
+    <div class="card">
+      <div class="card-label">✏️ Manual Override</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <input type="number" id="ov-roll" placeholder="Roll #" style="width:90px;flex-shrink:0">
+        <select id="ov-reason" style="flex:1;margin-bottom:0" title="Override reason">
+          <option value="Battery Dead">🔋 Battery Dead</option>
+          <option value="Scan Failed — Network">📶 Network Error</option>
+          <option value="QR Unreadable">👁️ QR Unreadable</option>
+          <option value="Other">📝 Other</option>
+        </select>
+      </div>
+      <button class="btn-sm-apply" id="btn-override" onclick="applyOverride()" disabled style="width:100%">Mark Present</button>
+      <div style="margin-top:12px;max-height:160px;overflow-y:auto" id="ov-log">
+        <span style="font-size:9px;color:var(--muted);font-family:var(--mono);font-style:italic">No overrides this session</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">🙋 Disputes <span id="disp-timer-txt" style="color:var(--yellow);margin-left:8px;display:none">· <span id="disp-cd">2:00</span></span></div>
+      <div id="disp-list"><span style="font-size:9px;color:var(--muted);font-family:var(--mono);font-style:italic">No disputes raised</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">🔐 Fallback Code Requests</div>
+      <div id="fb-list"><span style="font-size:9px;color:var(--muted);font-family:var(--mono);font-style:italic">No fallback requests</span></div>
+    </div>
+
+    <div class="card" id="sess-info-card" style="display:none">
+      <div class="card-label">ℹ️ Session Info</div>
+      <div id="sess-info-body" style="font-size:11px;font-family:var(--mono);line-height:2;color:var(--dim)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Report overlay -->
+<div id="report-overlay">
+  <div class="rep-inner">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+      <button id="btn-report-pdf" style="
+        background:rgba(37,99,235,.12);color:var(--accent);border:1px solid rgba(37,99,235,.3);
+        font-family:var(--mono);font-size:11px;padding:7px 16px;border-radius:8px;
+        cursor:pointer;transition:background .15s;"
+        onmouseover="this.style.background='rgba(37,99,235,.22)'"
+        onmouseout="this.style.background='rgba(37,99,235,.12)'">
+        ⬇ Download PDF
+      </button>
+    </div>
+    <div class="rep-hdr">
+      <div><div class="rep-title">Session <span>Report</span></div><div class="rep-meta" id="rep-meta">—</div></div>
+      <button class="rep-close" onclick="document.getElementById('report-overlay').style.display='none'">✕ Close</button>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-num" id="rep-rate"      style="color:var(--green)"> —</div><div class="kpi-lbl">Success Rate</div></div>
+      <div class="kpi"><div class="kpi-num" id="rep-total"     style="color:var(--accent)">—</div><div class="kpi-lbl">Total Attempts</div></div>
+      <div class="kpi"><div class="kpi-num" id="rep-fails"     style="color:var(--red)">   —</div><div class="kpi-lbl">Failed Scans</div></div>
+      <div class="kpi"><div class="kpi-num" id="rep-overrides" style="color:var(--yellow)">—</div><div class="kpi-lbl">Overrides</div></div>
+    </div>
+    <div class="rep-section"><div class="rep-sec-title">Failure Breakdown</div><div id="rep-breakdown"></div></div>
+    <div class="rep-section"><div class="rep-sec-title">Anomaly Flags</div><div id="rep-anomalies"></div></div>
+    <div class="rep-section"><div class="rep-sec-title">Recommendations</div><div id="rep-recs"></div></div>
+    <div class="rep-section"><div class="rep-sec-title">Absent by Faculty Advisor</div><div id="rep-advisor-groups"></div></div><div class="rep-section"><div class="rep-sec-title">Per-Student Detail</div>
+      <table class="stu-table"><thead><tr><th>Roll</th><th>Name</th><th>Status</th><th>Attempts</th><th>Issues</th></tr></thead>
+      <tbody id="rep-students"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<script src="/teacher.js" defer></script>
+</body>
+</html>

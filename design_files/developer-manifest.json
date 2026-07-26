@@ -1,0 +1,17 @@
+{
+  "name": "SiliconInduction — Developer Dashboard",
+  "short_name": "SI Developer",
+  "description": "Developer dashboard for the SiliconInduction student induction platform: system health, deployments, and API monitoring.",
+  "start_url": "./developer-dashboard.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2F5BFF",
+  "icons": [
+    { "src": "icons/developer-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/developer-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/developer-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/developer-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<title>AttendX — QR Display</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+/* Full-screen display mode — optimised for holding up a phone in a room */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#06080f; --white:#fff; --blue:#3b82f6;
+  --green:#22c55e; --yellow:#f59e0b; --red:#ef4444;
+  --dim:#8892b0; --border:#1c2135;
+  --font:'Manrope',sans-serif; --mono:'JetBrains Mono',monospace; --serif:'Fraunces',serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--white);
+  font-family:var(--font);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;overflow:hidden;user-select:none;}
+
+.logo{font-family:var(--serif);font-size:22px;letter-spacing:-0.5px;
+  position:absolute;top:18px;left:22px;opacity:.7;}
+.logo span{color:var(--blue);}
+
+.mode-badge{position:absolute;top:18px;right:22px;font-size:9px;
+  font-family:var(--mono);letter-spacing:2px;text-transform:uppercase;
+  color:var(--blue);background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.25);
+  padding:4px 12px;border-radius:20px;}
+
+.session-label{font-size:13px;font-family:var(--mono);color:var(--dim);
+  margin-bottom:12px;text-align:center;letter-spacing:.5px;}
+
+.qr-wrap{position:relative;background:#fff;padding:20px;border-radius:20px;
+  box-shadow:0 0 80px rgba(59,130,246,.25);transition:opacity .25s,transform .25s;
+  line-height:0;}
+.qr-wrap.rotating{opacity:.15;transform:scale(.96);}
+.qr-wrap img{display:block;width:min(80vw,80vh,360px);height:min(80vw,80vh,360px);}
+
+.qr-placeholder{width:min(80vw,80vh,360px);height:min(80vw,80vh,360px);
+  display:flex;align-items:center;justify-content:center;
+  color:#666;font-family:var(--mono);font-size:13px;text-align:center;line-height:1.6;}
+
+.countdown-bar{width:min(80vw,80vh,360px);height:5px;background:rgba(255,255,255,.12);
+  border-radius:3px;overflow:hidden;margin-top:14px;}
+.countdown-fill{height:100%;background:var(--blue);border-radius:3px;transition:width 1s linear;}
+.countdown-fill.urgent{background:var(--yellow);}
+
+.meta{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:16px;
+  font-size:11px;font-family:var(--mono);color:var(--dim);}
+.gen-tag{color:var(--blue);font-weight:500;}
+
+.status{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);
+  font-size:10px;font-family:var(--mono);color:var(--dim);
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+  padding:5px 16px;border-radius:20px;white-space:nowrap;}
+.status.live{color:var(--green);border-color:rgba(34,197,94,.25);}
+.status.closed{color:var(--red);border-color:rgba(239,68,68,.25);}
+
+.error-screen{text-align:center;padding:40px 20px;}
+.error-icon{font-size:48px;margin-bottom:16px;}
+.error-title{font-family:var(--serif);font-size:24px;margin-bottom:8px;}
+.error-msg{font-size:13px;color:var(--dim);line-height:1.6;}
+</style>
+</head>
+<body>
+
+<div class="logo">Attend<span>X</span></div>
+<div class="mode-badge">Display Mode</div>
+
+<div id="main">
+  <div class="qr-placeholder">Loading QR…</div>
+</div>
+
+<div class="status" id="status">Connecting…</div>
+
+<script>
+'use strict';
+// Extract session ID from URL: /session/:id/display
+const pathParts = window.location.pathname.split('/');
+const sessionId = pathParts[2];
+
+if (!sessionId) {
+  document.getElementById('main').innerHTML = `
+    <div class="error-screen">
+      <div class="error-icon">⚠️</div>
+      <div class="error-title">No Session</div>
+      <div class="error-msg">No session ID in URL.<br>Ask the teacher to share the correct display link.</div>
+    </div>`;
+}
+
+const token   = localStorage.getItem('attendx_token');
+const headers = {
+  'Authorization': `Bearer ${token}`,
+  'Cache-Control': 'no-store',
+  'Bypass-Tunnel-Reminder': 'true',
+};
+
+let refreshRate  = 10;
+let countdown    = 10;
+let cdTimer      = null;
+let sseSource    = null;
+
+function setStatus(text, cls = '') {
+  const el = document.getElementById('status');
+  el.textContent = text;
+  el.className   = 'status ' + cls;
+}
+
+function renderQr(data) {
+  const wrap = document.querySelector('.qr-wrap') || (() => {
+    const w = document.createElement('div');
+    w.className = 'qr-wrap';
+    w.innerHTML = `
+      <img id="qr-img" src="" alt="QR Code">
+      <div class="countdown-bar"><div class="countdown-fill" id="cd-fill"></div></div>`;
+    const lbl = document.createElement('div');
+    lbl.className = 'session-label';
+    lbl.id = 'sess-lbl';
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.innerHTML = `<span id="gen-tag" class="gen-tag">Gen #0</span><span id="nonce-tag"></span>`;
+    document.getElementById('main').innerHTML = '';
+    document.getElementById('main').appendChild(lbl);
+    document.getElementById('main').appendChild(w);
+    document.getElementById('main').appendChild(meta);
+    return w;
+  })();
+
+  // Brief spin animation on rotate
+  wrap.classList.add('rotating');
+  setTimeout(() => wrap.classList.remove('rotating'), 250);
+
+  const img = document.getElementById('qr-img');
+  if (img && data.qrDataUrl) img.src = data.qrDataUrl;
+
+  const lbl = document.getElementById('sess-lbl');
+  if (lbl) lbl.textContent = data.className && data.subject
+    ? `${data.className} · ${data.subject}`
+    : (data.sessionId || sessionId);
+
+  const gen = document.getElementById('gen-tag');
+  if (gen) gen.textContent = `Gen #${data.gen}`;
+
+  // Reset countdown
+  clearInterval(cdTimer);
+  refreshRate = data.countdown || 10;
+  countdown   = refreshRate;
+  tickCountdown();
+  cdTimer = setInterval(tickCountdown, 1000);
+  setStatus('● Live', 'live');
+}
+
+function tickCountdown() {
+  countdown = Math.max(0, countdown - 1);
+  const fill = document.getElementById('cd-fill');
+  if (!fill) return;
+  const pct = refreshRate > 0 ? (countdown / refreshRate) * 100 : 0;
+  fill.style.width = pct + '%';
+  fill.className   = 'countdown-fill' + (countdown <= 3 ? ' urgent' : '');
+}
+
+async function fetchQr() {
+  try {
+    const res  = await fetch(`/api/sessions/${sessionId}/display-qr`, { headers });
+    if (res.status === 403) {
+      setStatus('No display grant for this session', 'closed');
+      document.getElementById('main').innerHTML = `
+        <div class="error-screen">
+          <div class="error-icon">🔒</div>
+          <div class="error-title">Access Denied</div>
+          <div class="error-msg">You don't have display permission for this session.<br>Ask the teacher to grant you access.</div>
+        </div>`;
+      return false;
+    }
+    if (res.status === 410 || res.status === 404) {
+      setStatus('Session ended', 'closed');
+      return false;
+    }
+    if (!res.ok) { setStatus('Error fetching QR'); return true; }
+    const data = await res.json();
+    renderQr(data);
+    return true;
+  } catch { setStatus('Connection error — retrying…'); return true; }
+}
+
+function openSse() {
+  if (sseSource) return;
+  // Use teacher SSE events for QR refresh (teacher SSE emits qr_refresh)
+  // Display grantees listen to the same SSE stream but only act on qr_refresh
+  sseSource = new EventSource(
+    `/api/sessions/${sessionId}/events?t=${encodeURIComponent(token)}`,
+    { withCredentials: true }
+  );
+
+  sseSource.addEventListener('qr_refresh', e => {
+    const d = JSON.parse(e.data);
+    renderQr({ ...d, sessionId });
+  });
+
+  sseSource.addEventListener('session_closed', () => {
+    setStatus('Session closed', 'closed');
+    clearInterval(cdTimer);
+    if (sseSource) { sseSource.close(); sseSource = null; }
+  });
+
+  sseSource.addEventListener('session_finalised', () => {
+    setStatus('Session finalised', 'closed');
+    if (sseSource) { sseSource.close(); sseSource = null; }
+  });
+
+  sseSource.onerror = () => { /* browser auto-reconnects */ };
+}
+
+// bfcache fix
+window.addEventListener('pageshow', e => { if (e.persisted) window.location.reload(); });
+
+// Boot
+(async () => {
+  if (!sessionId) return;
+  if (!token) {
+    document.getElementById('main').innerHTML = `
+      <div class="error-screen">
+        <div class="error-icon">🔐</div>
+        <div class="error-title">Not Signed In</div>
+        <div class="error-msg">Please <a href="/" style="color:var(--blue)">sign in</a> first.</div>
+      </div>`;
+    setStatus('Not authenticated');
+    return;
+  }
+
+  const ok = await fetchQr();
+  if (ok) openSse();
+})();
+</script>
+</body>
+</html>

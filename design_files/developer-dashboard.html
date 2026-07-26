@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script>if(window.self!==window.top){document.documentElement.classList.add('is-embedded');}</script>
+<title>SiliconInduction — Developer Dashboard</title>
+<meta name="description" content="Internal developer dashboard for the Smart Silicon Induction stack.">
+
+<link rel="manifest" href="developer-manifest.json">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SI Dev">
+<link rel="apple-touch-icon" href="icons/developer-apple-touch-180.png">
+<link rel="icon" href="icons/developer-favicon-32.png" sizes="32x32">
+<link rel="icon" href="icons/developer-192.png" sizes="192x192">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF; --surface:#F8FAFC; --surface-elevated:#F1F5F9; --divider:#E2E8F0;
+    --heading:#0F172A; --body:#1E293B; --secondary:#475569; --muted:#64748B; --disabled:#94A3B8;
+    --primary:#2F5BFF; --primary-hover:#234AE6; --primary-soft:#EEF3FF; --primary-disabled:#A9BCFF;
+    --hairline:#E2E8F0; --border-strong:#CBD5E1; --border-subtle:#F1F5F9;
+    --success:#22C55E; --warning:#F59E0B; --danger:#EF4444; --info:#06B6D4; --purple:#8B5CF6;
+    --success-bg:#DCFCE7; --success-tx:#15803D; --warning-bg:#FEF3C7; --warning-tx:#B45309; --info-bg:#DBEAFE; --info-tx:#1D4ED8; --danger-bg:#FEE2E2; --danger-tx:#B91C1C;
+    --radius-card:14px; --radius-btn:10px;
+    --font:'Inter',sans-serif; --font-mono:'JetBrains Mono',monospace;
+    --sidebar-w:220px;
+  }
+  html[data-theme="dark"]{
+    --bg:#09090B; --surface:#111827; --surface-elevated:#1E293B; --divider:#273449;
+    --heading:#F8FAFC; --body:#E2E8F0; --secondary:#CBD5E1; --muted:#94A3B8; --disabled:#64748B;
+    --primary:#4F7BFF; --primary-hover:#6A90FF; --primary-soft:#172554; --primary-disabled:#4C5E9D;
+    --hairline:#1E293B; --border-strong:#334155; --border-subtle:#273449;
+    --success:#34D399; --warning:#FBBF24; --danger:#F87171; --info:#22D3EE; --purple:#A78BFA;
+    --success-bg:#052E16; --success-tx:#4ADE80; --warning-bg:#451A03; --warning-tx:#FBBF24; --info-bg:#082F49; --info-tx:#38BDF8; --danger-bg:#450A0A; --danger-tx:#F87171;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:var(--font); background:var(--bg); color:var(--body); -webkit-font-smoothing:antialiased; transition:background-color .2s ease,color .2s ease; }
+  a{color:inherit;} code{font-family:var(--font-mono);}
+  button{font-family:var(--font);}
+
+  /* ---------- Device showcase (desktop window + mobile view) ---------- */
+  .is-embedded #deviceShowcase{ display:none; }
+  .showcase-section{ padding:26px 28px 22px; border-bottom:1px solid var(--hairline); background:var(--bg); }
+  .showcase-head h2{ font-size:16px; font-weight:800; margin:0 0 3px; color:var(--heading); letter-spacing:-0.01em; }
+  .showcase-head p{ margin:0 0 18px; font-size:12px; color:var(--muted); }
+  .showcase-stage{ display:flex; align-items:flex-start; gap:24px; flex-wrap:wrap; }
+  .device{ background:var(--surface); border:1px solid var(--hairline); border-radius:16px; padding:14px; flex-shrink:0; }
+  .device-label{ display:flex; align-items:baseline; justify-content:space-between; font-size:11px; font-weight:700; color:var(--secondary); margin-bottom:10px; }
+  .device-label span{ font-family:var(--font-mono); font-weight:600; color:var(--muted); font-size:10px; }
+  .browser-chrome{ background:var(--bg); border:1px solid var(--hairline); border-bottom:none; border-radius:10px 10px 0 0; padding:8px 12px; display:flex; align-items:center; gap:10px; }
+  .chrome-dots{ display:flex; gap:6px; }
+  .chrome-dots span{ width:9px; height:9px; border-radius:50%; display:block; }
+  .chrome-dots span:nth-child(1){ background:#EF4444; } .chrome-dots span:nth-child(2){ background:#F59E0B; } .chrome-dots span:nth-child(3){ background:#22C55E; }
+  .chrome-bar{ flex:1; background:var(--surface); border:1px solid var(--hairline); border-radius:6px; padding:4px 10px; font-family:var(--font-mono); font-size:10px; color:var(--muted); text-align:center; }
+  .desktop-viewport{ width:720px; height:450px; overflow:hidden; border:1px solid var(--hairline); border-radius:0 0 10px 10px; background:var(--bg); }
+  .desktop-viewport iframe{ width:1440px; height:900px; border:0; transform:scale(0.5); transform-origin:top left; display:block; }
+  .phone-chrome{ width:220px; height:20px; margin:0 auto; background:var(--bg); border:1px solid var(--hairline); border-bottom:none; border-radius:18px 18px 0 0; display:flex; align-items:center; justify-content:center; }
+  .phone-notch{ width:64px; height:6px; background:var(--heading); opacity:.15; border-radius:6px; }
+  .mobile-viewport{ width:220px; height:476px; overflow:hidden; border:1px solid var(--hairline); border-radius:0 0 18px 18px; background:var(--bg); }
+  .mobile-viewport iframe{ width:390px; height:844px; border:0; transform:scale(0.5641); transform-origin:top left; display:block; }
+
+  .shell{ display:flex; min-height:100vh; }
+
+  .sidebar{ width:var(--sidebar-w); flex-shrink:0; background:var(--bg); border-right:1px solid var(--hairline); display:flex; flex-direction:column; position:sticky; top:0; height:100vh; }
+  .sb-brand{ display:flex; align-items:center; gap:10px; padding:20px 18px; border-bottom:1px solid var(--hairline); }
+  .sb-mark{ width:34px; height:34px; border-radius:9px; background:var(--primary-soft); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .sb-mark svg{ width:17px; height:17px; color:var(--primary); }
+  .sb-brand .name{ font-weight:800; font-size:14px; line-height:1.2; }
+  .sb-brand .name .s2{ color:var(--primary); }
+  .sb-brand .sub{ font-size:10.5px; color:var(--muted); margin-top:1px; }
+  .sb-nav{ flex:1; overflow-y:auto; padding:12px 10px; }
+  .sb-link{ display:flex; align-items:center; gap:11px; padding:9px 11px; border-radius:9px; font-size:12.8px; font-weight:600; color:var(--secondary); text-decoration:none; margin-bottom:2px; cursor:pointer; }
+  .sb-link svg{ width:17px; height:17px; flex-shrink:0; color:var(--muted); }
+  .sb-link:hover{ background:var(--surface); color:var(--heading); }
+  .sb-link.active{ background:var(--primary-soft); color:var(--primary); }
+  .sb-link.active svg{ color:var(--primary); }
+  .sb-account{ display:flex; align-items:center; gap:10px; padding:14px 18px; border-top:1px solid var(--hairline); }
+  .sb-avatar{ width:32px; height:32px; border-radius:9px; background:var(--purple); color:#fff; font-size:11.5px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .sb-account .n{ font-size:12.5px; font-weight:700; color:var(--heading); }
+  .sb-account .r{ font-size:10.5px; color:var(--muted); }
+  .sb-account svg{ width:14px; height:14px; color:var(--muted); margin-left:auto; }
+
+  .main{ flex:1; min-width:0; }
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 28px; border-bottom:1px solid var(--hairline); background:var(--bg); flex-wrap:wrap; }
+  .topbar h1{ font-size:21px; font-weight:800; margin:0; color:var(--heading); }
+  .topbar .sub{ font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .top-actions{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .range-pick{ display:flex; align-items:center; gap:7px; border:1px solid var(--hairline); border-radius:9px; padding:8px 12px; font-size:12.5px; font-weight:600; color:var(--body); background:var(--surface); cursor:pointer; }
+  .range-pick svg{ width:14px; height:14px; color:var(--muted); }
+  .icon-sq{ width:38px; height:38px; border-radius:9px; background:var(--surface); border:1px solid var(--hairline); display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative; }
+  .icon-sq svg{ width:16px; height:16px; color:var(--body); }
+  .bell-count{ position:absolute; top:-5px; right:-5px; background:var(--danger); color:#fff; font-size:9.5px; font-weight:700; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .theme-toggle{ display:flex; align-items:center; gap:6px; border:1px solid var(--hairline); background:var(--surface); color:var(--body); font-family:var(--font-mono); font-size:11px; font-weight:600; padding:8px 11px; border-radius:9px; cursor:pointer; }
+  .theme-toggle svg{ width:13px; height:13px; }
+  .theme-toggle:hover{ border-color:var(--primary); }
+  .btn-primary{ display:inline-flex; align-items:center; gap:7px; background:var(--primary); color:#fff; font-size:13px; font-weight:700; padding:10px 16px; border-radius:9px; border:none; cursor:pointer; }
+  .btn-primary:hover{ background:var(--primary-hover); }
+  #installBtn{ display:none; }
+
+  .content{ padding:24px 28px 60px; }
+  .page-view{ display:none; flex-direction:column; flex:1; }
+  .page-view.active{ display:flex; }
+
+  /* ---- Logs page ---- */
+  .toolbar{ display:flex; align-items:center; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
+  .search-field{ display:flex; align-items:center; gap:9px; border:1px solid var(--hairline); border-radius:10px; padding:10px 14px; background:var(--surface); flex:1; min-width:220px; max-width:340px; }
+  .search-field svg{ width:16px; height:16px; color:var(--muted); flex-shrink:0; }
+  .search-field input{ border:none; background:none; outline:none; font-family:var(--font); font-size:12.8px; color:var(--body); width:100%; }
+  .search-field input::placeholder{ color:var(--muted); }
+  .seg-row{ display:flex; gap:6px; }
+  .seg-btn{ font-family:var(--font); font-size:12px; font-weight:600; padding:8px 14px; border-radius:999px; border:1px solid var(--hairline); background:var(--bg); color:var(--secondary); cursor:pointer; }
+  .seg-btn.on{ background:var(--primary); border-color:var(--primary); color:#fff; }
+  .log-table{ width:100%; border-collapse:collapse; font-family:var(--font-mono); }
+  .log-table th{ text-align:left; font-size:10.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.03em; padding:11px 16px; border-bottom:1px solid var(--hairline); font-family:var(--font); }
+  .log-table td{ padding:11px 16px; font-size:11.5px; color:var(--body); border-bottom:1px solid var(--hairline); vertical-align:top; }
+  .log-table tr:last-child td{ border-bottom:none; }
+  .log-level{ font-size:10px; font-weight:700; padding:3px 9px; border-radius:6px; white-space:nowrap; font-family:var(--font); }
+  .log-level.info{ background:var(--info-bg); color:var(--info-tx); }
+  .log-level.warn{ background:var(--warning-bg); color:var(--warning-tx); }
+  .log-level.error{ background:var(--danger-bg); color:var(--danger-tx); }
+  .log-msg{ color:var(--heading); }
+  .log-svc{ color:var(--muted); font-family:var(--font); font-size:11.5px; }
+  .table-foot{ display:flex; align-items:center; justify-content:space-between; padding:14px 16px; font-size:12px; color:var(--muted); font-family:var(--font); }
+  .pager{ display:flex; gap:6px; }
+  .pager button{ width:28px; height:28px; border-radius:7px; border:1px solid var(--hairline); background:var(--bg); color:var(--body); font-size:12px; font-weight:600; cursor:pointer; font-family:var(--font); }
+  .pager button.on{ background:var(--primary); border-color:var(--primary); color:#fff; }
+
+  /* ---- API & Services page ---- */
+  .svc-detail-row{ display:flex; align-items:center; gap:14px; padding:14px 18px; border-bottom:1px solid var(--hairline); }
+  .svc-detail-row:last-child{ border-bottom:none; }
+  .svc-detail-row .status-dot{ width:9px; height:9px; }
+  .svc-name{ flex:1; min-width:0; font-size:13px; font-weight:700; color:var(--heading); }
+  .svc-meta{ display:flex; gap:28px; flex-shrink:0; }
+  .svc-meta .m{ text-align:right; min-width:70px; }
+  .svc-meta .m .v{ font-size:12.5px; font-weight:700; color:var(--heading); font-family:var(--font-mono); }
+  .svc-meta .m .l{ font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.03em; }
+  .svc-status-lbl{ font-size:11.5px; font-weight:700; display:flex; align-items:center; gap:6px; flex-shrink:0; min-width:80px; }
+  .svc-status-lbl.good{ color:var(--success-tx); }
+  .svc-status-lbl.warn{ color:var(--warning-tx); }
+  .sb-link:focus-visible{ outline:2px solid var(--primary); outline-offset:-2px; }
+
+  .stat-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:16px; }
+  @media(max-width:1100px){ .stat-grid{ grid-template-columns:repeat(3,1fr); } }
+  @media(max-width:680px){ .stat-grid{ grid-template-columns:repeat(2,1fr); } }
+  .stat-card{ background:var(--surface); border:1px solid var(--hairline); border-radius:var(--radius-card); padding:16px; }
+  .stat-ic{ width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+  .stat-ic svg{ width:16px; height:16px; }
+  .stat-label{ font-size:11.5px; color:var(--muted); font-weight:600; margin-bottom:4px; }
+  .stat-value{ font-size:22px; font-weight:800; color:var(--heading); font-family:var(--font-mono); letter-spacing:-0.01em; }
+  .stat-delta{ font-size:11px; font-family:var(--font-mono); margin-top:6px; color:var(--success-tx); display:flex; align-items:center; gap:3px; }
+  .stat-delta svg{ width:11px; height:11px; }
+  .stat-delta.down{ color:var(--danger-tx); }
+
+  .grid-2{ display:grid; grid-template-columns:1.4fr 1fr; gap:16px; margin-bottom:16px; align-items:start; }
+  @media(max-width:960px){ .grid-2{ grid-template-columns:1fr; } }
+  .grid-2.two-col{ grid-template-columns:1fr 1fr; }
+  @media(max-width:960px){ .grid-2.two-col{ grid-template-columns:1fr; } }
+
+  .panel{ background:var(--surface); border:1px solid var(--hairline); border-radius:var(--radius-card); overflow:hidden; }
+  .panel-head{ display:flex; align-items:center; justify-content:space-between; padding:16px 18px; border-bottom:1px solid var(--hairline); }
+  .panel-head h2{ font-size:14px; font-weight:700; margin:0; color:var(--heading); }
+  .panel-head .sub{ font-size:11px; color:var(--muted); }
+  .panel-head .refresh{ display:flex; align-items:center; gap:8px; }
+  .panel-head .icon-sq{ width:30px; height:30px; }
+  .panel-head .icon-sq svg{ width:14px; height:14px; }
+
+  .chart-area{ padding:18px; }
+  .chart-y-labels{ display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; color:var(--muted); margin-bottom:6px; }
+  .chart-x-labels{ display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; color:var(--muted); margin-top:8px; }
+
+  .res-list{ padding:16px 18px; }
+  .res-row{ margin-bottom:16px; }
+  .res-row:last-child{ margin-bottom:0; }
+  .res-top{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:7px; }
+  .res-top .n{ font-size:12.5px; font-weight:600; color:var(--body); }
+  .res-top .v{ font-size:12px; font-weight:700; font-family:var(--font-mono); color:var(--heading); }
+  .res-bar{ height:7px; background:var(--surface-elevated); border-radius:4px; overflow:hidden; }
+  .res-bar > div{ height:100%; border-radius:4px; background:var(--primary); }
+  .res-cap{ font-size:10.5px; color:var(--muted); margin-top:4px; font-family:var(--font-mono); }
+
+  .status-list{ padding:6px 0; }
+  .status-row{ display:flex; align-items:center; justify-content:space-between; padding:11px 18px; border-bottom:1px solid var(--hairline); font-size:12.5px; }
+  .status-row:last-child{ border-bottom:none; }
+  .status-left{ display:flex; align-items:center; gap:9px; color:var(--body); font-weight:600; }
+  .status-dot{ width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .status-dot.good{ background:var(--success); }
+  .status-right{ display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--success-tx); font-weight:600; }
+
+  .deploy-list{ padding:6px 0; }
+  .deploy-row{ display:flex; align-items:center; gap:11px; padding:11px 18px; border-bottom:1px solid var(--hairline); }
+  .deploy-row:last-child{ border-bottom:none; }
+  .deploy-icon{ width:26px; height:26px; border-radius:50%; background:var(--success-bg); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .deploy-icon svg{ width:13px; height:13px; color:var(--success-tx); }
+  .deploy-tx{ flex:1; }
+  .deploy-tx .v{ font-size:12.5px; font-weight:700; color:var(--heading); font-family:var(--font-mono); }
+  .deploy-tx .t{ font-size:10.5px; color:var(--muted); margin-top:1px; }
+  .env-chip{ font-size:10px; font-weight:700; padding:3px 9px; border-radius:999px; white-space:nowrap; }
+  .env-chip.prod{ background:var(--success-bg); color:var(--success-tx); }
+  .env-chip.staging{ background:var(--warning-bg); color:var(--warning-tx); }
+
+  .link-row{ display:flex; justify-content:flex-end; padding:12px 18px; }
+  .link-row .link{ font-size:11.5px; font-weight:600; color:var(--primary); display:flex; align-items:center; gap:4px; cursor:pointer; }
+  .link-row .link svg{ width:12px; height:12px; }
+
+  footer{ padding:30px 0 10px; text-align:center; }
+  footer p{ font-size:11px; color:var(--muted); font-family:var(--font-mono); }
+  .pwa-badge{ display:inline-flex; align-items:center; gap:6px; border:1px solid var(--hairline); padding:5px 12px; border-radius:999px; font-family:var(--font-mono); font-size:10.5px; color:var(--muted); margin-top:8px; background:var(--surface); }
+  .pwa-badge .dot{ width:6px; height:6px; border-radius:50%; background:var(--success); }
+
+  .mobile-menu-btn{ display:none; width:38px; height:38px; border-radius:9px; border:1px solid var(--hairline); background:var(--surface); align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
+  .mobile-menu-btn svg{ width:18px; height:18px; color:var(--icon-primary); }
+  .sidebar-backdrop{ display:none; position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:40; }
+  .sidebar-backdrop.open{ display:block; }
+
+  @media(max-width:840px){
+    .mobile-menu-btn{ display:flex; }
+    .sidebar{ position:fixed; top:0; left:0; height:100vh; z-index:50; transform:translateX(-100%); transition:transform .25s ease; }
+    .sidebar.mobile-open{ transform:translateX(0); box-shadow:0 20px 60px -15px rgba(0,0,0,.35); }
+  }
+</style>
+</head>
+<body>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="showcase-section" id="deviceShowcase">
+  <div class="showcase-head">
+    <h2>Desktop &amp; Mobile Preview</h2>
+    <p>Live renders of this dashboard at real viewport widths — below 840px the sidebar becomes a slide-in menu instead of disappearing, and the stat grid reflows exactly as it would in your own browser.</p>
+  </div>
+  <div class="showcase-stage">
+    <div class="device">
+      <div class="device-label">Desktop Window <span>1440 × 900</span></div>
+      <div class="browser-chrome"><div class="chrome-dots"><span></span><span></span><span></span></div><div class="chrome-bar">developer-dashboard.html</div></div>
+      <div class="desktop-viewport"><iframe id="desktopPreviewFrame" title="Desktop preview"></iframe></div>
+    </div>
+    <div class="device">
+      <div class="device-label">Mobile View <span>390 × 844</span></div>
+      <div class="phone-chrome"><div class="phone-notch"></div></div>
+      <div class="mobile-viewport"><iframe id="mobilePreviewFrame" title="Mobile preview"></iframe></div>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2 4 6v3h16V6zM5 9v11h4v-6h6v6h4V9"/></svg></div>
+      <div><div class="name"><span>Silicon</span><span class="s2">Induction</span></div><div class="sub">Developer Dashboard</div></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-link active" data-page="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>System Overview</div>
+      <div class="sb-link" data-page="services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>API &amp; Services</div>
+      <div class="sb-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>Database</div>
+      <div class="sb-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Monitoring</div>
+      <div class="sb-link" data-page="logs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3v5h5"/><path d="M6 2h8l6 6v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M8 13h8M8 17h5"/></svg>Logs</div>
+      <div class="sb-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>Deployments</div>
+      <div class="sb-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7 12 3 4 7l8 4 8-4z"/><path d="M4 7v10l8 4 8-4V7"/><path d="M12 11v10"/></svg>Storage</div>
+      <div class="sb-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.16.6.6 1.05 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</div>
+    </nav>
+    <div class="sb-account">
+      <div class="sb-avatar">DV</div>
+      <div><div class="n">Developer</div><div class="r">Dev Team</div></div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="page-view active" data-page="overview">
+    <div class="topbar">
+      <button class="mobile-menu-btn" id="mobileMenuBtn1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <div><h1>System Overview</h1><div class="sub">Real-time system health and metrics</div></div>
+      <div class="top-actions">
+        <div class="range-pick">Last 24 Hours <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px;"><path d="M6 9l6 6 6-6"/></svg></div>
+        <div class="icon-sq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+        <div class="icon-sq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="bell-count">3</span></div>
+        <button class="theme-toggle" id="themeToggle">
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <span id="themeLabel">Dark</span>
+        </button>
+        <button class="btn-primary" id="installBtn" style="background:var(--surface); color:var(--body); border:1px solid var(--hairline);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg> Install app
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-ic" style="background:var(--success-bg);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--success-tx)" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg></div><div class="stat-label">API Uptime</div><div class="stat-value">99.78%</div><div class="stat-delta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg> 0.21% vs yesterday</div></div>
+        <div class="stat-card"><div class="stat-ic" style="background:var(--info-bg);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--info-tx)" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div class="stat-label">Avg. Response Time (p95)</div><div class="stat-value">278ms</div><div class="stat-delta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg> 22ms vs yesterday</div></div>
+        <div class="stat-card"><div class="stat-ic" style="background:var(--primary-soft);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div><div class="stat-label">Requests</div><div class="stat-value">128.4K</div><div class="stat-delta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg> 8.4% vs yesterday</div></div>
+        <div class="stat-card"><div class="stat-ic" style="background:var(--danger-bg);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--danger-tx)" stroke-width="1.8"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div><div class="stat-label">Error Rate</div><div class="stat-value">0.38%</div><div class="stat-delta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg> 0.12% vs yesterday</div></div>
+        <div class="stat-card"><div class="stat-ic" style="background:var(--primary-soft);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="stat-label">Active Users</div><div class="stat-value">312</div><div class="stat-delta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg> 15.7% vs yesterday</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2>API Response Time (p95)</h2><span class="sub">278ms · 11 Jul, 10:00 AM</span></div>
+          <div class="chart-area">
+            <div class="chart-y-labels"><span>800ms</span><span>600ms</span><span>400ms</span><span>200ms</span><span>0ms</span></div>
+            <svg viewBox="0 0 400 120" style="width:100%; height:120px;" preserveAspectRatio="none">
+              <polyline points="0,70 20,60 40,80 60,55 80,90 100,50 120,65 140,40 160,75 180,45 200,55 220,35 240,60 260,42 280,58 300,30 320,50 340,38 360,48 380,25 400,45" fill="none" stroke="var(--primary)" stroke-width="2"/>
+              <circle cx="200" cy="55" r="4" fill="var(--primary)"/>
+            </svg>
+            <div class="chart-x-labels"><span>00:00</span><span>04:00</span><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>System Resource Usage</h2></div>
+          <div class="res-list">
+            <div class="res-row"><div class="res-top"><span class="n">CPU Usage</span><span class="v">42%</span></div><div class="res-bar"><div style="width:42%; background:var(--success);"></div></div></div>
+            <div class="res-row"><div class="res-top"><span class="n">Memory Usage</span><span class="v">61%</span></div><div class="res-bar"><div style="width:61%; background:var(--primary);"></div></div><div class="res-cap">14.7 GB / 24 GB</div></div>
+            <div class="res-row"><div class="res-top"><span class="n">Disk Usage</span><span class="v">38%</span></div><div class="res-bar"><div style="width:38%; background:var(--warning);"></div></div><div class="res-cap">182 GB / 480 GB</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 two-col">
+        <div class="panel">
+          <div class="panel-head"><h2>Services Status</h2></div>
+          <div class="status-list">
+            <div class="status-row"><div class="status-left"><span class="status-dot good"></span>API Server</div><div class="status-right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:12px;height:12px;"><polyline points="20 6 9 17 4 12"/></svg> Healthy</div></div>
+            <div class="status-row"><div class="status-left"><span class="status-dot good"></span>Database</div><div class="status-right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:12px;height:12px;"><polyline points="20 6 9 17 4 12"/></svg> Healthy</div></div>
+            <div class="status-row"><div class="status-left"><span class="status-dot good"></span>Redis Cache</div><div class="status-right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:12px;height:12px;"><polyline points="20 6 9 17 4 12"/></svg> Healthy</div></div>
+            <div class="status-row"><div class="status-left"><span class="status-dot good"></span>Firebase FCM</div><div class="status-right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:12px;height:12px;"><polyline points="20 6 9 17 4 12"/></svg> Healthy</div></div>
+            <div class="status-row"><div class="status-left"><span class="status-dot good"></span>Storage (Firebase)</div><div class="status-right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:12px;height:12px;"><polyline points="20 6 9 17 4 12"/></svg> Healthy</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Recent Deployments</h2></div>
+          <div class="deploy-list">
+            <div class="deploy-row"><div class="deploy-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div><div class="deploy-tx"><div class="v">v1.3.0</div><div class="t">11 Jul 2026, 09:45 AM</div></div><span class="env-chip prod">Production</span></div>
+            <div class="deploy-row"><div class="deploy-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div><div class="deploy-tx"><div class="v">v1.2.8</div><div class="t">08 Jul 2026, 04:30 PM</div></div><span class="env-chip prod">Production</span></div>
+            <div class="deploy-row"><div class="deploy-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div><div class="deploy-tx"><div class="v">v1.2.7</div><div class="t">06 Jul 2026, 11:10 AM</div></div><span class="env-chip staging">Staging</span></div>
+          </div>
+          <div class="link-row"><span class="link">View all deployments <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span></div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <div class="page-view" data-page="logs">
+      <div class="topbar">
+        <button class="mobile-menu-btn" id="mobileMenuBtn2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+        <div><h1>Logs</h1><div class="sub">Real-time request and error logs across all services</div></div>
+        <div class="top-actions">
+          <button class="theme-toggle" style="cursor:default;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Live</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="toolbar">
+          <div class="search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg><input type="text" placeholder="Search logs by message or service…"></div>
+          <div class="seg-row">
+            <button class="seg-btn on">All</button>
+            <button class="seg-btn">Info</button>
+            <button class="seg-btn">Warning</button>
+            <button class="seg-btn">Error</button>
+          </div>
+        </div>
+        <div class="panel">
+          <table class="log-table">
+            <thead><tr><th>Time</th><th>Level</th><th>Service</th><th>Message</th></tr></thead>
+            <tbody>
+              <tr><td>09:42:18</td><td><span class="log-level info">INFO</span></td><td class="log-svc">api-gateway</td><td class="log-msg">GET /v1/sessions/today — 200 OK (42ms)</td></tr>
+              <tr><td>09:42:11</td><td><span class="log-level info">INFO</span></td><td class="log-svc">auth-service</td><td class="log-msg">Token refreshed for user su24118</td></tr>
+              <tr><td>09:41:57</td><td><span class="log-level warn">WARN</span></td><td class="log-svc">attendx-service</td><td class="log-msg">QR check-in rate limit approaching for session AUD-A-ORIENTATION-D1 (94/100)</td></tr>
+              <tr><td>09:41:40</td><td><span class="log-level error">ERROR</span></td><td class="log-svc">notification-service</td><td class="log-msg">Push delivery failed: FCM token expired for 3 devices</td></tr>
+              <tr><td>09:41:22</td><td><span class="log-level info">INFO</span></td><td class="log-svc">api-gateway</td><td class="log-msg">POST /v1/announcements — 201 Created (118ms)</td></tr>
+              <tr><td>09:40:58</td><td><span class="log-level warn">WARN</span></td><td class="log-svc">db-connector</td><td class="log-msg">Query latency above threshold: 820ms on students table</td></tr>
+              <tr><td>09:40:31</td><td><span class="log-level info">INFO</span></td><td class="log-svc">qna-service</td><td class="log-msg">New live session started: "Intro to Robotics Club"</td></tr>
+              <tr><td>09:40:09</td><td><span class="log-level error">ERROR</span></td><td class="log-svc">auth-service</td><td class="log-msg">Login failed: invalid credentials (5th attempt) for su24551</td></tr>
+              <tr><td>09:39:47</td><td><span class="log-level info">INFO</span></td><td class="log-svc">api-gateway</td><td class="log-msg">GET /v1/clubs/codecrafters — 200 OK (37ms)</td></tr>
+              <tr><td>09:39:20</td><td><span class="log-level warn">WARN</span></td><td class="log-svc">storage-service</td><td class="log-msg">Upload size 18MB exceeds recommended 10MB for resource attachment</td></tr>
+            </tbody>
+          </table>
+          <div class="table-foot">
+            <span>Showing latest 10 of 2,481 entries today</span>
+            <div class="pager"><button class="on">1</button><button>2</button><button>3</button><button>…</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-view" data-page="services">
+      <div class="topbar">
+        <button class="mobile-menu-btn" id="mobileMenuBtn3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+        <div><h1>API &amp; Services</h1><div class="sub">Health, uptime, and latency for every backend service</div></div>
+      </div>
+      <div class="content">
+        <div class="panel">
+          <div class="svc-detail-row"><span class="status-dot good"></span><div class="svc-name">API Server</div><div class="svc-meta"><div class="m"><div class="v">99.98%</div><div class="l">Uptime</div></div><div class="m"><div class="v">142ms</div><div class="l">p95 Latency</div></div></div><div class="svc-status-lbl good">Healthy</div></div>
+          <div class="svc-detail-row"><span class="status-dot good"></span><div class="svc-name">Database</div><div class="svc-meta"><div class="m"><div class="v">99.99%</div><div class="l">Uptime</div></div><div class="m"><div class="v">38ms</div><div class="l">p95 Latency</div></div></div><div class="svc-status-lbl good">Healthy</div></div>
+          <div class="svc-detail-row"><span class="status-dot good"></span><div class="svc-name">Redis Cache</div><div class="svc-meta"><div class="m"><div class="v">100%</div><div class="l">Uptime</div></div><div class="m"><div class="v">4ms</div><div class="l">p95 Latency</div></div></div><div class="svc-status-lbl good">Healthy</div></div>
+          <div class="svc-detail-row"><span class="status-dot" style="background:var(--warning);"></span><div class="svc-name">Firebase FCM</div><div class="svc-meta"><div class="m"><div class="v">98.4%</div><div class="l">Uptime</div></div><div class="m"><div class="v">610ms</div><div class="l">p95 Latency</div></div></div><div class="svc-status-lbl warn">Degraded</div></div>
+          <div class="svc-detail-row"><span class="status-dot good"></span><div class="svc-name">Storage (Firebase)</div><div class="svc-meta"><div class="m"><div class="v">99.95%</div><div class="l">Uptime</div></div><div class="m"><div class="v">88ms</div><div class="l">p95 Latency</div></div></div><div class="svc-status-lbl good">Healthy</div></div>
+          <div class="svc-detail-row"><span class="status-dot good"></span><div class="svc-name">Notification Service</div><div class="svc-meta"><div class="m"><div class="v">99.90%</div><div class="l">Uptime</div></div><div class="m"><div class="v">96ms</div><div class="l">p95 Latency</div></div></div><div class="svc-status-lbl good">Healthy</div></div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>SILICONINDUCTION · DEVELOPER DASHBOARD · v2.3.0 · SLATE + ELECTRIC BLUE</p>
+      <div class="pwa-badge"><span class="dot"></span> Installable · Works offline</div>
+    </footer>
+  </div>
+</div>
+
+<script>
+  (function(){
+    if (window.self !== window.top) return;
+    var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    var desktopFrame = document.getElementById('desktopPreviewFrame');
+    var mobileFrame = document.getElementById('mobilePreviewFrame');
+    if (desktopFrame) desktopFrame.srcdoc = html;
+    if (mobileFrame) mobileFrame.srcdoc = html;
+  })();
+
+  (function(){
+    const root = document.documentElement;
+    const btn = document.getElementById('themeToggle');
+    const iconMoon = document.getElementById('themeIconMoon');
+    const iconSun = document.getElementById('themeIconSun');
+    const label = document.getElementById('themeLabel');
+    function applyTheme(theme){
+      root.setAttribute('data-theme', theme);
+      const isDark = theme === 'dark';
+      iconMoon.style.display = isDark ? 'none' : 'block';
+      iconSun.style.display = isDark ? 'block' : 'none';
+      label.textContent = isDark ? 'Light' : 'Dark';
+    }
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(prefersDark ? 'dark' : 'light');
+    btn.addEventListener('click', () => applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+  })();
+
+  let deferredPrompt;
+  const installBtn = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; installBtn.style.display = 'flex'; });
+  const sidebarEl = document.querySelector('.sidebar');
+  const backdropEl = document.getElementById('sidebarBackdrop');
+  function openDrawer(){ sidebarEl.classList.add('mobile-open'); backdropEl.classList.add('open'); }
+  function closeDrawer(){ sidebarEl.classList.remove('mobile-open'); backdropEl.classList.remove('open'); }
+  document.querySelectorAll('.mobile-menu-btn').forEach(btn => btn.addEventListener('click', openDrawer));
+  backdropEl.addEventListener('click', closeDrawer);
+
+  document.querySelectorAll('.sb-link[data-page]').forEach(link => {
+    link.setAttribute('tabindex', '0');
+    link.setAttribute('role', 'button');
+    link.addEventListener('click', () => {
+      document.querySelectorAll('.sb-link[data-page]').forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+      document.querySelectorAll('.page-view').forEach(p => p.classList.toggle('active', p.dataset.page === link.dataset.page));
+      closeDrawer();
+    });
+    link.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); link.click(); }
+    });
+  });
+
+  document.querySelectorAll('.seg-row .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    });
+  });
+
+  installBtn?.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.style.display = 'none';
+  });
+  window.addEventListener('appinstalled', () => { installBtn.style.display = 'none'; });
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('developer-sw.js').catch(() => {}); });
+  }
+</script>
+
+</body>
+</html>

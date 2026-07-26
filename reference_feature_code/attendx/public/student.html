@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>AttendX — Student</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js" defer></script>
+<style>
+body { background: var(--bg); min-height: 100vh; }
+.session-pick-card {
+  padding:14px 16px;border-radius:12px;border:1.5px solid var(--border);
+  margin-bottom:8px;cursor:pointer;transition:border-color .15s,background .15s;
+}
+.session-pick-card:hover { border-color:var(--accent);background:var(--blue-bg); }
+.session-pick-card.selected { border-color:var(--accent);background:var(--blue-bg); }
+.session-pick-name { font-weight:600;font-size:15px;margin-bottom:3px; }
+.session-pick-meta { font-size:12px;color:var(--muted);font-family:var(--mono); }
+.star-btn { font-size:36px;background:none;border:none;cursor:pointer;
+  color:var(--border);transition:color .15s,transform .15s;line-height:1;padding:4px; }
+.star-btn.active,.star-btn:hover { color:#f59e0b;transform:scale(1.15); }
+
+.page-body { max-width: 440px; margin: 0 auto; padding: 20px 16px 80px; display: flex; flex-direction: column; gap: 14px; }
+
+/* ── No-session state ── */
+.no-sess-card { background: var(--yellow-bg); border: 1px solid var(--yellow-b); border-radius: 16px; padding: 24px 20px; text-align: center; }
+.no-sess-icon  { font-size: 40px; margin-bottom: 10px; }
+.no-sess-title { font-weight: 700; font-size: 16px; color: var(--yellow); margin-bottom: 6px; }
+.no-sess-msg   { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* ── Scanner card ── */
+.scan-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,.05); }
+.scan-card-hdr { padding: 18px 18px 0; }
+.scan-card-label { font-size: 9px; font-family: var(--mono); letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+
+.cam-wrap { position: relative; background: #000; width: 100%; aspect-ratio: 1; overflow: hidden; display: none; }
+video { width: 100%; height: 100%; object-fit: cover; display: block; }
+#scan-canvas { display: none; }
+.cam-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.scan-frame  { width: 62%; aspect-ratio: 1; border: 3px solid rgba(255,255,255,.85); border-radius: 12px; box-shadow: 0 0 0 9999px rgba(0,0,0,.5); }
+.scan-frame::before, .scan-frame::after { content:''; position:absolute; width:22px; height:22px; border-color:#fff; border-style:solid; }
+.scan-frame::before { top:-3px; left:-3px; border-width:3px 0 0 3px; border-radius:8px 0 0 0; }
+.scan-frame::after  { bottom:-3px; right:-3px; border-width:0 3px 3px 0; border-radius:0 0 8px 0; }
+.scan-hint { position:absolute; bottom:16px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.65); color:#fff; font-family:var(--mono); font-size:11px; padding:5px 14px; border-radius:20px; white-space:nowrap; backdrop-filter:blur(4px); }
+
+.btn-scan { width:100%; padding:15px; border:none; border-radius:0 0 var(--r-lg) var(--r-lg); font-family:var(--font); font-size:15px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:filter .15s; }
+.btn-scan.ready   { background: var(--accent); color: #fff; }
+.btn-scan.ready:hover { filter: brightness(1.1); }
+.btn-scan.active  { background: #1d4ed8; color: #fff; }
+.btn-scan.success { background: var(--green); color: #fff; }
+.btn-scan.closed  { background: #94a3b8; color: #fff; cursor: not-allowed; }
+.btn-scan:disabled { opacity: .7; }
+
+.btn-dispute-row { padding: 0 16px 14px; display: none; }
+
+/* ── 6-digit code ── */
+.code-card { background: var(--white); border: 2px solid var(--yellow-b); border-radius: var(--r-md); padding: 20px; text-align: center; display: none; }
+.code-lbl  { font-size: 9px; font-family: var(--mono); letter-spacing: 2px; text-transform: uppercase; color: var(--yellow); margin-bottom: 10px; }
+.code-num  { font-family: var(--mono); font-size: 42px; font-weight: 500; letter-spacing: 8px; color: var(--text); background: var(--yellow-bg); padding: 12px 16px; border-radius: 10px; display: inline-block; margin-bottom: 6px; }
+.code-exp  { font-size: 11px; color: var(--muted); }
+
+.brand-mark { text-align: center; font-size: 10px; color: var(--muted); font-family: var(--mono); letter-spacing: 1px; }
+.brand-mark strong { color: var(--accent); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">Attend<span>X</span></div>
+  <div class="topbar-right">
+    <span class="topbar-name" id="s-name">—</span>
+    <span class="topbar-roll" id="s-roll">—</span>
+    <button class="btn-logout" onclick="logout()" aria-label="Sign out">Sign Out</button>
+  </div>
+</div>
+
+<div class="page-body ax-page-body">
+
+  <!-- Session bar (shown whenever a session exists) -->
+  <div id="sess-bar-slot"></div>
+
+  <!-- State panels — only one shown at a time via JS -->
+
+  <!-- D-1: Multi-session dispute picker — bottom sheet (mobile) / side panel (desktop) -->
+  <div id="p-session-picker" role="dialog" aria-modal="true" aria-label="Select a session to dispute">
+    <div class="ax-picker-backdrop" onclick="closePicker()"></div>
+    <div class="ax-picker-sheet">
+      <div class="ax-picker-title">Select a class to dispute</div>
+      <div class="ax-picker-sub">Multiple sessions have dispute windows open</div>
+      <div id="picker-list"></div>
+      <button onclick="closePicker()" class="ax-btn ax-btn--ghost"
+        style="width:100%;margin-top:12px" aria-label="Cancel session selection">Cancel</button>
+    </div>
+  </div>
+
+  <!-- D-007: Feedback gate -->
+  <div class="card" id="p-feedback" style="display:none;padding:24px 20px;">
+    <div style="margin-bottom:18px">
+      <div style="font-weight:700;font-size:17px;margin-bottom:4px">Rate This Session</div>
+      <div style="font-size:12px;color:var(--muted);font-family:var(--mono)">Please rate before scanning QR</div>
+    </div>
+    <div id="star-row" style="display:flex;gap:8px;justify-content:center;margin:4px 0">
+      <button class="star-btn" data-v="1" onclick="selectStar(1)" aria-label="Rate 1 star">&#9733;</button>
+      <button class="star-btn" data-v="2" onclick="selectStar(2)" aria-label="Rate 2 stars">&#9733;</button>
+      <button class="star-btn" data-v="3" onclick="selectStar(3)" aria-label="Rate 3 stars">&#9733;</button>
+      <button class="star-btn" data-v="4" onclick="selectStar(4)" aria-label="Rate 4 stars">&#9733;</button>
+      <button class="star-btn" data-v="5" onclick="selectStar(5)" aria-label="Rate 5 stars">&#9733;</button>
+    </div>
+    <textarea id="feedback-comment" placeholder="Optional comment (max 500 chars)" maxlength="500"
+      style="width:100%;margin-top:12px;padding:10px;border-radius:8px;border:1.5px solid var(--border);
+             font-family:var(--mono);font-size:12px;resize:vertical;min-height:64px;
+             background:var(--bg);color:var(--text);outline:none;"></textarea>
+    <button class="btn btn-primary" id="btn-feedback" onclick="submitFeedback()"
+      style="margin-top:10px;opacity:.5;cursor:not-allowed;width:100%;" disabled>
+      Submit &amp; Open Scanner
+    </button>
+    <div style="font-size:10px;color:var(--dim);margin-top:8px;font-family:var(--mono);text-align:center">
+      Your rating is private.
+    </div>
+  </div>
+
+  <div class="no-sess-card" id="p-no-session" style="display:none">
+    <div class="no-sess-icon">⏸️</div>
+    <div class="no-sess-title">No Active Session</div>
+    <div class="no-sess-msg">Your teacher hasn't started a session yet.<br>This page updates automatically every few seconds.</div>
+  </div>
+
+  <div class="scan-card" id="p-scanner" style="display:none">
+    <div class="scan-card-hdr">
+      <div class="scan-card-label">Scan QR Code</div>
+    </div>
+    <div class="cam-wrap" id="cam-wrap">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="scan-canvas"></canvas>
+      <div class="cam-overlay"><div class="scan-frame"></div></div>
+      <div class="scan-hint" id="scan-hint">Point at the QR on the teacher's screen</div>
+    </div>
+    <button class="ax-scan-btn ax-scan-btn--ready" id="btn-scan" onclick="toggleCamera()" aria-label="Scan QR Code">📷 Scan QR Code</button>
+    <div class="btn-dispute-row" id="dispute-row">
+      <button class="btn btn-yellow" style="width:100%" onclick="raiseDispute()" aria-label="I was present — raise a dispute">🙋 I Was Present — Dispute Absence</button>
+    </div>
+  </div>
+
+  <!-- Error / warning messages (shown below scanner or standalone) -->
+  <div class="banner error" id="p-error" style="display:none">
+    <span class="banner-icon" id="err-icon"></span>
+    <div class="banner-title red" id="err-title"></div>
+    <div class="banner-msg"  id="err-msg"></div>
+  </div>
+  <div class="banner warn" id="p-warn" style="display:none">
+    <span class="banner-icon" id="warn-icon"></span>
+    <div class="banner-title yellow" id="warn-title"></div>
+    <div class="banner-msg"  id="warn-msg"></div>
+  </div>
+
+  <!-- Next steps -->
+  <div class="card next-card" id="p-next" style="display:none">
+    <div class="next-title">What to do next</div>
+    <div id="next-list"></div>
+  </div>
+
+  <!-- 6-digit fallback code -->
+  <div class="code-card" id="p-code">
+    <div class="code-lbl">Show this code to your teacher</div>
+    <div class="code-num" id="code-num">——</div>
+    <div class="code-exp">Show immediately · changes when QR rotates</div>
+  </div>
+
+  <!-- Confirmed present -->
+  <div class="banner success" id="p-confirmed" style="display:none">
+    <span class="banner-icon pop" id="conf-icon">✅</span>
+    <div class="banner-title green" id="conf-title">Attendance Marked!</div>
+    <div class="banner-sub green"   id="conf-sub"></div>
+    <div class="banner-msg"         id="conf-msg"></div>
+  </div>
+
+  <!-- Dispute approved (blue) -->
+  <div class="banner info" id="p-dispute-ok" style="display:none">
+    <span class="banner-icon pop">✅</span>
+    <div class="banner-title blue">Dispute Approved</div>
+    <div class="banner-sub blue" id="disp-ok-sub"></div>
+    <div class="banner-msg">You are now marked present for this session.</div>
+  </div>
+
+  <!-- Dispute denied -->
+  <div class="banner error" id="p-dispute-denied" style="display:none">
+    <span class="banner-icon">❌</span>
+    <div class="banner-title red">Dispute Denied</div>
+    <div class="banner-msg" id="disp-deny-msg"></div>
+  </div>
+
+  <!-- Dispute pending -->
+  <div class="banner warn" id="p-dispute-pending" style="display:none">
+    <span class="banner-icon">🙋</span>
+    <div class="banner-title yellow">Dispute Raised</div>
+    <div class="banner-msg" id="dp-msg">Waiting for your teacher to review…</div>
+    <div class="pulse-row" style="margin-top:14px">
+      <div class="pulse-dot"></div><div class="pulse-dot"></div><div class="pulse-dot"></div>
+      <span>Waiting for teacher…</span>
+    </div>
+  </div>
+
+  <div class="brand-mark">Demos by <strong>D<sup>3</sup></strong></div>
+
+</div><!-- /.page-body -->
+
+<script>
+// D-1: closePicker — removes open class (CSS handles the slide-out transition).
+// Resets selectedSessionId so next sync shows no-session if nothing was picked.
+function closePicker() {
+  if (typeof selectedSessionId !== 'undefined') selectedSessionId = null;
+  document.getElementById('p-session-picker').classList.remove('open');
+}
+</script>
+<script src="/student.js" defer></script>
+</body>
+</html>

@@ -85,7 +85,7 @@ than assuming it's final.
 ```
 CLAUDE.md                               — this file, read automatically by Claude Code
 universal_prompt.md                     — tool-agnostic coding principles, read this too
-design_html_files/                      — reference HTML/CSS/JS design mockups (filled in by the team)
+design_files/                           — reference design html & md files
 reference_feature_code/                 — reference implementations to consult before building a feature (filled in by the team)
 docs/
 ├── _BRIEFING.md                        — read first, always current
@@ -109,14 +109,6 @@ docs/
 ├── PAID_DEPLOYMENT_PLAN.md             — researched fallback if free tier ever proves insufficient (not active)
 └── tasks.md                            — the session-by-session build plan this repo is following
 ```
-
-**On `design_html_files/` and `reference_feature_code/`:** empty as of
-this commit — the team fills these in as design mockups and reference
-implementations become available. Check them before building any UI or
-feature that might already have a design reference or prior
-implementation to reuse (see `universal_prompt.md`'s "Understand the
-Project Before Coding" section) — an empty folder here means nothing's
-been added yet, not that checking is optional.
 
 ## Team
 

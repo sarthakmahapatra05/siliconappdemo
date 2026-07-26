@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Quiz — Host Panel</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #070b14; color: #e2e8f0; min-height: 100vh; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+    h1 { font-size: 22px; font-weight: 900; color: #38bdf8; font-family: monospace; }
+    h2 { font-size: 16px; font-weight: 700; color: #f1f5f9; margin-bottom: 14px; }
+    p  { color: #94a3b8; font-size: 13px; line-height: 1.6; }
+
+    .card { background: #0d1424; border: 1px solid #1a2840; border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 7px;
+      border: 1px solid #1e3050; background: #070b14; color: #e2e8f0;
+      font-size: 13px; margin-bottom: 10px; outline: none; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #38bdf8; }
+    textarea { resize: vertical; min-height: 70px; }
+
+    button {
+      padding: 9px 18px; border-radius: 7px; border: none;
+      font-size: 13px; font-weight: 700; cursor: pointer; transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.85; }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-primary { background: #38bdf8; color: #070b14; }
+    .btn-green   { background: #34d399; color: #052e16; }
+    .btn-yellow  { background: #fbbf24; color: #1c1003; }
+    .btn-red     { background: #ef4444; color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid #38bdf8; color: #38bdf8; }
+    .btn-ghost   { background: transparent; border: 1px solid #1e3050; color: #64748b; }
+    .btn-sm      { padding: 6px 12px; font-size: 12px; }
+
+    /* Layout */
+    .layout { display: grid; grid-template-columns: 1fr 340px; gap: 16px; }
+    @media(max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+
+    /* Header bar */
+    #header-bar { background: #0d1424; border-bottom: 1px solid #1a2840; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .ws-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; display: inline-block; margin-right: 5px; }
+    .ws-dot.on { background: #34d399; }
+    .session-code-big { font-size: 24px; font-weight: 900; color: #fbbf24; letter-spacing: 0.15em; font-family: monospace; }
+
+    /* Screens */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Question card */
+    .q-card { background: #111d30; border: 2px solid #243550; border-radius: 10px; padding: 16px; margin-bottom: 10px; display: flex; gap: 14px; align-items: flex-start; }
+    .q-card.active-q { border-color: #38bdf8; background: #0c1b30; }
+    .q-num { font-size: 11px; font-weight: 800; color: #64748b; font-family: monospace; min-width: 28px; }
+    .q-body { font-size: 13px; color: #cbd5e1; flex: 1; }
+    .q-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+
+    /* Distribution bars */
+    .dist-bar-wrap { margin-bottom: 6px; }
+    .dist-label { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 3px; }
+    .dist-bar { height: 8px; background: #1a2840; border-radius: 4px; overflow: hidden; }
+    .dist-fill { height: 100%; background: #38bdf8; border-radius: 4px; transition: width 0.4s; }
+
+    /* Timer */
+    .big-timer { font-size: 52px; font-weight: 900; font-family: monospace; text-align: center; color: #fbbf24; line-height: 1; }
+    .big-timer.urgent { color: #ef4444; animation: pulse 0.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* Leaderboard */
+    .lb-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #1a2840; }
+    .lb-row:last-child { border-bottom: none; }
+    .lb-rank { font-size: 18px; font-weight: 900; color: #64748b; min-width: 28px; font-family: monospace; }
+    .lb-rank.gold   { color: #fbbf24; }
+    .lb-rank.silver { color: #94a3b8; }
+    .lb-rank.bronze { color: #fb923c; }
+    .lb-name  { flex: 1; font-size: 14px; color: #f1f5f9; }
+    .lb-score { font-size: 14px; font-weight: 700; color: #34d399; font-family: monospace; }
+
+    /* Participant list */
+    .participant { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #1a2840; font-size: 13px; }
+    .participant:last-child { border-bottom: none; }
+    .p-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
+
+    /* Inject form */
+    .option-row { display: flex; gap: 8px; margin-bottom: 6px; align-items: center; }
+    .option-row input { margin-bottom: 0; flex: 1; }
+    .option-row .correct-btn { flex-shrink: 0; }
+
+    /* Status chips */
+    .chip { display: inline-block; padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 700; font-family: monospace; }
+    .chip-waiting  { background: #1a2840; color: #64748b; border: 1px solid #243550; }
+    .chip-active   { background: #0c1b30; color: #38bdf8; border: 1px solid #38bdf8; }
+    .chip-ended    { background: #0a0f1e; color: #334155; border: 1px solid #1e2d45; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div id="header-bar">
+  <div style="display:flex;align-items:center;gap:16px">
+    <h1>🎛️ Host Panel</h1>
+    <span class="chip chip-waiting" id="session-status-chip">—</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px">
+    <span class="session-code-big" id="header-code" style="display:none"></span>
+    <span><span class="ws-dot" id="ws-dot"></span><span id="ws-status" style="font-size:12px;color:#64748b">Disconnected</span></span>
+  </div>
+</div>
+
+<div class="container" style="padding-top:24px">
+
+<!-- ── SETUP SCREEN ─────────────────────────────────────────────────────── -->
+<div class="screen active" id="setup-screen">
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>Create a Quiz Session</h2>
+        <label style="font-size:12px;color:#64748b;display:block;margin-bottom:5px">Host (you)</label>
+        <select id="host-select">
+          <option value="">Loading hosts...</option>
+        </select>
+        <label style="font-size:12px;color:#64748b;display:block;margin-bottom:5px">Session Title</label>
+        <input id="session-title" type="text" placeholder="e.g. Freshers Orientation Quiz">
+        <label style="font-size:12px;color:#64748b;display:block;margin-bottom:5px">Category</label>
+        <input id="session-category" type="text" placeholder="e.g. Campus Rules, Technical, General">
+        <!-- M3/Decision 5: scope selector — standalone, event-scoped, or class-scoped -->
+        <label style="font-size:12px;color:#64748b;display:block;margin-bottom:5px">Scope</label>
+        <select id="session-scope" style="margin-bottom:6px">
+          <option value="standalone">Standalone (no event or class link)</option>
+          <option value="event">Linked to an Event</option>
+          <option value="class">Linked to a Class Session</option>
+        </select>
+        <input id="session-event-id" type="text" placeholder="Event ID (optional)"
+               style="display:none;margin-bottom:6px" title="event_id — UUID in production">
+        <input id="session-attendx-id" type="text" placeholder="AttendX Session ID (optional)"
+               style="display:none;margin-bottom:6px" title="attendx_session_id — UUID in production">
+        <!-- F2: optional cohort filter -->
+        <label style="font-size:12px;color:#64748b;display:block;margin-bottom:5px">
+          Allowed Programs <span style="color:#334155">(optional — leave blank for open access)</span>
+        </label>
+        <input id="session-programs" type="text" placeholder="e.g. CS-2024,EE-2024 (comma-separated)">
+        <button class="btn-primary" id="create-session-btn" style="width:100%">Create Session</button>
+        <p id="setup-error" style="color:#ef4444;font-size:12px;margin-top:8px;display:none"></p>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Your Library</h2>
+        <input id="library-search" type="text" placeholder="Search questions...">
+        <div id="library-list" style="max-height:400px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SESSION SCREEN ───────────────────────────────────────────────────── -->
+<div class="screen" id="session-screen">
+  <div class="layout">
+
+    <!-- LEFT: Question queue + controls -->
+    <div>
+      <!-- Session controls -->
+      <div class="card" id="controls-card">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn-green" id="start-btn">▶ Start Session</button>
+          <button class="btn-yellow" id="next-btn" disabled>→ Next Question</button>
+          <button class="btn-yellow" id="lock-btn" disabled>🔒 Lock</button>
+          <button class="btn-primary" id="reveal-btn" disabled>👁 Reveal Answer</button>
+          <button class="btn-red" id="end-btn" style="margin-left:auto">■ End Session</button>
+        </div>
+        <!-- U9/U6 — inline end-session confirmation panel (replaces blocking confirm() dialog) -->
+        <div id="end-confirm-panel" style="display:none;margin-top:12px;padding:12px 14px;background:#2d0a0a;border:1px solid #ef444460;border-radius:8px">
+          <p id="end-confirm-msg" style="font-size:13px;color:#f87171;margin-bottom:10px"></p>
+          <div style="display:flex;gap:8px">
+            <button class="btn-red btn-sm" id="end-confirm-yes">Yes, end session</button>
+            <button class="btn-ghost btn-sm" id="end-confirm-no">Cancel</button>
+          </div>
+        </div>
+        <!-- Fix #22 — always-visible hint telling host what to do next -->
+        <div id="session-hint" style="margin-top:12px;padding:8px 12px;background:#0a0f1e;border-radius:6px;border-left:3px solid #38bdf8;font-size:12px;color:#64748b">
+          Click <strong style="color:#34d399">▶ Start Session</strong> to open the quiz to students.
+        </div>
+        <!-- Timer -->
+        <div id="timer-wrap" style="margin-top:16px;display:none">
+          <div class="big-timer" id="big-timer">30</div>
+          <p style="text-align:center;margin-top:6px;font-size:12px;color:#64748b">seconds remaining</p>
+        </div>
+      </div>
+
+      <!-- Question queue -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h2 style="margin:0">Question Queue</h2>
+          <button class="btn-outline btn-sm" id="show-inject-btn">+ Inject Question</button>
+        </div>
+        <div id="queue-list"></div>
+        <div id="queue-loading" style="display:none;padding:12px;text-align:center;font-size:12px;color:#334155">Refreshing...</div>
+        <p id="queue-empty" style="color:#334155;text-align:center;padding:20px;display:none">No questions queued yet.<br>Add from your library →</p>
+        <!-- U9 — inline skip confirm; replaces blocking confirm() dialog -->
+        <div id="skip-confirm-panel" style="display:none;margin-top:8px;padding:10px 12px;background:#1c1003;border:1px solid #fbbf2460;border-radius:8px">
+          <p style="font-size:12px;color:#fbbf24;margin-bottom:8px">Skip this question? Students currently on it will see a skipped message.</p>
+          <div style="display:flex;gap:8px">
+            <button class="btn-yellow btn-sm" id="skip-confirm-yes">Skip it</button>
+            <button class="btn-ghost btn-sm" id="skip-confirm-no">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inject question form -->
+      <div class="card" id="inject-card" style="display:none">
+        <h2>Inject Question</h2>
+        <textarea id="inject-body" placeholder="Question text..."></textarea>
+        <div id="inject-options">
+          <!-- Fix #28 — label clarifies ✓ = mark correct answer -->
+          <p style="font-size:11px;color:#64748b;margin-bottom:8px;margin-top:4px">
+            Fill in options, then click <strong style="color:#34d399">✓</strong> on the correct one.
+          </p>
+          <div class="option-row">
+            <input type="text" placeholder="Option A" data-id="a">
+            <button class="btn-ghost btn-sm correct-btn" data-id="a" title="Mark as correct answer">✓</button>
+          </div>
+          <div class="option-row">
+            <input type="text" placeholder="Option B" data-id="b">
+            <button class="btn-ghost btn-sm correct-btn" data-id="b" title="Mark as correct answer">✓</button>
+          </div>
+          <div class="option-row">
+            <input type="text" placeholder="Option C" data-id="c">
+            <button class="btn-ghost btn-sm correct-btn" data-id="c" title="Mark as correct answer">✓</button>
+          </div>
+          <div class="option-row">
+            <input type="text" placeholder="Option D" data-id="d">
+            <button class="btn-ghost btn-sm correct-btn" data-id="d" title="Mark as correct answer">✓</button>
+          </div>
+        </div>
+        <input id="inject-explanation" type="text" placeholder="Explanation (optional)" style="margin-top:8px">
+        <!-- Fix #28 — correct answer indicator is prominent, not buried -->
+        <div id="inject-correct-indicator" style="display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:8px 12px;background:#0a0f1e;border-radius:6px;border:1px solid #1e3050">
+          <span style="font-size:12px;color:#64748b">Correct answer:</span>
+          <span id="inject-correct-label" style="color:#334155;font-weight:700;font-size:13px">not selected yet</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-primary" id="inject-submit-btn">Inject into Queue</button>
+          <button class="btn-ghost" id="inject-cancel-btn">Cancel</button>
+        </div>
+        <input type="hidden" id="inject-correct-id" value="">
+      </div>
+    </div>
+
+    <!-- RIGHT: Live data panel -->
+    <div>
+      <!-- Participants -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h2 style="margin:0">Participants</h2>
+          <span style="font-size:22px;font-weight:900;color:#34d399" id="p-count">0</span>
+        </div>
+        <div id="participant-list"></div>
+      </div>
+
+      <!-- Answer distribution -->
+      <div class="card" id="dist-card">
+        <h2>Live Distribution</h2>
+        <div id="dist-bars"><p style="color:#334155;font-size:13px">Waiting for question...</p></div>
+      </div>
+
+      <!-- Leaderboard -->
+      <div class="card">
+        <h2>🏆 Leaderboard</h2>
+        <div id="leaderboard-list"><p style="color:#334155;font-size:13px">No scores yet.</p></div>
+      </div>
+
+      <!-- Add from library -->
+      <div class="card">
+        <h2>Add from Library</h2>
+        <div id="session-library-list" style="max-height:280px;overflow-y:auto"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- end container -->
+
+<script>
+const BASE = `${location.protocol}//${location.host}`;
+const WS   = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let ws, hostId, sessionId, sessionCode;
+let currentSqId = null, sessionStatus = 'waiting';
+let timerInterval, timeLimitMs = 30000;
+let correctOptionId = null; // for inject form
+
+const participants = new Map(); // id → name
+const queue = [];               // sq objects from queue fetches
+
+// ── DOM ────────────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const show = id => {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+};
+function setWsStatus(on) {
+  $('ws-dot').className = 'ws-dot' + (on ? ' on' : '');
+  $('ws-status').textContent = on ? 'Connected' : 'Disconnected';
+}
+
+// ── Load hosts ─────────────────────────────────────────────────────────────────
+fetch(`${BASE}/api/users`).then(r => r.json()).then(({ data }) => {
+  const sel = $('host-select');
+  sel.innerHTML = '<option value="">Select host...</option>';
+  // M1: filter by role !== 'student'. Hosts are admin or faculty.
+  // role_type shown in label for semantic distinction (teacher, club_incharge, hod, etc.)
+  data.filter(u => u.role !== 'student').forEach(u => {
+    const label = u.role_type ? `${u.name} (${u.role} · ${u.role_type})` : `${u.name} (${u.role})`;
+    sel.innerHTML += `<option value="${u.id}">${label}</option>`;
+  });
+  sel.addEventListener('change', () => {
+    hostId = sel.value;
+    if (hostId) loadLibrary();
+  });
+});
+
+// ── Library ────────────────────────────────────────────────────────────────────
+function loadLibrary(containerId = 'library-list', searchQuery = '') {
+  if (!hostId) return;
+  const params = new URLSearchParams({ userId: hostId });
+  if (searchQuery.trim()) params.set('q', searchQuery.trim());
+  fetch(`${BASE}/api/library?${params}`)
+    .then(r => r.json())
+    .then(({ data }) => {
+      const el = $(containerId);
+      if (!data || !data.questions.length) {
+        el.innerHTML = '<p style="color:#334155;font-size:13px">No questions found.</p>';
+        return;
+      }
+      el.innerHTML = data.questions.map(q => `
+        <div style="padding:10px 0;border-bottom:1px solid #1a2840">
+          <p style="font-size:13px;color:#cbd5e1;margin-bottom:6px">${q.body}</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <span style="font-size:11px;padding:2px 7px;background:#1a2840;border-radius:4px;color:#64748b">${q.category}</span>
+            ${sessionId ? `<button class="btn-outline btn-sm" onclick="addToQueue('${q.id}')">+ Add</button>` : ''}
+          </div>
+        </div>`).join('');
+    });
+}
+
+// Fix #5 — wire up search input (debounced 300ms)
+let librarySearchTimer = null;
+$('library-search').addEventListener('input', e => {
+  clearTimeout(librarySearchTimer);
+  librarySearchTimer = setTimeout(() => loadLibrary('library-list', e.target.value), 300);
+});
+
+// ── Scope selector show/hide (M3) ─────────────────────────────────────────────
+$('session-scope').addEventListener('change', () => {
+  const scope = $('session-scope').value;
+  $('session-event-id').style.display  = scope === 'event'  ? 'block' : 'none';
+  $('session-attendx-id').style.display = scope === 'class' ? 'block' : 'none';
+});
+
+// ── Create session ─────────────────────────────────────────────────────────────
+$('create-session-btn').addEventListener('click', async () => {
+  hostId = $('host-select').value;
+  const title    = $('session-title').value.trim();
+  const category = $('session-category').value.trim();
+  const scope    = $('session-scope').value;
+  if (!hostId)   return showSetupError('Select a host');
+  if (!title)    return showSetupError('Enter a session title');
+  if (!category) return showSetupError('Enter a category');
+
+  // M3/Decision 5: include scope fields in payload
+  const payload = { title, category };
+  if (scope === 'event') {
+    const eventId = $('session-event-id').value.trim();
+    if (eventId) payload.event_id = eventId;
+  } else if (scope === 'class') {
+    const attendxId = $('session-attendx-id').value.trim();
+    if (attendxId) payload.attendx_session_id = attendxId;
+  }
+
+  // F2: cohort filter
+  const programs = $('session-programs').value.trim();
+  if (programs) payload.allowed_program_ids = programs;
+
+  const res = await fetch(`${BASE}/api/sessions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-user-id': hostId },
+    body: JSON.stringify(payload),
+  }).then(r => r.json());
+
+  if (!res.ok) return showSetupError(res.error);
+
+  sessionId   = res.data.id;
+  sessionCode = res.data.session_code;
+
+  $('header-code').textContent = sessionCode;
+  $('header-code').style.display = 'inline';
+
+  connectWs();
+  loadLibrary('session-library-list');
+  refreshQueue();
+  show('session-screen');
+});
+
+function showSetupError(msg) {
+  $('setup-error').textContent = msg;
+  $('setup-error').style.display = 'block';
+}
+
+// ── Queue ──────────────────────────────────────────────────────────────────────
+async function refreshQueue() {
+  // U10 — show loading indicator while fetching; prevents empty-list flash
+  $('queue-loading').style.display = 'block';
+
+  const res = await fetch(`${BASE}/api/sessions/${sessionId}?userId=${hostId}`)
+    .then(r => r.json())
+    .catch(() => null);
+
+  $('queue-loading').style.display = 'none';
+  if (!res || !res.ok) return;
+
+  const questions = res.data.questions;
+  const list = $('queue-list');
+  $('queue-empty').style.display = questions.length ? 'none' : 'block';
+
+  list.innerHTML = questions.map(q => {
+    const isCurrent = q.id === currentSqId;
+    const statusCol = { queued: '#64748b', active: '#38bdf8', locked: '#fbbf24', revealed: '#34d399', skipped: '#334155' };
+    return `
+      <div class="q-card ${isCurrent ? 'active-q' : ''}">
+        <span class="q-num">#${q.position + 1}</span>
+        <div class="q-body">
+          <p style="margin-bottom:6px">${q.body}</p>
+          <span style="font-size:11px;color:${statusCol[q.status]||'#64748b'};font-family:monospace">${q.status.toUpperCase()}</span>
+        </div>
+        <div class="q-actions">
+          ${q.status === 'queued' ? `<button class="btn-ghost btn-sm" onclick="promptSkip('${q.id}')">Skip</button>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function addToQueue(questionId) {
+  const res = await fetch(`${BASE}/api/sessions/${sessionId}/questions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-user-id': hostId },
+    body: JSON.stringify({ question_id: questionId }),
+  }).then(r => r.json()).catch(() => ({ ok: false, error: 'Network error' }));
+
+  // Fix #17 — surface errors instead of silently swallowing them
+  if (!res.ok) {
+    showToast(`Failed to add question: ${res.error}`, 'error');
+    return;
+  }
+  refreshQueue();
+}
+
+// ── Skip question — inline confirm (U9) ───────────────────────────────────────
+let pendingSkipSqId = null;
+
+function promptSkip(sqId) {
+  pendingSkipSqId = sqId;
+  $('skip-confirm-panel').style.display = 'block';
+}
+
+$('skip-confirm-no').addEventListener('click', () => {
+  pendingSkipSqId = null;
+  $('skip-confirm-panel').style.display = 'none';
+});
+
+$('skip-confirm-yes').addEventListener('click', async () => {
+  const sqId = pendingSkipSqId;
+  pendingSkipSqId = null;
+  $('skip-confirm-panel').style.display = 'none';
+  if (!sqId) return;
+  await skipQuestion(sqId);
+});
+
+async function skipQuestion(sqId) {
+  if (sqId === currentSqId) {
+    wsSend({ event: 'SKIP_QUESTION', sq_id: sqId });
+  } else {
+    const res = await fetch(`${BASE}/api/sessions/${sessionId}/questions/${sqId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'x-user-id': hostId },
+      body: JSON.stringify({ action: 'skip' }),
+    }).then(r => r.json()).catch(() => ({ ok: false, error: 'Network error' }));
+
+    if (!res.ok) {
+      showToast(`Could not skip question: ${res.error}`, 'error');
+      return;
+    }
+    refreshQueue();
+  }
+}
+
+// ── Inject question ────────────────────────────────────────────────────────────
+$('show-inject-btn').addEventListener('click', () => {
+  $('inject-card').style.display = 'block';
+  $('inject-body').focus();
+});
+$('inject-cancel-btn').addEventListener('click', () => {
+  // Reset form state cleanly on cancel
+  $('inject-body').value = '';
+  $('inject-explanation').value = '';
+  document.querySelectorAll('#inject-options input').forEach(i => i.value = '');
+  document.querySelectorAll('.correct-btn').forEach(b => {
+    b.className = 'btn-ghost btn-sm correct-btn';
+    b.closest('.option-row').style.background = 'transparent';
+  });
+  correctOptionId = null;
+  $('inject-correct-id').value = '';
+  $('inject-correct-label').textContent = 'not selected yet';
+  $('inject-correct-label').style.color = '#334155';
+  $('inject-correct-indicator').style.borderColor = '#1e3050';
+  $('inject-card').style.display = 'none';
+});
+
+// Correct answer selection — Fix #28 updated indicator
+document.querySelectorAll('.correct-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    correctOptionId = btn.dataset.id;
+    $('inject-correct-id').value = correctOptionId;
+
+    // Update the indicator bar
+    const indicator = $('inject-correct-indicator');
+    $('inject-correct-label').textContent = `Option ${correctOptionId.toUpperCase()}`;
+    $('inject-correct-label').style.color = '#34d399';
+    indicator.style.borderColor = '#34d399';
+
+    // Reset all buttons + rows, highlight the chosen one
+    document.querySelectorAll('.correct-btn').forEach(b => {
+      b.className = 'btn-ghost btn-sm correct-btn';
+      b.closest('.option-row').style.background = 'transparent';
+    });
+    btn.className = 'btn-green btn-sm correct-btn';
+    btn.closest('.option-row').style.background = '#052e16';
+    btn.closest('.option-row').style.borderRadius = '6px';
+  });
+});
+
+$('inject-submit-btn').addEventListener('click', () => {
+  const body = $('inject-body').value.trim();
+  const correctId = $('inject-correct-id').value;
+  if (!body) return alert('Enter question text');
+  if (!correctId) return alert('Select the correct answer');
+
+  const options = [];
+  document.querySelectorAll('#inject-options .option-row input').forEach(inp => {
+    if (inp.value.trim()) options.push({ id: inp.dataset.id, text: inp.value.trim() });
+  });
+  if (options.length < 2) return alert('Enter at least 2 options');
+
+  // E5 — use wsSend which checks readyState and shows toast if disconnected
+  if (!wsSend({
+    event: 'INJECT_QUESTION',
+    body,
+    options: JSON.stringify(options),
+    correct_option_id: correctId,
+    explanation: $('inject-explanation').value.trim() || undefined,
+  })) return; // wsSend already showed error toast
+
+  // Reset form
+  $('inject-body').value = '';
+  $('inject-explanation').value = '';
+  document.querySelectorAll('#inject-options input').forEach(i => i.value = '');
+  document.querySelectorAll('.correct-btn').forEach(b => {
+    b.className = 'btn-ghost btn-sm correct-btn';
+    b.closest('.option-row').style.background = 'transparent';
+  });
+  correctOptionId = null;
+  $('inject-correct-id').value = '';
+  $('inject-correct-label').textContent = 'not selected yet';
+  $('inject-correct-label').style.color = '#334155';
+  $('inject-correct-indicator').style.borderColor = '#1e3050';
+  $('inject-card').style.display = 'none';
+  setTimeout(refreshQueue, 500);
+});
+
+// ── Session hint helper ────────────────────────────────────────────────────────
+function setHint(html, color = '#38bdf8') {
+  const hint = $('session-hint');
+  hint.innerHTML = html;
+  hint.style.borderLeftColor = color;
+}
+
+// E5 — safe WS send: checks readyState before sending.
+// Decision 2: stamps feature: 'quiz' on every outbound message so the
+// production router can verify the feature matches ws.data.feature.
+function wsSend(payload) {
+  if (!ws || ws.readyState !== WebSocket.OPEN) {
+    showToast('Connection lost — reconnecting. Please retry in a moment.', 'error');
+    return false;
+  }
+  ws.send(JSON.stringify({ feature: 'quiz', ...payload }));
+  return true;
+}
+
+// ── Session control buttons ────────────────────────────────────────────────────
+$('start-btn').addEventListener('click', async () => {
+  $('start-btn').disabled = true;
+  const res = await fetch(`${BASE}/api/sessions/${sessionId}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', 'x-user-id': hostId },
+    body: JSON.stringify({ status: 'active' }),
+  }).then(r => r.json()).catch(() => ({ ok: false, error: 'Network error' }));
+
+  if (!res.ok) {
+    showToast(`Failed to start session: ${res.error}`, 'error');
+    $('start-btn').disabled = false;
+    return;
+  }
+  $('next-btn').disabled = false;
+  setStatusChip('active');
+  setHint('Session is live. Add questions from your library, then click <strong style="color:#fbbf24">→ Next Question</strong>.', '#34d399');
+  showToast('Session started — students can now join.', 'success');
+});
+
+// Fix B5 — don't optimistically enable lock-btn until server confirms via QUESTION_START.
+// If server returns ERROR (e.g. still active question), re-enable next-btn.
+$('next-btn').addEventListener('click', () => {
+  $('next-btn').disabled = true;
+  if (!wsSend({ event: 'NEXT_QUESTION' })) {
+    $('next-btn').disabled = false; // restore if send failed
+    return;
+  }
+  setHint('Waiting for server confirmation...', '#64748b');
+});
+
+$('lock-btn').addEventListener('click', () => {
+  if (!currentSqId) return;
+  $('lock-btn').disabled = true;
+  if (!wsSend({ event: 'LOCK_QUESTION', sq_id: currentSqId })) {
+    $('lock-btn').disabled = false;
+    return;
+  }
+  $('reveal-btn').disabled = false;
+  setHint('Answers locked. Click <strong style="color:#38bdf8">👁 Reveal Answer</strong> to show the correct option.', '#38bdf8');
+});
+
+$('reveal-btn').addEventListener('click', () => {
+  if (!currentSqId) return;
+  $('reveal-btn').disabled = true;
+  if (!wsSend({ event: 'REVEAL_ANSWER', sq_id: currentSqId })) {
+    $('reveal-btn').disabled = false;
+    return;
+  }
+  $('next-btn').disabled = false;
+  setHint('Answer revealed. Click <strong style="color:#fbbf24">→ Next Question</strong> to continue, or <strong style="color:#ef4444">■ End Session</strong> to finish.', '#fbbf24');
+});
+
+// ── End session — inline confirm with question stats (U9 + U6) ────────────────
+$('end-btn').addEventListener('click', async () => {
+  // U6 — fetch revealed question count so host knows if they're ending prematurely
+  let revealedCount = 0, totalCount = 0;
+  if (sessionId) {
+    const res = await fetch(`${BASE}/api/sessions/${sessionId}?userId=${hostId}`)
+      .then(r => r.json()).catch(() => null);
+    if (res?.ok) {
+      const qs = res.data.questions ?? [];
+      totalCount    = qs.filter(q => q.status !== 'skipped').length;
+      revealedCount = qs.filter(q => q.status === 'revealed').length;
+    }
+  }
+  // U6 — warn clearly if no questions have been revealed
+  const zeroWarning = revealedCount === 0
+    ? ' ⚠️ No questions have been revealed yet — all scores will be 0.'
+    : '';
+  const remaining = totalCount - revealedCount;
+  const remainingNote = remaining > 0
+    ? ` ${remaining} question${remaining > 1 ? 's' : ''} not yet revealed.`
+    : '';
+
+  $('end-confirm-msg').innerHTML =
+    `End the session?${remainingNote}${zeroWarning}<br>` +
+    `<span style="color:#94a3b8;font-size:12px">This cannot be undone.</span>`;
+  $('end-confirm-panel').style.display = 'block';
+});
+
+$('end-confirm-no').addEventListener('click', () => {
+  $('end-confirm-panel').style.display = 'none';
+});
+
+$('end-confirm-yes').addEventListener('click', () => {
+  $('end-confirm-panel').style.display = 'none';
+  wsSend({ event: 'END_SESSION' });
+});
+
+// ── WebSocket ─────────────────────────────────────────────────────────────────
+let reconnectTimer = null; // E4 — prevent stacked reconnect timers
+
+function connectWs() {
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  ws = new WebSocket(WS);
+  ws.onopen    = () => {
+    setWsStatus(true);
+    // Decision 2: include feature in JOIN so router binds it to this socket
+    ws.send(JSON.stringify({ feature: 'quiz', event: 'JOIN', session_code: sessionCode, user_id: hostId }));
+  };
+  ws.onclose   = () => {
+    setWsStatus(false);
+    if (sessionCode) {
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(() => { reconnectTimer = null; connectWs(); }, 3000);
+    }
+  };
+  ws.onerror   = () => setWsStatus(false);
+  ws.onmessage = e  => handleEvent(JSON.parse(e.data));
+}
+
+function handleEvent(msg) {
+  console.log('📨', msg.event, msg);
+  switch (msg.event) {
+    case 'SESSION_STATE':       onSessionState(msg);    break;
+    case 'PARTICIPANT_UPDATE':  onParticipantUpdate(msg); break;
+    case 'QUESTION_START':      onQuestionStart(msg);   break;
+    case 'QUESTION_INJECTED':   onQuestionInjected(msg);break;
+    case 'QUESTION_SKIPPED':    refreshQueue();          break;
+    case 'TIMER_SYNC':          onTimerSync(msg);        break;
+    case 'ANSWER_DISTRIBUTION': onDistribution(msg);    break;
+    case 'QUESTION_LOCKED':     onQuestionLocked(msg);  break;
+    case 'ANSWER_REVEAL':       onAnswerReveal(msg);     break;
+    case 'LEADERBOARD':         onLeaderboard(msg);      break;
+    case 'SESSION_END':         onSessionEnd(msg);       break;
+    case 'PING':                ws.send(JSON.stringify({ feature: 'quiz', event: 'PONG', ts_ms: Date.now() })); break;
+    // Fix B4 — replace blocking alert() with non-blocking toast
+    case 'ERROR':               showToast(`⚠️ ${msg.message}`, 'error'); onServerError(msg); break;
+  }
+}
+
+function onSessionState(msg) {
+  // U4 — on reconnect, SESSION_STATE arrives with participant_count but the
+  // in-memory participants Map is empty. Repopulate it from the DB via REST.
+  if (msg.participant_count > 0 && participants.size === 0 && sessionId) {
+    fetch(`${BASE}/api/sessions/${sessionId}/participants?userId=${hostId}`)
+      .then(r => r.json())
+      .then(({ data }) => {
+        if (!data) return;
+        participants.clear();
+        (data ?? []).forEach(p => participants.set(p.student_id, p.student_name ?? p.student_id));
+        $('p-count').textContent = participants.size;
+        renderParticipants();
+      })
+      .catch(() => {
+        // Non-fatal — just show the count from the snapshot
+        $('p-count').textContent = msg.participant_count ?? 0;
+      });
+  }
+}
+
+function onParticipantUpdate(msg) {
+  $('p-count').textContent = msg.participant_count ?? 0;
+  if (msg.joined) {
+    participants.set(msg.joined.id, msg.joined.name);
+    renderParticipants();
+  }
+  if (msg.dropped) {
+    participants.delete(msg.dropped.id);
+    renderParticipants();
+  }
+}
+
+function renderParticipants() {
+  $('participant-list').innerHTML = [...participants.entries()].map(([id, name]) =>
+    `<div class="participant"><span class="p-dot"></span>${name}</div>`
+  ).join('') || '<p style="color:#334155;font-size:13px">Waiting for students...</p>';
+}
+
+function onQuestionStart(msg) {
+  // Fix B5 — this is the server confirmation that the question is live.
+  // Only now do we enable lock-btn and update the hint.
+  currentSqId = msg.sq_id;
+  timeLimitMs = msg.time_limit_ms ?? 30000;
+  $('timer-wrap').style.display = 'block';
+  $('lock-btn').disabled = false;
+  $('next-btn').disabled = true;   // already disabled from click, but make explicit
+  startTimer(timeLimitMs);
+  setHint('Question is live. Watch the distribution, then click <strong style="color:#fbbf24">🔒 Lock</strong> when ready.', '#fbbf24');
+  refreshQueue();
+
+  // Reset distribution display
+  // M2 — handles both SQLite TEXT and production JSONB parsed object
+  const options = typeof msg.options === 'string' ? JSON.parse(msg.options) : (msg.options ?? []);
+  $('dist-bars').innerHTML = options.map(o =>
+    `<div class="dist-bar-wrap" id="dist-${o.id}">
+       <div class="dist-label"><span>${o.id.toUpperCase()}. ${o.text}</span><span id="dist-count-${o.id}">0</span></div>
+       <div class="dist-bar"><div class="dist-fill" id="dist-fill-${o.id}" style="width:0%"></div></div>
+     </div>`
+  ).join('');
+}
+
+function onQuestionInjected(msg) {
+  setTimeout(refreshQueue, 300);
+}
+
+function startTimer(ms) {
+  clearInterval(timerInterval);
+  let secs = Math.ceil(ms / 1000);
+  $('big-timer').textContent = secs;
+  $('big-timer').className = 'big-timer' + (secs <= 5 ? ' urgent' : '');
+  timerInterval = setInterval(() => {
+    secs--;
+    $('big-timer').textContent = Math.max(0, secs);
+    $('big-timer').className = 'big-timer' + (secs <= 5 ? ' urgent' : '');
+    if (secs <= 0) clearInterval(timerInterval);
+  }, 1000);
+}
+
+function onTimerSync(msg) {
+  clearInterval(timerInterval);
+  startTimer(msg.time_remaining_ms);
+}
+
+function onDistribution(msg) {
+  const dist = msg.distribution ?? {};
+  const total = Object.values(dist).reduce((s, v) => s + parseInt(v), 0) || 1;
+  Object.entries(dist).forEach(([optId, count]) => {
+    const pct = Math.round(parseInt(count) / total * 100);
+    const fill = $(`dist-fill-${optId}`);
+    const cnt  = $(`dist-count-${optId}`);
+    if (fill) fill.style.width = pct + '%';
+    if (cnt)  cnt.textContent = count;
+  });
+}
+
+function onQuestionLocked(msg) {
+  clearInterval(timerInterval);
+  $('big-timer').textContent = '0';
+  $('lock-btn').disabled = true;
+  $('reveal-btn').disabled = false;
+  // Fix #22 — keep hint in sync when auto-lock fires (timer expired)
+  setHint('Answers locked. Click <strong style="color:#38bdf8">👁 Reveal Answer</strong> to show the correct option.', '#38bdf8');
+  refreshQueue();
+}
+
+function onAnswerReveal(msg) {
+  // Highlight correct in distribution
+  const fill = $(`dist-fill-${msg.correct_option_id}`);
+  if (fill) { fill.style.background = '#34d399'; }
+  $('next-btn').disabled = false;
+  refreshQueue();
+}
+
+function onLeaderboard(msg) {
+  const rankings = msg.rankings ?? [];
+  $('leaderboard-list').innerHTML = rankings.map((r, i) => {
+    const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+    return `<div class="lb-row">
+      <span class="lb-rank ${rankClass}">#${r.rank}</span>
+      <span class="lb-name">${r.student_name}</span>
+      <span class="lb-score">${r.score} pts</span>
+    </div>`;
+  }).join('') || '<p style="color:#334155;font-size:13px">No scores yet.</p>';
+}
+
+function onSessionEnd(msg) {
+  clearInterval(timerInterval);
+  setStatusChip('ended');
+  $('start-btn').disabled = true;
+  $('next-btn').disabled  = true;
+  $('lock-btn').disabled  = true;
+  $('reveal-btn').disabled = true;
+  $('end-btn').disabled   = true;
+  // Fix #22 — final hint state
+  setHint('Session has ended. Final scores have been saved.', '#64748b');
+
+  const lb = msg.final_leaderboard ?? [];
+  $('leaderboard-list').innerHTML = lb.map((r, i) => {
+    const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+    return `<div class="lb-row">
+      <span class="lb-rank ${rankClass}">#${r.rank}</span>
+      <span class="lb-name">${r.student_name}</span>
+      <span class="lb-score">${r.score} pts</span>
+    </div>`;
+  }).join('');
+
+  showToast('Session ended 🏁 — final leaderboard saved.', 'success');
+}
+
+function setStatusChip(status) {
+  sessionStatus = status;
+  const chip = $('session-status-chip');
+  chip.textContent = status.toUpperCase();
+  chip.className = `chip chip-${status}`;
+}
+
+// Fix B4/B5 — handle ERROR events: restore button states that were optimistically changed
+function onServerError(msg) {
+  // If next-btn was disabled waiting for QUESTION_START and server rejected it,
+  // re-enable it so the host can retry.
+  if ($('next-btn').disabled && $('lock-btn').disabled) {
+    $('next-btn').disabled = false;
+    setHint('Could not advance — check the error above and try again.', '#ef4444');
+  }
+}
+
+// ── Toast notification (replaces alert() throughout) ─────────────────────────
+function showToast(message, type = 'info') {
+  const colours = {
+    success: { bg: '#052e16', border: '#34d399', text: '#34d399' },
+    error:   { bg: '#2d0a0a', border: '#ef4444', text: '#ef4444' },
+    info:    { bg: '#0c1b30', border: '#38bdf8', text: '#38bdf8' },
+  };
+  const c = colours[type] || colours.info;
+  const toast = document.createElement('div');
+  toast.style.cssText = `
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+    background:${c.bg}; border:1px solid ${c.border}; color:${c.text};
+    padding:12px 20px; border-radius:8px; font-size:13px; font-weight:600;
+    z-index:9999; max-width:420px; text-align:center;
+    box-shadow:0 4px 24px rgba(0,0,0,0.4);
+    animation:fadeInUp 0.2s ease;
+  `;
+  toast.textContent = message;
+
+  // Inject keyframe once
+  if (!document.getElementById('toast-style')) {
+    const s = document.createElement('style');
+    s.id = 'toast-style';
+    s.textContent = `@keyframes fadeInUp{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}`;
+    document.head.appendChild(s);
+  }
+
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3500);
+}
+</script>
+</body>
+</html>

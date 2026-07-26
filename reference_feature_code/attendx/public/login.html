@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>AttendX — Sign In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+:root { --bg: #06080f; --surface: #0d101c; --surface2: #141726; --border: #1c2035; --text: #e2e8f8; --muted: #4b5680; --dim: #8892b0; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+body::before { content:''; position:fixed; inset:0; pointer-events:none; background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(59,130,246,.1) 0%, transparent 70%); }
+
+.wrap { width: 100%; max-width: 400px; padding: 24px; position: relative; z-index: 1; }
+.logo { font-family: var(--serif); font-size: 52px; font-weight: 600; color: #fff; letter-spacing: -2px; text-align: center; margin-bottom: 4px; }
+.logo span { color: var(--accent); }
+.tagline { font-family: var(--mono); font-size: 10px; color: var(--muted); text-align: center; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 40px; }
+
+.login-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 32px; position: relative; overflow: hidden; }
+.login-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background: linear-gradient(90deg, transparent, rgba(59,130,246,.4), transparent); }
+.login-card h2 { font-size: 17px; font-weight: 600; margin-bottom: 24px; color: var(--text); }
+
+.field label { color: var(--muted); }
+input[type=text], input[type=password] { background: var(--surface2); border-color: var(--border); color: var(--text); }
+input:focus { border-color: var(--accent); }
+
+.btn-login { background: var(--accent); color: #fff; margin-top: 8px; font-size: 15px; border-radius: 10px; }
+.btn-login:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.btn-login:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+.err { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.3); color: var(--red); font-family: var(--mono); font-size: 12px; padding: 10px 14px; border-radius: 8px; margin-top: 12px; display: none; }
+
+.divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--muted); font-size: 10px; font-family: var(--mono); }
+.divider::before, .divider::after { content:''; flex:1; height:1px; background: var(--border); }
+.hint { font-size: 11px; color: var(--muted); text-align: center; font-family: var(--mono); line-height: 1.8; }
+.hint strong { color: var(--accent); }
+.hint b { color: #22c55e; }
+.brand-mark { margin-top: 14px; text-align: center; font-size: 10px; color: var(--muted); font-family: var(--mono); letter-spacing: 1px; }
+.brand-mark strong { color: var(--accent); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">Attend<span>X</span></div>
+  <div class="tagline">Smart QR Attendance</div>
+
+  <div class="login-card">
+    <h2>Sign In</h2>
+
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="username" placeholder="e.g. prof_sharma or aarav"
+             autocomplete="username" autocapitalize="none" autocorrect="off">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Your password"
+             autocomplete="current-password">
+    </div>
+
+    <button class="btn btn-login" id="btn-login" onclick="login()">Sign In</button>
+    <div class="err" id="err"></div>
+
+    <div class="divider">test credentials</div>
+    <div class="hint">
+      <strong>Teachers:</strong> prof_sharma · prof_gupta / teach123<br>
+      <b>Students:</b> aarav, priya, rohit… / student123
+    </div>
+  </div>
+  
+  <div class="brand-mark">Demos by <strong>D<sup>3</sup></strong></div>
+</div>
+
+<script>
+'use strict';
+for (const key of Object.keys(localStorage)) {
+  if (key.startsWith('attendx')) localStorage.removeItem(key);
+}
+
+const usernameEl = document.getElementById('username');
+const passwordEl = document.getElementById('password');
+const btnEl      = document.getElementById('btn-login');
+const errEl      = document.getElementById('err');
+
+usernameEl.addEventListener('keydown', e => { if (e.key === 'Enter') passwordEl.focus(); });
+passwordEl.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+
+function showErr(msg) { errEl.textContent = msg; errEl.style.display = 'block'; }
+function hideErr()    { errEl.style.display = 'none'; }
+
+async function login() {
+  const username = usernameEl.value.trim().toLowerCase();
+  const password = passwordEl.value;
+
+  if (!username || !password) { showErr('Enter username and password'); return; }
+
+  btnEl.disabled = true;
+  btnEl.innerHTML = '<span class="spinner"></span> Signing in…';
+  hideErr();
+
+  try {
+    const res  = await fetch('/api/auth/login', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      body: JSON.stringify({ username, password }),
+    });
+    const data = await res.json();
+
+    if (!res.ok) { showErr(data.error || 'Login failed'); return; }
+
+    window.location.replace(data.role === 'teacher' ? '/teacher' : '/student');
+
+  } catch {
+    showErr('Could not reach server — is it running?');
+  } finally {
+    btnEl.disabled = false;
+    btnEl.textContent = 'Sign In';
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1683 @@
+  :root {
+    --ui-scale: 1;
+    --bg: #0a0c0e;
+    --bg2: #111418;
+    --bg3: #181d22;
+    --panel: #0e1215;
+    --panel2: #151b20;
+    --border: #2a3540;
+    --border2: #1e2830;
+    --accent: #4fc3f7;
+    --accent2: #29b6f6;
+    --red: #e74c3c;
+    --yellow: #f39c12;
+    --green: #27ae60;
+    --purple: #8e44ad;
+    --orange: #ff7a3d;
+    --text: #c8d8e4;
+    --text-dim: #7893a2;
+    --text-bright: #ecf8ff;
+    --shadow: rgba(0,0,0,0.55);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    color: var(--text);
+    background: var(--bg);
+    font-family: 'Rajdhani', Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    background: repeating-linear-gradient(0deg, transparent 0, transparent 2px, rgba(0,0,0,0.05) 2px, rgba(0,0,0,0.05) 4px);
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+  }
+
+  .header {
+    height: calc(54px * var(--ui-scale));
+    flex: 0 0 calc(54px * var(--ui-scale));
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 calc(16px * var(--ui-scale));
+    position: relative;
+    z-index: 40;
+  }
+
+  .header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.55;
+  }
+
+  .header-left,
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: calc(14px * var(--ui-scale));
+  }
+
+  .ui-scale-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: calc(9px * var(--ui-scale));
+  }
+
+  .ui-scale-select {
+    min-height: calc(26px * var(--ui-scale));
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: #0b0f12;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.82); }
+  }
+
+  .header-title {
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: calc(13px * var(--ui-scale));
+    font-weight: 700;
+  }
+
+  .header-subtitle,
+  .mini-stat {
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: calc(10px * var(--ui-scale));
+  }
+
+  .area-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+
+  .area-tab {
+    border: 0;
+    background: transparent;
+    color: var(--text-dim);
+    padding: calc(5px * var(--ui-scale)) calc(12px * var(--ui-scale));
+    border-radius: 2px;
+    cursor: pointer;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: calc(10px * var(--ui-scale));
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .area-tab.active {
+    background: var(--accent);
+    color: #061014;
+    font-weight: 700;
+  }
+
+  .main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+  }
+
+  .sidebar {
+    width: calc(346px * var(--ui-scale));
+    min-width: calc(346px * var(--ui-scale));
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-scroll {
+    overflow: auto;
+    padding: 12px 14px 18px;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar,
+  .list::-webkit-scrollbar,
+  .route-steps::-webkit-scrollbar,
+  .admin-conn-list::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar-thumb,
+  .list::-webkit-scrollbar-thumb,
+  .route-steps::-webkit-scrollbar-thumb,
+  .admin-conn-list::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 10px;
+  }
+
+  .section {
+    border-bottom: 1px solid var(--border2);
+    padding: 0 0 12px;
+    margin-bottom: 12px;
+  }
+
+  .section:last-child {
+    border-bottom: 0;
+  }
+
+  .sidebar-label {
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: calc(9px * var(--ui-scale));
+    margin: 0 0 8px;
+  }
+
+  .objective-box,
+  .panel-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--yellow);
+    border-radius: 4px;
+    padding: calc(10px * var(--ui-scale));
+  }
+
+  .objective-title {
+    color: var(--yellow);
+    font-family: 'Orbitron', monospace;
+    font-size: calc(10px * var(--ui-scale));
+    letter-spacing: 1px;
+    margin-bottom: calc(7px * var(--ui-scale));
+  }
+
+  .objective-row {
+    display: flex;
+    align-items: center;
+    gap: calc(8px * var(--ui-scale));
+    color: var(--text-dim);
+    font-size: calc(12px * var(--ui-scale));
+    line-height: 1.25;
+  }
+
+  .objective-dot {
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--text-dim);
+    border-radius: 999px;
+    flex: 0 0 auto;
+  }
+
+  .objective-row.done .objective-dot {
+    border-color: var(--green);
+    background: var(--green);
+    box-shadow: 0 0 6px rgba(39,174,96,0.7);
+  }
+
+  .field-stack {
+    display: grid;
+    gap: calc(8px * var(--ui-scale));
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: calc(70px * var(--ui-scale)) 1fr;
+    gap: calc(8px * var(--ui-scale));
+    align-items: center;
+  }
+
+  .field-row.wide {
+    grid-template-columns: 1fr;
+  }
+
+  .field-label {
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: calc(9px * var(--ui-scale));
+  }
+
+  .input,
+  select,
+  textarea {
+    width: 100%;
+    color: var(--text);
+    background: #0b0f12;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    outline: none;
+    font-size: calc(13px * var(--ui-scale));
+    line-height: 1.2;
+    padding: calc(8px * var(--ui-scale)) calc(9px * var(--ui-scale));
+    min-height: calc(34px * var(--ui-scale));
+  }
+
+  textarea {
+    min-height: calc(72px * var(--ui-scale));
+    resize: vertical;
+  }
+
+  .input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(79,195,247,0.25);
+  }
+
+  .input-row {
+    display: grid;
+    grid-template-columns: calc(22px * var(--ui-scale)) 1fr;
+    gap: calc(8px * var(--ui-scale));
+    align-items: center;
+  }
+
+  .rt-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    justify-self: center;
+  }
+
+  .rt-dot.from {
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+  }
+
+  .rt-dot.to {
+    background: var(--red);
+    box-shadow: 0 0 6px var(--red);
+  }
+
+  /* UX-01 FIX: visual distinction when no path is found.
+     The .route-error class on the field-stack turns both dots amber,
+     signalling an error state rather than the default empty/ready state. */
+  .field-stack.route-error .rt-dot.from,
+  .field-stack.route-error .rt-dot.to {
+    background: var(--yellow);
+    box-shadow: 0 0 8px var(--yellow);
+    animation: pulse-warn 1s ease-in-out 2;
+  }
+
+  @keyframes pulse-warn {
+    0%   { opacity: 1; }
+    50%  { opacity: 0.35; }
+    100% { opacity: 1; }
+  }
+
+  .route-steps .admin-note.route-error-msg {
+    color: var(--red);
+  }
+
+  .route-divider {
+    height: calc(11px * var(--ui-scale));
+    margin-left: calc(10px * var(--ui-scale));
+    border-left: 1px dashed var(--border);
+  }
+
+  .check-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-dim);
+    font-size: calc(12px * var(--ui-scale));
+    cursor: pointer;
+  }
+
+  .check-row input {
+    accent-color: var(--accent);
+  }
+
+  .mt-4 {
+    margin-top: 4px;
+  }
+
+  .mt-8 {
+    margin-top: 8px;
+  }
+
+  .mt-10 {
+    margin-top: 10px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: calc(7px * var(--ui-scale));
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text);
+    border-radius: 3px;
+    padding: calc(8px * var(--ui-scale)) calc(10px * var(--ui-scale));
+    min-height: calc(34px * var(--ui-scale));
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: calc(10px * var(--ui-scale));
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .btn:hover {
+    border-color: var(--accent);
+    color: var(--text-bright);
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.48;
+  }
+
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #061014;
+    font-weight: 700;
+  }
+
+  .btn.warn {
+    border-color: rgba(231,76,60,0.55);
+    color: #ffafa8;
+  }
+
+  .btn.small {
+    padding: calc(5px * var(--ui-scale)) calc(8px * var(--ui-scale));
+    min-height: calc(28px * var(--ui-scale));
+    font-size: calc(9px * var(--ui-scale));
+  }
+
+  .route-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(6px * var(--ui-scale));
+    margin: calc(9px * var(--ui-scale)) 0;
+  }
+
+  .stat-chip {
+    border: 1px solid var(--border2);
+    background: #0a0d10;
+    color: var(--text-dim);
+    min-height: calc(38px * var(--ui-scale));
+    padding: calc(6px * var(--ui-scale)) calc(7px * var(--ui-scale));
+    border-radius: 3px;
+    font-size: calc(11px * var(--ui-scale));
+  }
+
+  .stat-chip span {
+    display: block;
+    color: var(--accent);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: calc(12px * var(--ui-scale));
+    margin-top: 2px;
+  }
+
+  .route-steps {
+    /* UI-03 FIX: was fixed 190px — didn't scale with --ui-scale, showing only
+       1–2 steps at high zoom. Now scales proportionally with the rest of the UI. */
+    max-height: calc(190px * var(--ui-scale));
+    overflow: auto;
+    margin-top: 8px;
+    display: grid;
+    gap: 6px;
+  }
+
+  .route-finalizer {
+    margin-top: 8px;
+    border: 1px solid rgba(243,156,18,0.34);
+    border-left: 3px solid var(--yellow);
+    background: rgba(12,15,17,0.86);
+    border-radius: 4px;
+    padding: calc(9px * var(--ui-scale));
+    display: grid;
+    gap: calc(7px * var(--ui-scale));
+  }
+
+  .route-finalizer-title {
+    color: var(--yellow);
+    font-family: 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: calc(9px * var(--ui-scale));
+  }
+
+  .route-finalizer-note {
+    color: var(--text-dim);
+    font-size: calc(11px * var(--ui-scale));
+    line-height: 1.35;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: calc(24px * var(--ui-scale)) 1fr;
+    gap: calc(8px * var(--ui-scale));
+    padding: calc(8px * var(--ui-scale));
+    background: #0b0f12;
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+  }
+
+  .step[data-route-node] {
+    cursor: pointer;
+  }
+
+  .step.route-pivot {
+    border-color: var(--yellow);
+  }
+
+  .step.route-draft {
+    border-color: rgba(39,174,96,0.8);
+  }
+
+  .step-index {
+    width: calc(24px * var(--ui-scale));
+    height: calc(24px * var(--ui-scale));
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+    background: rgba(79,195,247,0.14);
+    border: 1px solid rgba(79,195,247,0.35);
+    color: var(--accent);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: calc(10px * var(--ui-scale));
+  }
+
+  .step-name {
+    color: var(--text-bright);
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .step-sub {
+    color: var(--text-dim);
+    font-size: calc(11px * var(--ui-scale));
+    margin-top: calc(2px * var(--ui-scale));
+  }
+
+  .search-wrap {
+    display: grid;
+    gap: calc(8px * var(--ui-scale));
+  }
+
+  .list {
+    max-height: calc(178px * var(--ui-scale));
+    overflow: auto;
+    display: grid;
+    gap: calc(5px * var(--ui-scale));
+  }
+
+  .location-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(8px * var(--ui-scale));
+    border: 1px solid var(--border2);
+    background: #0b0f12;
+    border-radius: 4px;
+    padding: calc(7px * var(--ui-scale)) calc(8px * var(--ui-scale));
+    cursor: pointer;
+  }
+
+  .location-item:hover {
+    border-color: var(--accent);
+  }
+
+  .location-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+    font-size: calc(13px * var(--ui-scale));
+  }
+
+  .tag {
+    flex: 0 0 auto;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: calc(2px * var(--ui-scale)) calc(7px * var(--ui-scale));
+    font-family: 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    font-size: calc(8px * var(--ui-scale));
+    letter-spacing: 1px;
+  }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(6px * var(--ui-scale));
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: calc(7px * var(--ui-scale));
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    font-size: calc(9px * var(--ui-scale));
+    letter-spacing: 1px;
+  }
+
+  .legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.35);
+    box-shadow: 0 0 7px rgba(255,255,255,0.16);
+  }
+
+  details.admin-block {
+    border: 1px solid var(--border2);
+    background: #0b0f12;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+
+  details.admin-block[open] {
+    border-color: var(--border);
+  }
+
+  details.admin-block summary {
+    list-style: none;
+    cursor: pointer;
+    padding: calc(9px * var(--ui-scale)) calc(10px * var(--ui-scale));
+    color: var(--accent);
+    font-family: 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: calc(10px * var(--ui-scale));
+  }
+
+  details.admin-block summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .admin-body {
+    border-top: 1px solid var(--border2);
+    padding: calc(10px * var(--ui-scale));
+    display: grid;
+    gap: calc(8px * var(--ui-scale));
+  }
+
+  .admin-note {
+    color: var(--text-dim);
+    font-size: calc(11px * var(--ui-scale));
+    line-height: 1.35;
+  }
+
+  /* UI-06 FIX: admin-conn-list was grouped with group-list and floor-list at 92px.
+     Dense nodes (7–8+ connections) required immediate scrolling in the connection
+     list, increasing misclick risk near the Delete button. Connection list gets
+     more height; the smaller lists keep their compact size. */
+  .admin-conn-list {
+    max-height: calc(148px * var(--ui-scale));
+    overflow: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(5px * var(--ui-scale));
+  }
+
+  .group-list,
+  .floor-list {
+    max-height: calc(92px * var(--ui-scale));
+    overflow: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(5px * var(--ui-scale));
+  }
+
+  .pill {
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text-dim);
+    border-radius: 999px;
+    padding: calc(3px * var(--ui-scale)) calc(8px * var(--ui-scale));
+    font-family: 'Share Tech Mono', monospace;
+    font-size: calc(9px * var(--ui-scale));
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .map-area {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    overflow: hidden;
+    /* Gap 1: prevent browser scroll/zoom stealing touch events before pointer handlers */
+    touch-action: none;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(79,195,247,0.08), transparent 42%),
+      linear-gradient(rgba(79,195,247,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,195,247,0.045) 1px, transparent 1px),
+      #05080a;
+    background-size: auto, 32px 32px, 32px 32px;
+  }
+
+  .map-area::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(79,195,247,0.18);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .map-area::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, transparent, rgba(79,195,247,0.08), transparent),
+      repeating-linear-gradient(0deg, transparent 0 7px, rgba(79,195,247,0.025) 8px);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .map-chrome {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: 18px;
+    height: 42px;
+    z-index: 24;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border: 1px solid rgba(79,195,247,0.35);
+    background: rgba(10,14,17,0.88);
+    box-shadow: 0 12px 34px rgba(0,0,0,0.38);
+    padding: 0 12px;
+  }
+
+  .map-chrome-title {
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    font-size: calc(11px * var(--ui-scale));
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+
+  .map-chrome-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: calc(9px * var(--ui-scale));
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .map-chrome-meta span {
+    border-left: 1px solid rgba(79,195,247,0.24);
+    padding-left: 10px;
+  }
+
+  .map-chrome-meta span:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .map-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    width: 800px;
+    height: 600px;
+    transform-origin: 0 0;
+    border: 1px solid rgba(79,195,247,0.55);
+    box-shadow:
+      0 0 0 1px rgba(79,195,247,0.12),
+      0 24px 80px var(--shadow),
+      inset 0 0 0 1px rgba(255,255,255,0.05),
+      inset 0 0 70px rgba(0,0,0,0.55);
+    background:
+      linear-gradient(135deg, rgba(79,195,247,0.1), transparent 34%),
+      linear-gradient(0deg, rgba(6,14,18,0.96), rgba(10,20,24,0.94));
+  }
+
+  .map-stage::before,
+  .map-stage::after {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    z-index: 8;
+    pointer-events: none;
+  }
+
+  .map-stage::before {
+    border: 1px solid rgba(79,195,247,0.28);
+  }
+
+  .map-stage::after {
+    background:
+      linear-gradient(var(--accent), var(--accent)) left top / 34px 1px no-repeat,
+      linear-gradient(var(--accent), var(--accent)) left top / 1px 34px no-repeat,
+      linear-gradient(var(--accent), var(--accent)) right top / 34px 1px no-repeat,
+      linear-gradient(var(--accent), var(--accent)) right top / 1px 34px no-repeat,
+      linear-gradient(var(--accent), var(--accent)) left bottom / 34px 1px no-repeat,
+      linear-gradient(var(--accent), var(--accent)) left bottom / 1px 34px no-repeat,
+      linear-gradient(var(--accent), var(--accent)) right bottom / 34px 1px no-repeat,
+      linear-gradient(var(--accent), var(--accent)) right bottom / 1px 34px no-repeat;
+    opacity: 0.82;
+  }
+
+  .map-frame-title {
+    position: absolute;
+    left: 18px;
+    top: 18px;
+    z-index: 9;
+    pointer-events: none;
+    color: rgba(236,248,255,0.9);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    background: rgba(3,8,10,0.72);
+    border: 1px solid rgba(79,195,247,0.24);
+    padding: 4px 7px;
+  }
+
+  .map-scale-bar {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    z-index: 9;
+    width: 110px;
+    height: 24px;
+    pointer-events: none;
+    color: rgba(236,248,255,0.85);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 1px;
+    text-align: center;
+  }
+
+  .map-scale-bar::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 5px;
+    height: 7px;
+    border-left: 1px solid var(--accent);
+    border-right: 1px solid var(--accent);
+    border-bottom: 1px solid var(--accent);
+    box-shadow: 0 0 8px rgba(79,195,247,0.45);
+  }
+
+  .placement-empty {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 7;
+    pointer-events: none;
+    min-width: 260px;
+    text-align: center;
+    border: 1px solid rgba(79,195,247,0.28);
+    background: rgba(6,12,15,0.72);
+    box-shadow: 0 12px 34px rgba(0,0,0,0.35);
+    padding: 13px 16px;
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 9px;
+  }
+
+  .placement-empty strong {
+    display: block;
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+  }
+
+  .placement-empty.hidden {
+    display: none;
+  }
+
+  .alignment-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background:
+      linear-gradient(rgba(79,195,247,0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,195,247,0.08) 1px, transparent 1px),
+      linear-gradient(rgba(79,195,247,0.2) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,195,247,0.2) 1px, transparent 1px);
+    background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+    mix-blend-mode: screen;
+    opacity: 0.65;
+  }
+
+  .map-axis {
+    position: absolute;
+    z-index: 4;
+    pointer-events: none;
+    color: rgba(236,248,255,0.75);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  .map-axis.x {
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .map-axis.y {
+    top: 36px;
+    bottom: 8px;
+    left: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .campus-map {
+    position: absolute;
+    inset: 0;
+    width: 800px;
+    height: 600px;
+    display: block;
+    -webkit-user-select: none;
+    user-select: none;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.82;
+    filter: invert(1) sepia(1) saturate(1.35) hue-rotate(150deg) brightness(0.72) contrast(1.45);
+    mix-blend-mode: screen;
+  }
+
+  /* During active zoom/pan gestures, temporarily hide heavy SVG base rendering for smoother interaction. */
+  .map-area.zooming .campus-map,
+  .map-area.panning .campus-map {
+    visibility: hidden;
+  }
+
+  .map-area.label-moving .node-hit.near .node-label {
+    display: none;
+  }
+
+  #overlay {
+    position: absolute;
+    inset: 0;
+    width: 800px;
+    height: 600px;
+    overflow: visible;
+    z-index: 5;
+  }
+
+  .edge-line {
+    fill: none;
+    stroke: rgba(79,195,247,0.22);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .edge-line.unplaced {
+    display: none;
+  }
+
+  .edge-line.custom {
+    stroke: rgba(243,156,18,0.55);
+    stroke-dasharray: 5 5;
+  }
+
+  .edge-line.selected {
+    stroke: var(--yellow);
+    stroke-width: 3;
+    filter: drop-shadow(0 0 6px rgba(243,156,18,0.8));
+  }
+
+  .route-glow {
+    fill: none;
+    stroke: rgba(79,195,247,0.25);
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .route-line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 8px rgba(79,195,247,0.9));
+  }
+
+  .group-hull {
+    fill: rgba(142,68,173,0.08);
+    stroke: rgba(142,68,173,0.75);
+    stroke-width: 1.5;
+    stroke-dasharray: 7 5;
+  }
+
+  .group-label {
+    fill: #d9c8ff;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    paint-order: stroke;
+    stroke: rgba(0,0,0,0.75);
+    stroke-width: 3;
+  }
+
+  .node-hit {
+    cursor: pointer;
+  }
+
+  .node-dot {
+    stroke: rgba(255,255,255,0.8);
+    stroke-width: 1.4;
+    filter: drop-shadow(0 0 5px rgba(0,0,0,0.8));
+  }
+
+  .node-hit.preference-locked .node-dot {
+    stroke: var(--yellow);
+    stroke-width: 2;
+  }
+
+  .node-hit.route-draft .node-dot {
+    stroke: var(--green);
+    stroke-width: 2.4;
+    filter: drop-shadow(0 0 7px rgba(39,174,96,0.9));
+  }
+
+  .node-hit.route-pivot .node-dot {
+    stroke: #ffffff;
+    stroke-width: 2.7;
+    filter: drop-shadow(0 0 8px rgba(243,156,18,0.95));
+  }
+
+  .node-label {
+    display: none;
+    fill: var(--text-bright);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2px;
+    paint-order: stroke;
+    stroke: rgba(0,0,0,0.85);
+    stroke-width: 3px;
+    pointer-events: none;
+  }
+
+  .node-label.intermediate {
+    display: none;
+  }
+
+  .node-hit:hover .node-label,
+  .node-hit.near .node-label,
+  .node-hit.selected .node-label {
+    display: block;
+  }
+
+  /* TODO 4.2: when body has .hide-intermediate, suppress intermediate dots + labels entirely */
+  body.hide-intermediate .node-hit[data-node-type="intermediate"] {
+    display: none;
+  }
+
+  .bend-handle {
+    cursor: move;
+    fill: var(--yellow);
+    stroke: #101014;
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 5px rgba(243,156,18,0.9));
+  }
+
+  .map-controls,
+  .coords-bar,
+  .mode-badge,
+  .map-help,
+  .toast,
+  .tooltip {
+    position: absolute;
+    z-index: 20;
+  }
+
+  .map-controls {
+    right: 14px;
+    top: 74px;
+    display: grid;
+    gap: 6px;
+  }
+
+  .map-btn {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border);
+    background: rgba(10,14,17,0.92);
+    color: var(--accent);
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 16px;
+  }
+
+  .coords-bar,
+  .mode-badge,
+  .map-help {
+    background: rgba(10,12,14,0.9);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: calc(9px * var(--ui-scale));
+    border-radius: 3px;
+    padding: 6px 9px;
+  }
+
+  .coords-bar {
+    left: 14px;
+    bottom: 14px;
+  }
+
+  .mode-badge {
+    left: 14px;
+    top: 74px;
+  }
+
+  .map-help {
+    right: 14px;
+    bottom: 14px;
+    max-width: 360px;
+  }
+
+  .tooltip {
+    display: none;
+    pointer-events: none;
+    min-width: calc(160px * var(--ui-scale));
+    background: var(--bg2);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    padding: calc(8px * var(--ui-scale)) calc(10px * var(--ui-scale));
+    box-shadow: 0 10px 32px var(--shadow);
+  }
+
+  .tooltip-title {
+    color: var(--text-bright);
+    font-weight: 700;
+    font-size: calc(12px * var(--ui-scale));
+    line-height: 1.2;
+  }
+
+  .tooltip-sub {
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: calc(10px * var(--ui-scale));
+    line-height: 1.2;
+    margin-top: calc(2px * var(--ui-scale));
+  }
+
+  .toast {
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 80px);
+    background: var(--bg2);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 4px;
+    padding: calc(10px * var(--ui-scale)) calc(16px * var(--ui-scale));
+    font-family: 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: calc(10px * var(--ui-scale));
+    line-height: 1.25;
+    transition: transform 0.25s, opacity 0.25s;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+
+  .popup {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0.98);
+    z-index: 30;
+    min-width: min(640px, calc(92vw));
+    max-width: min(920px, calc(94vw));
+    background: linear-gradient(180deg, rgba(21,27,32,0.98), rgba(12,16,19,0.98));
+    border: 1px solid var(--accent);
+    color: var(--text-bright);
+    border-radius: 8px;
+    padding: calc(12px * var(--ui-scale)) calc(18px * var(--ui-scale));
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 1px;
+    font-size: calc(11px * var(--ui-scale));
+    line-height: 1.35;
+    box-shadow: 0 18px 48px var(--shadow);
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    /* UI-04 FIX: was pointer-events:none — users couldn't dismiss important warnings
+       (inaccessible route, lock failed, same source/destination). Now interactive
+       when shown; pointer-events disabled only in the hidden (opacity:0) state. */
+    pointer-events: none;
+    opacity: 0;
+    text-transform: uppercase;
+  }
+
+  .popup.show {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* UI-04: close button inside popup */
+  .popup-close {
+    position: absolute;
+    top: calc(6px * var(--ui-scale));
+    right: calc(8px * var(--ui-scale));
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: calc(14px * var(--ui-scale));
+    cursor: pointer;
+    line-height: 1;
+    padding: 2px 4px;
+    font-family: inherit;
+  }
+  .popup-close:hover { color: var(--text-bright); }
+
+  .popup-title {
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    font-size: calc(11px * var(--ui-scale));
+    margin-bottom: calc(6px * var(--ui-scale));
+  }
+
+  .popup-body {
+    color: var(--text-bright);
+    font-size: calc(10px * var(--ui-scale));
+  }
+
+  .floor-overlay {
+    position: absolute;
+    inset: 18px;
+    z-index: 50;
+    display: none;
+    background: rgba(10,12,14,0.97);
+    border: 1px solid var(--border);
+    box-shadow: 0 28px 100px var(--shadow);
+  }
+
+  .floor-overlay.open {
+    display: grid;
+    grid-template-rows: 46px 1fr;
+  }
+
+  .floor-head {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+  }
+
+  .floor-title {
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 11px;
+  }
+
+  .floor-tabs {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .floor-content {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 130px;
+  }
+
+  .floor-canvas {
+    position: relative;
+    overflow: hidden;
+    /* Gap 1: prevent browser pinch-zoom stealing touch events */
+    touch-action: none;
+    background:
+      linear-gradient(135deg, rgba(79,195,247,0.1), transparent 34%),
+      linear-gradient(0deg, rgba(6,14,18,0.96), rgba(10,20,24,0.94));
+    border-right: 1px solid rgba(79,195,247,0.16);
+    cursor: grab;
+  }
+
+  .floor-canvas.dragging {
+    cursor: grabbing;
+  }
+
+  .floor-stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .floor-stage svg,
+  .floor-svg-file {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+  }
+
+  .floor-empty {
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 11px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .floor-side {
+    border-left: 1px solid var(--border);
+    padding: 10px;
+    background: var(--panel);
+    overflow: auto;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  @media (max-width: 900px) {
+    .main {
+      flex-direction: column;
+    }
+    .sidebar {
+      width: 100%;
+      min-width: 0;
+      height: 44vh;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-right {
+      display: none;
+    }
+    .floor-content {
+      grid-template-columns: 1fr;
+    }
+    .floor-side {
+      border-left: 0;
+      border-top: 1px solid var(--border);
+    }
+  }
+
+/* ── Phase A: Floor node overlay ─────────────────────────────── */
+.floor-node-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 5;
+}
+
+.floor-edge-line {
+  stroke: rgba(255,255,255,0.5);
+  stroke-width: 1.5;
+  fill: none;
+}
+
+.floor-node-hit {
+  cursor: pointer;
+}
+
+.floor-node-hit.floor-node-selected circle {
+  stroke: var(--yellow) !important;
+  stroke-width: 3 !important;
+  filter: drop-shadow(0 0 4px var(--yellow));
+}
+
+/* ── Universal undo/redo buttons ─────────────────────────────── */
+.map-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ── Floor canvas wrap ───────────────────────────────────────── */
+.floor-canvas-wrap {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+.floor-canvas-wrap .floor-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+#floorModeBadge {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.75);
+  color: var(--yellow);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: calc(11px * var(--ui-scale));
+  padding: 4px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--yellow);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ── Phase B: role badge ─────────────────────────────────────── */
+.role-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: calc(9px * var(--ui-scale));
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.role-guest {
+  background: rgba(79,195,247,0.15);
+  color: var(--accent);
+  border: 1px solid rgba(79,195,247,0.3);
+}
+.role-admin {
+  background: rgba(39,174,96,0.15);
+  color: var(--green);
+  border: 1px solid rgba(39,174,96,0.3);
+}
+
+/* ── Phase B: floor node steps in route panel ────────────────── */
+.step.floor-step {
+  border-left: 2px solid var(--yellow);
+  background: rgba(224,192,64,0.06);
+}
+
+/* ── Phase D: Step progress bar ─────────────────────────────── */
+.route-progress-bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 3px;
+}
+
+.route-progress-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+  width: 0%;
+}
+
+.route-progress-label {
+  font-size: calc(9px * var(--ui-scale));
+  color: var(--text-dim);
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 0.5px;
+}
+
+/* ── Phase D: step visited state ────────────────────────────── */
+.step.step-visited {
+  opacity: 0.45;
+}
+
+.step.step-visited .step-name {
+  text-decoration: line-through;
+  text-decoration-color: var(--green);
+}
+
+.step.step-active {
+  background: rgba(79,195,247,0.08);
+  border-left: 2px solid var(--accent);
+}
+
+.step-check {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: calc(18px * var(--ui-scale));
+  height: calc(18px * var(--ui-scale));
+  cursor: pointer;
+  color: var(--text-dim);
+  font-size: calc(10px * var(--ui-scale));
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s;
+  align-self: center;
+}
+
+.step-check:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.step.step-visited .step-check {
+  background: var(--green);
+  border-color: var(--green);
+  color: #000;
+}
+
+/* ── Phase D: floor indicator badge ─────────────────────────── */
+.floor-indicator-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: calc(9px * var(--ui-scale));
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 1px;
+  background: rgba(224,192,64,0.15);
+  color: var(--yellow);
+  border: 1px solid rgba(224,192,64,0.3);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.floor-indicator-badge:hover {
+  background: rgba(224,192,64,0.25);
+}
+
+/* ── Phase D: floor node active/focused highlight ───────────── */
+@keyframes floor-node-pulse {
+  0%   { r: 8;  opacity: 1; }
+  50%  { r: 13; opacity: 0.5; }
+  100% { r: 8;  opacity: 1; }
+}
+
+.floor-node-hit.floor-node-active circle {
+  animation: floor-node-pulse 0.8s ease-in-out 2;
+  stroke: var(--accent) !important;
+  stroke-width: 3 !important;
+}
+
+/* ── Phase D: floor tab step count badge ────────────────────── */
+.floor-step-badge {
+  display: inline-block;
+  background: var(--accent);
+  color: #000;
+  border-radius: 999px;
+  font-size: calc(8px * var(--ui-scale));
+  padding: 0 5px;
+  margin-left: 4px;
+  font-family: 'Share Tech Mono', monospace;
+  vertical-align: middle;
+}
+
+/* ── Phase C: Sequential view — fullscreen floor overlay ────── */
+.floor-overlay.fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  border: none;
+  display: flex;
+  flex-direction: column;
+}
+
+/* In fullscreen mode, expand the floor content to fill available height */
+.floor-overlay.fullscreen .floor-content {
+  flex: 1;
+  min-height: 0;
+}
+
+/* In fullscreen mode, floor canvas takes up more space — push side panel narrow */
+.floor-overlay.fullscreen .floor-canvas-wrap {
+  flex: 1;
+}
+
+/* Transition animation for entering/exiting fullscreen */
+.floor-overlay {
+  transition: none;
+}
+
+.floor-overlay.fullscreen-enter {
+  animation: floor-fs-in 0.22s ease-out forwards;
+}
+
+.floor-overlay.fullscreen-exit {
+  animation: floor-fs-out 0.18s ease-in forwards;
+}
+
+@keyframes floor-fs-in {
+  from { opacity: 0.7; transform: scale(0.97); }
+  to   { opacity: 1;   transform: scale(1); }
+}
+
+@keyframes floor-fs-out {
+  from { opacity: 1;   transform: scale(1); }
+  to   { opacity: 0.7; transform: scale(0.97); }
+}
+
+/* Phase C: breadcrumb phase indicator in floor header */
+.floor-phase-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: calc(9px * var(--ui-scale));
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 1px;
+  color: var(--accent);
+  opacity: 0.85;
+}
+
+.floor-phase-indicator::before {
+  content: '▶';
+  font-size: 0.7em;
+}
+
+/* Phase C: back button pulse on first show */
+#floorBackBtn {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+#floorBackBtn:hover {
+  background: rgba(79,195,247,0.12);
+}
+
+/* ── Option B: Resume navigation banner ─────────────────────── */
+.resume-banner {
+  background: rgba(79,195,247,0.08);
+  border: 1px solid rgba(79,195,247,0.25);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  padding: calc(8px * var(--ui-scale)) calc(10px * var(--ui-scale));
+  margin-bottom: calc(8px * var(--ui-scale));
+  animation: resume-fade-in 0.3s ease;
+}
+
+@keyframes resume-fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.resume-banner-text {
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--ui-scale));
+  font-size: calc(10px * var(--ui-scale));
+  color: var(--text-bright);
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 0.5px;
+}
+
+.resume-banner-icon {
+  color: var(--accent);
+  font-size: calc(13px * var(--ui-scale));
+}

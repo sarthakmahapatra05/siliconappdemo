@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiliconInduction — Dashboard States</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF; --surface:#F8FAFC; --surface-elevated:#F1F5F9; --divider:#E2E8F0;
+    --heading:#0F172A; --body:#1E293B; --secondary:#475569; --muted:#64748B; --disabled:#94A3B8;
+    --primary:#2F5BFF; --primary-hover:#234AE6; --primary-soft:#EEF3FF; --primary-disabled:#A9BCFF;
+    --hairline:#E2E8F0; --border-strong:#CBD5E1; --border-subtle:#F1F5F9;
+    --success:#22C55E; --warning:#F59E0B; --danger:#EF4444; --info:#06B6D4; --purple:#8B5CF6;
+    --success-bg:#DCFCE7; --success-tx:#15803D; --warning-bg:#FEF3C7; --warning-tx:#B45309; --info-bg:#DBEAFE; --info-tx:#1D4ED8; --danger-bg:#FEE2E2; --danger-tx:#B91C1C;
+    --icon-primary:#334155; --icon-secondary:#64748B;
+    --radius-card:14px; --radius-btn:10px;
+    --font:'Inter',sans-serif; --font-mono:'JetBrains Mono',monospace;
+    --sidebar-w:236px;
+  }
+  html[data-theme="dark"]{
+    --bg:#09090B; --surface:#111827; --surface-elevated:#1E293B; --divider:#273449;
+    --heading:#F8FAFC; --body:#E2E8F0; --secondary:#CBD5E1; --muted:#94A3B8; --disabled:#64748B;
+    --primary:#4F7BFF; --primary-hover:#6A90FF; --primary-soft:#172554; --primary-disabled:#4C5E9D;
+    --hairline:#1E293B; --border-strong:#334155; --border-subtle:#273449;
+    --success:#34D399; --warning:#FBBF24; --danger:#F87171; --info:#22D3EE; --purple:#A78BFA;
+    --success-bg:#052E16; --success-tx:#4ADE80; --warning-bg:#451A03; --warning-tx:#FBBF24; --info-bg:#082F49; --info-tx:#38BDF8; --danger-bg:#450A0A; --danger-tx:#F87171;
+    --icon-primary:#F8FAFC; --icon-secondary:#CBD5E1;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:var(--font); background:var(--bg); color:var(--body); -webkit-font-smoothing:antialiased; }
+  a{color:inherit;} button{font-family:var(--font);}
+
+  /* ---- Doc topbar (this reference file's own chrome, not the dashboard's) ---- */
+  .doc-topbar{ position:sticky; top:0; z-index:50; background:var(--bg); border-bottom:1px solid var(--hairline); padding:12px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .doc-brand{ font-weight:800; font-size:14.5px; } .doc-brand .s2{ color:var(--primary); }
+  .doc-actions{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .icon-btn{ display:flex; align-items:center; gap:6px; border:1px solid var(--hairline); background:var(--surface); color:var(--body); font-family:var(--font-mono); font-size:11px; font-weight:600; padding:7px 11px; border-radius:999px; cursor:pointer; }
+  .icon-btn svg{ width:13px; height:13px; }
+  .state-tabs{ padding:12px 24px; display:flex; gap:6px; flex-wrap:wrap; border-bottom:1px solid var(--hairline); background:var(--surface); }
+  .state-tabs button{ font-family:var(--font); font-size:12px; font-weight:600; padding:7px 13px; border-radius:999px; border:1px solid var(--hairline); background:var(--bg); color:var(--secondary); cursor:pointer; white-space:nowrap; }
+  .state-tabs button.active{ background:var(--primary); border-color:var(--primary); color:#fff; }
+
+  /* ---- Dashboard shell (reused exactly from admin-dashboard.html) ---- */
+  .shell{ display:flex; min-height:640px; border-bottom:1px solid var(--hairline); }
+  .sidebar{ width:var(--sidebar-w); flex-shrink:0; background:var(--bg); border-right:1px solid var(--hairline); display:flex; flex-direction:column; }
+  .sb-brand{ display:flex; align-items:center; gap:10px; padding:20px 18px; border-bottom:1px solid var(--hairline); }
+  .sb-mark{ width:34px; height:34px; border-radius:9px; background:var(--primary-soft); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .sb-mark svg{ width:17px; height:17px; color:var(--primary); }
+  .sb-brand .name{ font-weight:800; font-size:14px; line-height:1.2; } .sb-brand .name .s2{ color:var(--primary); }
+  .sb-brand .sub{ font-size:10.5px; color:var(--muted); margin-top:1px; }
+  .sb-nav{ flex:1; overflow-y:auto; padding:12px 10px; }
+  .sb-link{ display:flex; align-items:center; gap:11px; padding:9px 11px; border-radius:9px; font-size:12.8px; font-weight:600; color:var(--secondary); margin-bottom:2px; }
+  .sb-link svg{ width:17px; height:17px; flex-shrink:0; color:var(--muted); }
+  .sb-link.active{ background:var(--primary-soft); color:var(--primary); }
+  .sb-link.active svg{ color:var(--primary); }
+  .sb-account{ display:flex; align-items:center; gap:10px; padding:14px 18px; border-top:1px solid var(--hairline); }
+  .sb-avatar{ width:32px; height:32px; border-radius:9px; background:var(--primary); color:#fff; font-size:11.5px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .sb-account .n{ font-size:12.5px; font-weight:700; color:var(--heading); } .sb-account .r{ font-size:10.5px; color:var(--muted); }
+
+  .main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 28px; border-bottom:1px solid var(--hairline); flex-wrap:wrap; }
+  .topbar h1{ font-size:21px; font-weight:800; margin:0; color:var(--heading); }
+  .topbar .sub{ font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .top-actions{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .btn-primary{ display:inline-flex; align-items:center; gap:7px; background:var(--primary); color:#fff; font-size:13px; font-weight:700; padding:10px 16px; border-radius:9px; border:none; cursor:pointer; }
+  .btn-outline-neutral{ display:inline-flex; align-items:center; gap:7px; border:1px solid var(--border-strong); background:var(--bg); color:var(--body); font-size:13px; font-weight:700; padding:10px 16px; border-radius:9px; cursor:pointer; }
+  .bell-wrap{ position:relative; width:38px; height:38px; border-radius:9px; background:var(--surface); border:1px solid var(--hairline); display:flex; align-items:center; justify-content:center; }
+  .bell-count{ position:absolute; top:-5px; right:-5px; background:var(--danger); color:#fff; font-size:9.5px; font-weight:700; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+
+  .content{ padding:24px 28px 40px; flex:1; }
+  .stat-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:16px; }
+  .stat-card{ background:var(--surface); border:1px solid var(--hairline); border-radius:var(--radius-card); padding:16px; }
+  .stat-ic{ width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+  .stat-label{ font-size:11.5px; color:var(--muted); font-weight:600; margin-bottom:4px; }
+  .stat-value{ font-size:20px; font-weight:800; color:var(--heading); }
+  .grid-3{ display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:16px; }
+  .panel{ background:var(--surface); border:1px solid var(--hairline); border-radius:var(--radius-card); overflow:hidden; }
+  .panel-head{ display:flex; align-items:center; justify-content:space-between; padding:16px 18px; border-bottom:1px solid var(--hairline); }
+  .panel-head h2{ font-size:14px; font-weight:700; margin:0; color:var(--heading); }
+
+  /* ---- Skeleton ---- */
+  .skel{ position:relative; overflow:hidden; background:var(--divider); border-radius:8px; }
+  html[data-theme="dark"] .skel{ background:var(--surface-elevated); }
+  .skel::after{ content:""; position:absolute; inset:0; transform:translateX(-100%); background:linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); animation:shimmer 1.7s infinite; }
+  html[data-theme="dark"] .skel::after{ background:linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent); }
+  @keyframes shimmer{ 100%{ transform:translateX(100%); } }
+  @media (prefers-reduced-motion: reduce){ .skel::after{ animation:none; } }
+  .skel-line{ height:11px; border-radius:6px; }
+
+  /* ---- Centered state template (empty/error/permission/maintenance/404/success/session-expired) ---- */
+  .state-wrap{ flex:1; display:flex; align-items:center; justify-content:center; padding:40px 24px; }
+  .state-card{ max-width:420px; text-align:center; }
+  .state-card .illus{ width:170px; height:170px; margin:0 auto 20px; }
+  .state-card h2{ font-size:19px; font-weight:800; color:var(--heading); margin:0 0 8px; }
+  .state-card p{ font-size:13.5px; color:var(--secondary); line-height:1.6; margin:0 0 22px; }
+  .state-card .actions{ display:flex; gap:10px; justify-content:center; }
+  .state-card .actions .btn-primary, .state-card .actions .btn-outline-neutral{ min-width:140px; justify-content:center; }
+
+  /* ---- Banners ---- */
+  .banner-alert{ display:flex; align-items:flex-start; gap:12px; padding:14px; border-radius:var(--radius-card); border:1px solid; margin-bottom:12px; }
+  .banner-alert .ic{ width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .banner-alert .ic svg{ width:17px; height:17px; }
+  .banner-alert .tx{ flex:1; } .banner-alert .tx .ttl{ font-size:14px; font-weight:700; margin-bottom:2px; } .banner-alert .tx .bd{ font-size:12.5px; color:var(--body); line-height:1.5; }
+  .banner-alert .dismiss{ width:18px; height:18px; color:var(--muted); flex-shrink:0; cursor:pointer; }
+  .banner-alert.success{ background:var(--success-bg); border-color:var(--success); } .banner-alert.success .ic{ background:var(--success); } .banner-alert.success .ic svg{ color:#fff; } .banner-alert.success .ttl{ color:var(--success-tx); }
+  .banner-alert.info{ background:var(--info-bg); border-color:var(--info-tx); } .banner-alert.info .ic{ background:var(--info-tx); } .banner-alert.info .ic svg{ color:#fff; } .banner-alert.info .ttl{ color:var(--info-tx); }
+  .banner-alert.warning{ background:var(--warning-bg); border-color:var(--warning); } .banner-alert.warning .ic{ background:var(--warning); } .banner-alert.warning .ic svg{ color:#fff; } .banner-alert.warning .ttl{ color:var(--warning-tx); }
+  .banner-alert.danger{ background:var(--danger-bg); border-color:var(--danger); } .banner-alert.danger .ic{ background:var(--danger); } .banner-alert.danger .ic svg{ color:#fff; } .banner-alert.danger .ttl{ color:var(--danger-tx); }
+  .offline-banner{ display:flex; align-items:center; gap:10px; background:var(--warning-bg); border:1px solid var(--warning); color:var(--warning-tx); border-radius:var(--radius-card); padding:11px 16px; margin-bottom:18px; font-size:12.5px; font-weight:600; }
+  .offline-banner svg{ width:16px; height:16px; flex-shrink:0; }
+  .offline-banner .retry{ margin-left:auto; font-size:11.5px; font-weight:700; text-decoration:underline; cursor:pointer; flex-shrink:0; }
+
+  /* ---- Dialog catalog ---- */
+  .dialog-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .dialog-card{ border:1px solid var(--hairline); border-radius:var(--radius-card); padding:22px 18px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; background:var(--surface); }
+  .dialog-card .ic{ width:38px; height:38px; }
+  .dialog-card .ttl{ font-size:14px; font-weight:700; color:var(--heading); }
+  .dialog-card .bd{ font-size:12px; color:var(--muted); line-height:1.5; }
+  .dialog-card .actions{ display:flex; gap:8px; width:100%; margin-top:4px; }
+  .btn-text{ background:none; border:none; color:var(--primary); font-family:var(--font); font-size:12.5px; font-weight:700; cursor:pointer; }
+  .btn-outline-danger{ flex:1; border:1px solid var(--danger); border-radius:8px; background:var(--bg); color:var(--danger); font-family:var(--font); font-size:12px; font-weight:700; padding:9px 4px; cursor:pointer; }
+  .btn-outline-neutral-sm{ flex:1; border:1px solid var(--border-strong); border-radius:8px; background:var(--bg); color:var(--body); font-family:var(--font); font-size:12px; font-weight:700; padding:9px 4px; cursor:pointer; }
+
+  .search-head{ margin-bottom:20px; }
+  .search-field{ display:flex; align-items:center; gap:10px; border:1px solid var(--hairline); border-radius:11px; padding:11px 14px; max-width:420px; background:var(--surface); }
+  .search-field svg{ width:16px; height:16px; color:var(--muted); flex-shrink:0; }
+  .search-field span{ font-size:12.8px; color:var(--body); font-weight:600; }
+
+  @media(max-width:900px){ .stat-grid{ grid-template-columns:repeat(2,1fr); } .grid-3{ grid-template-columns:1fr; } .dialog-grid{ grid-template-columns:1fr; } .sidebar{ display:none; } }
+
+  footer{ padding:24px; text-align:center; }
+  footer p{ font-size:11px; color:var(--muted); font-family:var(--font-mono); }
+</style>
+</head>
+<body>
+
+<div class="doc-topbar">
+  <div class="doc-brand"><span>Silicon</span><span class="s2">Induction</span> — Dashboard States</div>
+  <div class="doc-actions">
+    <span class="icon-btn">v1.0.0</span>
+    <button class="icon-btn" id="themeToggle">
+      <svg id="themeIconMoon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span id="themeLabel">Dark</span>
+    </button>
+  </div>
+</div>
+
+<div class="state-tabs">
+  <button class="active" data-state="loading">Loading</button>
+  <button data-state="empty">Empty State</button>
+  <button data-state="error">Error</button>
+  <button data-state="offline">Offline / Cached</button>
+  <button data-state="permission">Notification Permission</button>
+  <button data-state="maintenance">Maintenance</button>
+  <button data-state="notfound">404 Not Found</button>
+  <button data-state="success">Success</button>
+  <button data-state="sessionexpired">Session Expired</button>
+  <button data-state="noresults">Search — No Results</button>
+  <button data-state="banners">Notification Banners</button>
+  <button data-state="dialogs">Confirmation Dialogs</button>
+</div>
+
+<div id="stateHost"></div>
+
+<footer><p>SILICONINDUCTION · DASHBOARD STATES · v1.0.0 · SLATE + ELECTRIC BLUE</p></footer>
+
+<template id="tpl-sidebar">
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2 4 6v3h16V6zM5 9v11h4v-6h6v6h4V9"/></svg></div>
+      <div><div class="name"><span>Silicon</span><span class="s2">Induction</span></div><div class="sub">Admin Dashboard</div></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Overview</div>
+      <div class="sb-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Users</div>
+      <div class="sb-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Schedule</div>
+      <div class="sb-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.9L13 21l-2.5.5"/></svg>Announcements</div>
+      <div class="sb-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Q&amp;A Management</div>
+      <div class="sb-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3"/><rect x="9" y="9" width="6" height="6"/></svg>Attendance (AttendX)</div>
+      <div class="sb-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.16.6.6 1.05 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>System Settings</div>
+    </nav>
+    <div class="sb-account">
+      <div class="sb-avatar">AD</div>
+      <div><div class="n">Admin</div><div class="r">Super Admin</div></div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;color:var(--muted);margin-left:auto;"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+  </aside>
+</template>
+
+<script>
+(function(){
+  const root = document.documentElement;
+  const btn = document.getElementById('themeToggle');
+  const iconMoon = document.getElementById('themeIconMoon');
+  const iconSun = document.getElementById('themeIconSun');
+  const label = document.getElementById('themeLabel');
+  function applyTheme(theme){
+    root.setAttribute('data-theme', theme);
+    const isDark = theme === 'dark';
+    iconMoon.style.display = isDark ? 'none' : 'block';
+    iconSun.style.display = isDark ? 'block' : 'none';
+    label.textContent = isDark ? 'Light' : 'Dark';
+  }
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(prefersDark ? 'dark' : 'light');
+  btn.addEventListener('click', () => applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+})();
+
+const sidebarHTML = document.getElementById('tpl-sidebar').innerHTML;
+
+const bellSvg = '<div class="bell-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="bell-count">8</span></div>';
+
+function shell(topbarInner, contentInner, opts){
+  opts = opts || {};
+  const noSidebar = opts.noSidebar;
+  return `<div class="shell">${noSidebar ? '' : sidebarHTML}<div class="main"><div class="topbar">${topbarInner}</div>${contentInner}</div></div>`;
+}
+
+function stateCard(illusSvg, heading, desc, actionsHtml){
+  return `<div class="state-wrap"><div class="state-card"><svg class="illus" viewBox="0 0 200 200" fill="none">${illusSvg}</svg><h2>${heading}</h2><p>${desc}</p><div class="actions">${actionsHtml}</div></div></div>`;
+}
+
+const illus = {
+  emptyInbox: `<defs><radialGradient id="h1" cx="50%" cy="42%" r="58%"><stop offset="0%" stop-color="var(--primary-soft)"/><stop offset="100%" stop-color="var(--primary-soft)" stop-opacity="0.4"/></radialGradient></defs><circle cx="100" cy="100" r="72" fill="url(#h1)"/><ellipse cx="100" cy="166" rx="42" ry="6" fill="var(--primary)" opacity="0.1"/><circle cx="151" cy="72" r="3.2" fill="var(--primary)" opacity="0.35"/><circle cx="58" cy="140" r="2.6" fill="var(--primary)" opacity="0.3"/><path d="M55 78l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="var(--primary)" opacity="0.4"/><path d="M60 100h80l-14 40H74z" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linejoin="round"/><path d="M60 100 74 140h52l14-40" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linejoin="round"/><circle cx="128" cy="128" r="20" fill="var(--success)"/><path d="M119 128l6 6 12-13" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+  errorCloud: `<defs><linearGradient id="cloudGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--surface-elevated)"/><stop offset="100%" stop-color="var(--divider)"/></linearGradient></defs><ellipse cx="100" cy="153" rx="54" ry="7" fill="var(--muted)" opacity="0.12"/><circle cx="70" cy="100" r="26" fill="url(#cloudGrad)"/><circle cx="100" cy="87" r="33" fill="url(#cloudGrad)"/><circle cx="133" cy="102" r="24" fill="url(#cloudGrad)"/><rect x="60" y="98" width="83" height="35" rx="17.5" fill="url(#cloudGrad)"/><g stroke="var(--muted)" stroke-width="5" stroke-linecap="round" fill="none"><path d="M75 119a36 36 0 0 1 50 0"/><path d="M87 130a20 20 0 0 1 26 0"/></g><circle cx="100" cy="141" r="3.6" fill="var(--muted)"/><line x1="63" y1="103" x2="137" y2="157" stroke="var(--secondary)" stroke-width="5.5" stroke-linecap="round"/>`,
+  bell: `<defs><radialGradient id="haloBell" cx="50%" cy="42%" r="58%"><stop offset="0%" stop-color="var(--primary-soft)"/><stop offset="100%" stop-color="var(--primary-soft)" stop-opacity="0.4"/></radialGradient></defs><circle cx="100" cy="100" r="72" fill="url(#haloBell)"/><ellipse cx="100" cy="166" rx="42" ry="6" fill="var(--primary)" opacity="0.1"/><circle cx="151" cy="72" r="3.2" fill="var(--primary)" opacity="0.35"/><circle cx="58" cy="140" r="2.6" fill="var(--primary)" opacity="0.3"/><path d="M55 78l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="var(--primary)" opacity="0.4"/><path d="M100 63a24 24 0 0 0-24 24c0 22-9 28-9 28h66s-9-6-9-28a24 24 0 0 0-24-24z" fill="var(--primary)"/><path d="M100 63a24 24 0 0 0-24 24c0 22-9 28-9 28h66s-9-6-9-28a24 24 0 0 0-24-24z" fill="#fff" opacity="0.1"/><path d="M91 122a9 9 0 0 0 18 0" fill="var(--primary)"/><circle cx="132" cy="70" r="10" fill="var(--warning)" stroke="var(--bg)" stroke-width="3"/>`,
+  clock: `<defs><radialGradient id="haloClock" cx="50%" cy="42%" r="58%"><stop offset="0%" stop-color="var(--primary-soft)"/><stop offset="100%" stop-color="var(--primary-soft)" stop-opacity="0.4"/></radialGradient></defs><circle cx="100" cy="100" r="72" fill="url(#haloClock)"/><ellipse cx="100" cy="166" rx="42" ry="6" fill="var(--primary)" opacity="0.1"/><circle cx="150" cy="76" r="2.8" fill="var(--primary)" opacity="0.35"/><circle cx="54" cy="132" r="2.4" fill="var(--primary)" opacity="0.3"/><path d="M52 72l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="var(--primary)" opacity="0.4"/><circle cx="100" cy="100" r="38" fill="var(--bg)" stroke="var(--primary)" stroke-width="6"/><path d="M100 78v22l16 10" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="92" y="52" width="16" height="8" rx="3" fill="var(--primary)"/>`,
+  search: `<defs><radialGradient id="haloSearch" cx="50%" cy="42%" r="58%"><stop offset="0%" stop-color="var(--primary-soft)"/><stop offset="100%" stop-color="var(--primary-soft)" stop-opacity="0.4"/></radialGradient></defs><circle cx="100" cy="100" r="72" fill="url(#haloSearch)"/><ellipse cx="100" cy="166" rx="42" ry="6" fill="var(--primary)" opacity="0.1"/><circle cx="55" cy="72" r="2.6" fill="var(--primary)" opacity="0.35"/><circle cx="148" cy="132" r="3.2" fill="var(--primary)" opacity="0.3"/><path d="M148 70l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="var(--primary)" opacity="0.4"/><circle cx="92" cy="92" r="28" fill="none" stroke="var(--primary)" stroke-width="7"/><line x1="112" y1="112" x2="136" y2="136" stroke="var(--primary)" stroke-width="8" stroke-linecap="round"/><path d="M80 92h24M92 80v24" stroke="var(--primary)" stroke-width="4" stroke-linecap="round" opacity="0.4"/>`,
+  notfound: `<path d="M28 62a11 11 0 0 1 19-7 13 13 0 0 1 24 4 10 10 0 0 1 -2 20H30a10 10 0 0 1 -2-17z" fill="var(--divider)"/><path d="M140 46a9 9 0 0 1 15-5 11 11 0 0 1 20 3 8 8 0 0 1 -1 16h-30a8 8 0 0 1 -4-14z" fill="var(--divider)"/><path d="M40 92v8M36 96h8" stroke="var(--primary)" stroke-width="2.2" opacity="0.4" stroke-linecap="round"/><path d="M167 102v8M163 106h8" stroke="var(--primary)" stroke-width="2.2" opacity="0.4" stroke-linecap="round"/><line x1="18" y1="160" x2="182" y2="160" stroke="var(--divider)" stroke-width="3" stroke-linecap="round"/><rect x="43" y="140" width="5" height="21" rx="2" fill="var(--border-strong)"/><circle cx="38" cy="128" r="11" fill="var(--divider)"/><circle cx="50" cy="124" r="13" fill="var(--divider)"/><circle cx="46" cy="137" r="12" fill="var(--divider)"/><rect x="153.2" y="142" width="4.6" height="19" rx="2" fill="var(--border-strong)"/><circle cx="149" cy="130" r="9" fill="var(--divider)"/><circle cx="159" cy="127" r="11" fill="var(--divider)"/><circle cx="155" cy="139" r="10" fill="var(--divider)"/><text x="100" y="122" font-family="'Inter',sans-serif" font-size="60" font-weight="800" text-anchor="middle"><tspan fill="var(--primary)">4</tspan><tspan fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2">0</tspan><tspan fill="var(--primary)">4</tspan></text>`,
+  maintenance: `<ellipse cx="100" cy="169" rx="70" ry="6" fill="var(--muted)" opacity="0.12"/><path d="M18 152c-4-20 10-34 28-30 6-14 26-16 34-2 16-2 26 12 20 26z" fill="var(--divider)"/><path d="M128 154c-3-16 8-27 22-24 5-11 21-13 27-2 13-2 21 10 16 21z" fill="var(--divider)"/><rect x="142" y="96" width="16" height="55" fill="var(--border-strong)" opacity="0.5"/><rect x="146" y="102" width="3.6" height="3.6" fill="var(--bg)" opacity="0.7"/><rect x="146" y="112" width="3.6" height="3.6" fill="var(--bg)" opacity="0.7"/><rect x="152.5" y="102" width="3.6" height="3.6" fill="var(--bg)" opacity="0.7"/><rect x="152.5" y="112" width="3.6" height="3.6" fill="var(--bg)" opacity="0.7"/><rect x="160" y="82" width="13" height="69" fill="var(--border-strong)" opacity="0.4"/><path d="M181 56v9M176.5 60.5h9" stroke="var(--primary)" stroke-width="2.4" opacity="0.4" stroke-linecap="round"/><path d="M27 76v9M22.5 80.5h9" stroke="var(--primary)" stroke-width="2.4" opacity="0.35" stroke-linecap="round"/><circle cx="34" cy="128" r="2.4" fill="var(--primary)" opacity="0.3"/><path d="M159 160 168 124a4 4 0 0 1 7.8 0L185 160z" fill="#F59E0B"/><path d="M164.6 142h11.6M162 152.4h16.8" stroke="#fff" stroke-width="4" opacity="0.9"/><rect x="154" y="157" width="35" height="7" rx="2.5" fill="#F59E0B"/><path d="M77 168 88 122" stroke="var(--icon-secondary)" stroke-width="6" stroke-linecap="round"/><path d="M133 168 122 122" stroke="var(--icon-secondary)" stroke-width="6" stroke-linecap="round"/><g transform="rotate(-4 105 113)"><rect x="68" y="98" width="74" height="28" rx="5" fill="var(--primary)"/><path d="M76 98l12 28M97 98l12 28M118 98l12 28" stroke="#fff" stroke-width="6.5" opacity="0.9"/></g><rect x="101" y="50" width="7" height="50" rx="2.5" fill="var(--icon-secondary)"/><rect x="83" y="32" width="38" height="34" rx="7" fill="#F59E0B"/><rect x="101.5" y="40" width="7" height="13" rx="2.5" fill="#fff"/><circle cx="105" cy="58" r="2.8" fill="#fff"/><g transform="translate(114 52) rotate(35)"><circle cx="0" cy="0" r="6" fill="none" stroke="var(--icon-secondary)" stroke-width="3.2"/><rect x="-2.4" y="3.5" width="4.8" height="18" rx="2.2" fill="var(--icon-secondary)"/><circle cx="0" cy="24" r="6" fill="none" stroke="var(--icon-secondary)" stroke-width="3.2"/></g>`,
+};
+
+const successBadge = `<div class="state-card"><div style="position:relative;width:130px;height:130px;margin:0 auto 22px;">
+  <span style="position:absolute;width:7px;height:7px;border-radius:2px;background:#F59E0B;top:6px;left:14px;"></span>
+  <span style="position:absolute;width:7px;height:7px;border-radius:2px;background:#2F5BFF;top:2px;right:18px;transform:rotate(45deg);"></span>
+  <span style="position:absolute;width:7px;height:7px;border-radius:50%;background:#EF4444;bottom:10px;left:4px;"></span>
+  <span style="position:absolute;width:7px;height:7px;border-radius:2px;background:#22C55E;bottom:4px;right:10px;"></span>
+  <span style="position:absolute;width:7px;height:7px;border-radius:50%;background:#8B5CF6;top:40px;left:-4px;"></span>
+  <span style="position:absolute;width:7px;height:7px;border-radius:2px;background:#06B6D4;top:44px;right:-2px;"></span>
+  <div style="position:absolute;top:27px;left:27px;width:76px;height:76px;border-radius:50%;background:var(--success);display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:36px;height:36px;"><polyline points="20 6 9 17 4 12"/></svg></div>
+</div><h2>Changes Saved</h2><p>Your changes have been saved successfully.</p><div class="actions"><button class="btn-primary" style="min-width:140px;justify-content:center;">Continue</button></div></div>`;
+
+const states = {
+  loading: () => shell(
+    `<div><h1>Overview</h1><div class="sub">Welcome back, Admin 👋</div></div><div class="top-actions">${bellSvg}</div>`,
+    `<div class="content">
+      <div class="stat-grid">${Array(5).fill('<div class="stat-card"><div class="skel" style="width:34px;height:34px;border-radius:9px;margin-bottom:14px;"></div><div class="skel skel-line" style="width:70%;margin-bottom:8px;"></div><div class="skel skel-line" style="width:45%;height:18px;"></div></div>').join('')}</div>
+      <div class="grid-3">
+        <div class="panel"><div class="panel-head"><h2>Today's Schedule</h2></div><div style="padding:18px;">${Array(4).fill('<div style="display:flex;gap:12px;margin-bottom:16px;align-items:center;"><div class="skel" style="width:8px;height:8px;border-radius:50%;flex-shrink:0;"></div><div style="flex:1;"><div class="skel skel-line" style="width:60%;margin-bottom:6px;"></div><div class="skel skel-line" style="width:40%;height:9px;"></div></div></div>').join('')}</div></div>
+        <div class="panel"><div class="panel-head"><h2>Announcement Reach</h2></div><div style="padding:24px;display:flex;justify-content:center;"><div class="skel" style="width:120px;height:120px;border-radius:50%;"></div></div></div>
+        <div class="panel"><div class="panel-head"><h2>Quick Actions</h2></div><div style="padding:18px;">${Array(3).fill('<div class="skel skel-line" style="width:100%;height:38px;margin-bottom:10px;border-radius:9px;"></div>').join('')}</div></div>
+      </div>
+    </div>`
+  ),
+  empty: () => shell(
+    `<div><h1>Content Approval Queue</h1><div class="sub">Review submitted announcements and sessions</div></div><div class="top-actions">${bellSvg}</div>`,
+    stateCard(illus.emptyInbox, 'All Caught Up!', "There are no items waiting for your review right now. New submissions will show up here.", '<button class="btn-primary">Refresh</button>')
+  ),
+  error: () => shell(
+    `<div><h1>Overview</h1><div class="sub">Welcome back, Admin 👋</div></div><div class="top-actions">${bellSvg}</div>`,
+    stateCard(illus.errorCloud, 'Unable to Load Dashboard', "Something went wrong while loading your data. Please try again.", '<button class="btn-primary">Retry</button><button class="btn-outline-neutral">Go to Overview</button>')
+  ),
+  offline: () => shell(
+    `<div><h1>Overview</h1><div class="sub">Welcome back, Admin 👋</div></div><div class="top-actions">${bellSvg}</div>`,
+    `<div class="content">
+      <div class="offline-banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 9a16 16 0 0 1 22 0M5 13a10.5 10.5 0 0 1 14 0M8.5 17a5.5 5.5 0 0 1 7 0"/><path d="M2 2l20 20"/></svg> You're viewing cached data from your last visit — some information may be out of date.<span class="retry">Reconnect</span></div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-ic" style="background:var(--primary-soft);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="stat-label">Total Students</div><div class="stat-value">1,024</div></div>
+        <div class="stat-card"><div class="stat-ic" style="background:var(--success-bg);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--success-tx)" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/></svg></div><div class="stat-label">Sessions Today</div><div class="stat-value">8</div></div>
+        <div class="stat-card"><div class="stat-ic" style="background:var(--info-bg);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--info-tx)" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="stat-label">Live Q&amp;A</div><div class="stat-value">5</div></div>
+      </div>
+    </div>`
+  ),
+  permission: () => shell(
+    `<div><h1>Overview</h1><div class="sub">Welcome back, Admin 👋</div></div><div class="top-actions">${bellSvg}</div>`,
+    stateCard(illus.bell, 'Enable Notifications', "Get instant alerts for new approvals, system issues, and important announcements.", '<button class="btn-primary">Enable Notifications</button><button class="btn-outline-neutral">Not Now</button>')
+  ),
+  maintenance: () => shell(
+    `<div><h1>Overview</h1><div class="sub">Welcome back, Admin 👋</div></div><div class="top-actions">${bellSvg}</div>`,
+    stateCard(illus.maintenance, "We'll Be Right Back!", "We're performing scheduled maintenance. Please check back shortly.", '<button class="btn-primary">Retry Later</button><button class="btn-outline-neutral">Go to Overview</button>')
+  ),
+  notfound: () => shell(
+    `<div><h1>Overview</h1><div class="sub">Welcome back, Admin 👋</div></div><div class="top-actions">${bellSvg}</div>`,
+    stateCard(illus.notfound, 'Page Not Found', "This page doesn't exist or may have been moved.", '<button class="btn-primary">Go to Overview</button>')
+  ),
+  success: () => shell(
+    `<div><h1>Overview</h1><div class="sub">Welcome back, Admin 👋</div></div><div class="top-actions">${bellSvg}</div>`,
+    `<div class="state-wrap">${successBadge}</div>`
+  ),
+  sessionexpired: () => shell(
+    '', stateCard(illus.clock, 'Session Expired', "Your session has ended for security. Please log in again to continue.", '<button class="btn-primary">Log In Again</button>'), { noSidebar:true }
+  ),
+  noresults: () => shell(
+    `<div><h1>Users</h1><div class="sub">Search and manage all students and staff</div></div><div class="top-actions">${bellSvg}</div>`,
+    `<div class="content"><div class="search-head"><div class="search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg><span>Search users by name or roll number…</span></div></div>` + stateCard(illus.search, 'No Results Found', "We couldn't find anything matching your search. Try different keywords.", '<button class="btn-primary">Clear Search</button>').replace('state-wrap', 'state-wrap" style="padding-top:0;') + `</div>`
+  ),
+  banners: () => shell(
+    `<div><h1>Overview</h1><div class="sub">Welcome back, Admin 👋</div></div><div class="top-actions">${bellSvg}</div>`,
+    `<div class="content" style="max-width:640px;">
+      <div class="banner-alert success"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="tx"><div class="ttl">Success</div><div class="bd">Announcement published to all students.</div></div><svg class="dismiss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+      <div class="banner-alert info"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg></div><div class="tx"><div class="ttl">Info</div><div class="bd">3 new session sign-ups since your last visit.</div></div><svg class="dismiss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+      <div class="banner-alert warning"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></div><div class="tx"><div class="ttl">Warning</div><div class="bd">2 sessions start within the hour and have no assigned volunteer.</div></div><svg class="dismiss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+      <div class="banner-alert danger"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg></div><div class="tx"><div class="ttl">Error</div><div class="bd">Failed to sync attendance records. Retry from Attendance (AttendX).</div></div><svg class="dismiss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+    </div>`
+  ),
+  dialogs: () => shell(
+    `<div><h1>Component Reference</h1><div class="sub">Confirmation dialog patterns used across all three dashboards</div></div><div class="top-actions">${bellSvg}</div>`,
+    `<div class="content">
+      <div class="dialog-grid">
+        <div class="dialog-card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div class="ttl">Confirm Reject</div><div class="bd">This submission will be marked as rejected and the author notified.</div><div class="actions"><button class="btn-outline-neutral-sm">Cancel</button><button class="btn-outline-danger">Reject</button></div></div>
+        <div class="dialog-card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2 2-2 3.5M12 17h.01"/></svg><div class="ttl">Confirm Deletion</div><div class="bd">Are you sure you want to delete this item? This action cannot be undone.</div><div class="actions"><button class="btn-outline-neutral-sm">Cancel</button><button class="btn-outline-danger">Delete</button></div></div>
+        <div class="dialog-card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--info-tx)" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><div class="ttl">Logout</div><div class="bd">Are you sure you want to logout of the dashboard?</div><div class="actions"><button class="btn-outline-neutral-sm">Cancel</button><button class="btn-outline-danger">Logout</button></div></div>
+        <div class="dialog-card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12l2.5 2.5L16 9" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="ttl">Success</div><div class="bd">Your changes have been saved successfully.</div><div class="actions" style="justify-content:center;"><button class="btn-text">OK</button></div></div>
+        <div class="dialog-card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg><div class="ttl">Error</div><div class="bd">Something went wrong. Please try again later.</div><div class="actions" style="justify-content:center;"><button class="btn-text">OK</button></div></div>
+        <div class="dialog-card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--info-tx)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg><div class="ttl">Information</div><div class="bd">This is some important information for you.</div><div class="actions" style="justify-content:center;"><button class="btn-text">Got it</button></div></div>
+      </div>
+    </div>`
+  ),
+};
+
+const host = document.getElementById('stateHost');
+function render(key){ host.innerHTML = states[key](); }
+render('loading');
+
+document.querySelectorAll('.state-tabs button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.state-tabs button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    render(b.dataset.state);
+  });
+});
+</script>
+
+</body>
+</html>
