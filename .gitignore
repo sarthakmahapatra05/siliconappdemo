@@ -1,0 +1,33 @@
+# Environment / secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+firebase-service-account*.json
+
+# Dependencies
+node_modules/
+.bun/
+
+# Build output
+dist/
+build/
+
+# Drizzle
+drizzle/meta/
+
+# Logs
+*.log
+logs/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Python (if any tooling scripts use it)
+__pycache__/
+*.pyc
+.venv/
+venv/
