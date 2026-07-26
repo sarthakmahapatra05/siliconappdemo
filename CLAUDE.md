@@ -1,6 +1,10 @@
 # CLAUDE.md — SiliconInduction Repo Instructions
 
 Read this file automatically at the start of every session in this repo.
+Also read `universal_prompt.md` at the repo root — the broader,
+tool-agnostic coding-principles prompt (validate-before-coding checklist,
+reuse-first mindset) that applies regardless of which tool is doing the
+work.
 
 ## Before any task
 
@@ -73,6 +77,10 @@ than assuming it's final.
 ## Where things are
 
 ```
+CLAUDE.md                               — this file, read automatically by Claude Code
+universal_prompt.md                     — tool-agnostic coding principles, read this too
+design_html_files/                      — reference HTML/CSS/JS design mockups (filled in by the team)
+reference_feature_code/                 — reference implementations to consult before building a feature (filled in by the team)
 docs/
 ├── _BRIEFING.md                        — read first, always current
 ├── _MANIFEST.md                        — file registry + full change log
@@ -94,6 +102,14 @@ docs/
 ├── PAID_DEPLOYMENT_PLAN.md             — researched fallback if free tier ever proves insufficient (not active)
 └── tasks.md                            — the session-by-session build plan this repo is following
 ```
+
+**On `design_html_files/` and `reference_feature_code/`:** empty as of
+this commit — the team fills these in as design mockups and reference
+implementations become available. Check them before building any UI or
+feature that might already have a design reference or prior
+implementation to reuse (see `universal_prompt.md`'s "Understand the
+Project Before Coding" section) — an empty folder here means nothing's
+been added yet, not that checking is optional.
 
 ## Team
 
