@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { useAuth } from '../components/AuthContext';
+
 import Papa from 'papaparse';
 
 export default function AdminDashboard() {
-  const { user } = useAuth();
   
   return (
     <div style={{ padding: '3rem', maxWidth: '1400px', margin: '0 auto' }}>
@@ -52,14 +51,12 @@ export default function AdminDashboard() {
 }
 
 const CSVAllotmentPanel = () => {
-  const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<any[]>([]);
   const [status, setStatus] = useState<string>('');
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const selectedFile = e.target.files[0];
-      setFile(selectedFile);
       
       Papa.parse(selectedFile, {
         header: true,

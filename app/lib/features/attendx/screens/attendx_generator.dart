@@ -3,7 +3,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
-import '../providers/auth_provider.dart';
+import 'package:app/features/auth/providers/auth_provider.dart';
 import 'dart:async';
 
 class AttendXGenerator extends StatefulWidget {

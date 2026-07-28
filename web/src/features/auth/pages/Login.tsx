@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth } from '../components/AuthContext';
+import { useAuth } from '../../../core/components/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
 export default function Login() {

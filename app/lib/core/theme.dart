@@ -26,7 +26,7 @@ class AppTheme {
         bodyLarge: TextStyle(fontSize: 18, color: Color(0xFF0F172A)),
         bodyMedium: TextStyle(fontSize: 16, color: Color(0xFF475569)),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: Colors.white,
         elevation: 0,
         margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),

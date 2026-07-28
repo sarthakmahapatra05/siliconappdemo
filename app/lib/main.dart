@@ -3,15 +3,15 @@ import 'package:provider/provider.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:web_socket_channel/web_socket_channel.dart';
-import 'providers/auth_provider.dart';
-import 'screens/login_screen.dart';
-import 'screens/navigator_screen.dart';
-import 'screens/clubs_screen.dart';
-import 'screens/qna_screen.dart';
-import 'screens/quiz_screen.dart';
-import 'screens/announcements_screen.dart';
-import 'screens/feedback_screen.dart';
-import 'theme.dart';
+import 'package:app/features/auth/providers/auth_provider.dart';
+import 'package:app/features/auth/screens/login_screen.dart';
+import 'package:app/features/home/screens/navigator_screen.dart';
+import 'package:app/features/clubs/screens/clubs_screen.dart';
+import 'package:app/features/communication/screens/qna_screen.dart';
+import 'package:app/features/quiz/screens/quiz_screen.dart';
+import 'package:app/features/communication/screens/announcements_screen.dart';
+import 'package:app/features/feedback/screens/feedback_screen.dart';
+import 'package:app/core/theme.dart';
 
 void main() {
   runApp(

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Routes, Route, Navigate, Link } from 'react-router-dom';
-import { AuthProvider, useAuth } from './components/AuthContext';
-import Login from './pages/Login';
-import AdminDashboard from './pages/AdminDashboard';
-import FacultyDashboard from './pages/FacultyDashboard';
+import { AuthProvider, useAuth } from './core/components/AuthContext';
+import Login from './features/auth/pages/Login';
+import AdminDashboard from './features/admin/pages/AdminDashboard';
+import FacultyDashboard from './features/faculty/pages/FacultyDashboard';
 import './index.css';
 
 const ProtectedRoute = ({ children, allowedRoles }: { children: React.ReactNode, allowedRoles: string[] }) => {

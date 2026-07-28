@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../services/auth_service.dart';
-import '../models/user.dart';
+import 'package:app/features/auth/services/auth_service.dart';
+import 'package:app/core/models/user.dart';
 
 class AuthProvider with ChangeNotifier {
   User? _user;
