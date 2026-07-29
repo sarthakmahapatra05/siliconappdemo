@@ -21,9 +21,19 @@ class _LoginScreenState extends State<LoginScreen> {
     if (success) {
       Navigator.pushReplacementNamed(context, '/home');
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Login Failed. Check credentials.')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Login Failed. Check credentials.')),
+        );
+      }
+    }
+  }
+
+  void _loginAsGuest() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    await authProvider.loginAsGuest();
+    if (mounted) {
+      Navigator.pushReplacementNamed(context, '/home');
     }
   }
 
@@ -69,20 +79,24 @@ class _LoginScreenState extends State<LoginScreen> {
               obscureText: true,
               decoration: const InputDecoration(labelText: 'Password'),
             ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () {},
-                child: const Text('Forgot Password?'),
-              ),
-            ),
+
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: isLoading ? null : _login,
               child: isLoading
                   ? const CircularProgressIndicator(color: Colors.white)
                   : const Text('Login'),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: isLoading ? null : _loginAsGuest,
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: Color(0xFF002D62)),
+                foregroundColor: const Color(0xFF002D62),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text('Continue as Guest', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             ),
           ],
         ),

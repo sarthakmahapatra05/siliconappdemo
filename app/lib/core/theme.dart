@@ -16,8 +16,8 @@ class AppTheme {
       primaryColor: primaryBlue,
       scaffoldBackgroundColor: const Color(0xFFF8FAFC), // Soft slate background
       appBarTheme: const AppBarTheme(
-        backgroundColor: Colors.white,
-        foregroundColor: primaryBlue,
+        backgroundColor: primaryBlue,
+        foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'dart:convert';
+import 'package:app/core/api_config.dart';
 
 class QuizScreen extends StatefulWidget {
   const QuizScreen({Key? key}) : super(key: key);
@@ -18,7 +19,7 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   void initState() {
     super.initState();
-    channel = WebSocketChannel.connect(Uri.parse('ws://10.0.2.2:3000/ws'));
+    channel = WebSocketChannel.connect(Uri.parse('${ApiConfig.wsBaseUrl}/ws'));
     
     channel.stream.listen((message) {
       final data = jsonDecode(message);

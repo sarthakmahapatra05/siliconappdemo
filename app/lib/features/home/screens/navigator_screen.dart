@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'dart:math';
+import 'package:app/core/api_config.dart';
 
 class NavigatorScreen extends StatefulWidget {
   const NavigatorScreen({Key? key}) : super(key: key);
@@ -23,8 +24,8 @@ class _NavigatorScreenState extends State<NavigatorScreen> {
 
   Future<void> fetchGraph() async {
     try {
-      final nodesRes = await http.get(Uri.parse('http://10.0.2.2:3000/api/campus/nodes'));
-      final edgesRes = await http.get(Uri.parse('http://10.0.2.2:3000/api/campus/edges'));
+      final nodesRes = await http.get(Uri.parse('${ApiConfig.baseUrl}/api/campus/nodes'));
+      final edgesRes = await http.get(Uri.parse('${ApiConfig.baseUrl}/api/campus/edges'));
       
       if (nodesRes.statusCode == 200 && edgesRes.statusCode == 200) {
         setState(() {

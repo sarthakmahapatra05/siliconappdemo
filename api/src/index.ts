@@ -9,6 +9,7 @@ import clubsRoutes from './routes/clubs';
 import attendxRoutes from './routes/attendx';
 import cmsRoutes from './routes/cms';
 import adminRoutes from './routes/admin';
+import facultyRoutes from './routes/faculty';
 import systemRoutes from './routes/system';
 import { setupWebSocketServer } from './websockets';
 
@@ -25,6 +26,7 @@ app.route('/api/clubs', clubsRoutes);
 app.route('/api/attendx', attendxRoutes);
 app.route('/api/cms', cmsRoutes);
 app.route('/api/admin', adminRoutes);
+app.route('/api/faculty', facultyRoutes);
 app.route('/api/system', systemRoutes);
 
 // Health check

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:app/core/api_config.dart';
 
 class AnnouncementsScreen extends StatefulWidget {
   const AnnouncementsScreen({Key? key}) : super(key: key);
@@ -21,7 +22,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
 
   Future<void> fetchAnnouncements() async {
     try {
-      final response = await http.get(Uri.parse('http://10.0.2.2:3000/api/cms/announcements'));
+      final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/api/cms/announcements'));
       if (response.statusCode == 200) {
         setState(() {
           announcements = jsonDecode(response.body)['data'];

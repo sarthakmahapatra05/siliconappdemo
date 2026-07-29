@@ -11,7 +11,9 @@ import 'package:app/features/communication/screens/qna_screen.dart';
 import 'package:app/features/quiz/screens/quiz_screen.dart';
 import 'package:app/features/communication/screens/announcements_screen.dart';
 import 'package:app/features/feedback/screens/feedback_screen.dart';
+import 'package:app/features/auth/screens/change_password_screen.dart';
 import 'package:app/core/theme.dart';
+import 'package:app/core/api_config.dart';
 
 void main() {
   runApp(
@@ -50,7 +52,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
-  final String currentAppVersion = "1.0.0"; // Hardcoded for demo
+  final String currentAppVersion = "1.0.1"; // Hardcoded for demo
   WebSocketChannel? _channel;
   
   final List<Widget> _screens = [
@@ -67,7 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _connectNotifications() {
-    _channel = WebSocketChannel.connect(Uri.parse('ws://10.0.2.2:3000/ws'));
+    _channel = WebSocketChannel.connect(Uri.parse('${ApiConfig.wsBaseUrl}/ws'));
     _channel?.stream.listen((message) {
       final data = jsonDecode(message);
       if (data['type'] == 'system_notification') {
@@ -99,7 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _checkForUpdates() async {
     try {
-      final response = await http.get(Uri.parse('http://10.0.2.2:3000/api/system/version'));
+      final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/api/system/version'));
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final latestVersion = data['latest_version'];
@@ -138,11 +140,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isGuest = Provider.of<AuthProvider>(context).user?.role == 'guest';
+
     return Scaffold(
       appBar: AppBar(
         title: Row(
           children: [
-            Image.asset('assets/images/silicon.png', height: 32),
+            Image.asset('assets/images/silicon.png', height: 32, color: Colors.white),
             const SizedBox(width: 8),
             const Text('Silicon Induction'),
           ],
@@ -157,30 +161,32 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Image.asset('assets/images/silicon.png', height: 40),
+                  Image.asset('assets/images/silicon.png', height: 40, color: Colors.white),
                   const SizedBox(height: 12),
                   const Text('Silicon Menu', style: TextStyle(color: Colors.white, fontSize: 24)),
                 ],
               ),
             ),
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              leading: const Icon(Icons.question_answer, size: 28),
-              title: const Text('Q&A Sessions', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const QnAScreen()));
-              },
-            ),
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              leading: const Icon(Icons.quiz, size: 28),
-              title: const Text('Live Quiz', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const QuizScreen()));
-              },
-            ),
+            if (!isGuest) ...[
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                leading: const Icon(Icons.question_answer, size: 28),
+                title: const Text('Q&A Sessions', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const QnAScreen()));
+                },
+              ),
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                leading: const Icon(Icons.quiz, size: 28),
+                title: const Text('Live Quiz', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const QuizScreen()));
+                },
+              ),
+            ],
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
               leading: const Icon(Icons.campaign, size: 28),
@@ -190,15 +196,26 @@ class _HomeScreenState extends State<HomeScreen> {
                 Navigator.push(context, MaterialPageRoute(builder: (context) => const AnnouncementsScreen()));
               },
             ),
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              leading: const Icon(Icons.feedback, size: 28),
-              title: const Text('Feedback / Anti-Ragging', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const FeedbackScreen()));
-              },
-            ),
+            if (!isGuest)
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                leading: const Icon(Icons.feedback, size: 28),
+                title: const Text('Feedback / Anti-Ragging', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const FeedbackScreen()));
+                },
+              ),
+            if (!isGuest)
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                leading: const Icon(Icons.lock, size: 28),
+                title: const Text('Change Password', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const ChangePasswordScreen()));
+                },
+              ),
             ListTile(
               leading: const Icon(Icons.logout),
               title: const Text('Logout'),

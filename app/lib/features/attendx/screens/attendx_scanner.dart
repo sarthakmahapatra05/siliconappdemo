@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:app/core/api_config.dart';
 
 class AttendXScanner extends StatefulWidget {
   const AttendXScanner({Key? key}) : super(key: key);
@@ -21,7 +22,7 @@ class _AttendXScannerState extends State<AttendXScanner> {
 
     try {
       final response = await http.post(
-        Uri.parse('http://10.0.2.2:3000/api/attendx/scan'),
+        Uri.parse('${ApiConfig.baseUrl}/api/attendx/scan'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer placeholder_token' // Replace with real JWT

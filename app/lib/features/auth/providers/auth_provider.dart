@@ -29,6 +29,19 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  Future<void> loginAsGuest() async {
+    _isLoading = true;
+    notifyListeners();
+    
+    // Simulate network delay for UX
+    await Future.delayed(const Duration(milliseconds: 600));
+    
+    _user = User(id: 'guest', username: 'Guest', role: 'guest');
+    
+    _isLoading = false;
+    notifyListeners();
+  }
+
   Future<void> logout() async {
     await _authService.logout();
     _user = null;

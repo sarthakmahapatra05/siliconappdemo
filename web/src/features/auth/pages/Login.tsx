@@ -31,16 +31,16 @@ export default function Login() {
   };
 
   return (
-    <div style={{ position: 'relative', height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+    <div className="login-container">
       
-      <div style={{ position: 'absolute', top: '2rem', left: '2rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+      <div className="login-header">
         <div style={{ background: 'var(--brand-primary)', padding: '0.5rem', borderRadius: '8px', display: 'flex' }}>
           <img src="/silicon.png" alt="Silicon Logo" style={{ height: '40px' }} />
         </div>
         <span style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)' }}>Silicon Induction</span>
       </div>
 
-      <div className="glass-panel" style={{ padding: '3.5rem 3rem', width: '100%', maxWidth: '440px', background: 'white' }}>
+      <div className="glass-panel login-panel" style={{ background: 'white' }}>
         <h2 style={{ textAlign: 'center', marginBottom: '2.5rem', color: 'var(--brand-primary)' }}>Staff Portal</h2>
         {error && <div style={{ color: 'red', marginBottom: '1.5rem', textAlign: 'center', fontWeight: 500, padding: '0.75rem', background: '#fee2e2', borderRadius: '8px' }}>{error}</div>}
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>

@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:app/features/auth/providers/auth_provider.dart';
 import 'dart:async';
+import 'package:app/core/api_config.dart';
 
 class AttendXGenerator extends StatefulWidget {
   final String sessionId;
@@ -38,7 +39,7 @@ class _AttendXGeneratorState extends State<AttendXGenerator> {
     final token = await Provider.of<AuthProvider>(context, listen: false).user?.id; // Using ID just as a dummy token for now
     try {
       final response = await http.get(
-        Uri.parse('http://10.0.2.2:3000/api/attendx/generate/${widget.sessionId}'),
+        Uri.parse('${ApiConfig.baseUrl}/api/attendx/generate/${widget.sessionId}'),
         headers: {'Authorization': 'Bearer placeholder_token'} // Use real token here
       );
       if (response.statusCode == 200) {

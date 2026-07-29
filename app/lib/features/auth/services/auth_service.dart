@@ -2,10 +2,11 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:app/core/models/user.dart';
+import 'package:app/core/api_config.dart';
 
 class AuthService {
   // Use 10.0.2.2 for Android Emulator, or your local network IP for real device
-  static const String baseUrl = 'http://10.0.2.2:3000/api/auth';
+  static String get baseUrl => '${ApiConfig.baseUrl}/api/auth';
 
   Future<Map<String, dynamic>> login(String username, String password) async {
     final response = await http.post(

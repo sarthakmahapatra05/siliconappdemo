@@ -28,3 +28,13 @@ export const jwtMiddleware = () => {
     }
   };
 };
+
+export const roleMiddleware = (allowedRoles: string[]) => {
+  return async (c: Context, next: Next) => {
+    const user = c.get('user');
+    if (!user || !allowedRoles.includes(user.role)) {
+      return c.json({ error: 'Forbidden: Insufficient Permissions' }, 403);
+    }
+    await next();
+  };
+};
