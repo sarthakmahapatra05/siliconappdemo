@@ -626,7 +626,8 @@ ADR-051: chk_session_mode relaxed for group-within-event [FILE: schema doc §9, 
 ADR-052: Live Quiz/QnA group-wise reporting only [FILE: schema doc §9, line 2051]
 ADR-053: programs.parent_id dropped [FILE: schema doc §9, line 2052]
 ADR-054: events.location_id renamed [FILE: schema doc §9, line 2053]
-ADR-055: Switch to institute-provided server, supersedes ADR-003 [FILE: decisions/adr_055_institute_server_switch.md; schema doc §9, line 2054 — partially specified, pending institute IT details]
+ADR-055: Switch to institute-provided server, supersedes ADR-003 [FILE: decisions/adr_055_institute_server_switch.md; schema doc §9, line 2054 — specs received (Core i3/8GB/256GB), below target but accepted; see the ADR file's Resource Budget Analysis]
+ADR-056: Natural-key resolution for bulk import/manual entry [FILE: decisions/adr_056_natural_key_resolution.md; schema doc §9, line 2055; full mechanism in BUSINESS_LOGIC.md §7.2]
 ```
 
 **Note (updated 2026-07-26 — this whole block was previously stale for

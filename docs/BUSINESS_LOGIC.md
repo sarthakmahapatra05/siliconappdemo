@@ -383,14 +383,142 @@ VALUES (:event_id, :speaker_id, :role);
    users.password_hash, refresh_tokens, staff, antiragging_reports (v4.3, ADR-040/048), etc. — never importable via this path)
 4. Creates data_import_jobs row (status='processing')
 5. Background worker connects as `import_role` (added 2026-07-24 — see
-   TAD.md §3), not `app_role`: parse file → validate rows → apply per mode →
-   record success/failure counts + error_log JSONB per row
+   TAD.md §3), not `app_role`: parse file → **resolve natural-key
+   references (usernames → UUIDs — see §7.2, added 2026-07-26)** →
+   validate rows → apply per mode → record success/failure counts +
+   error_log JSONB per row
 6. GET /admin/import/:id polls status until 'completed'/'failed'
 ```
 
 **Tables touched:** `data_import_jobs` (audit/tracking), plus whatever `table_name` targets (e.g. bulk-seeding `students`, `teachers`).
 
 **Why an explicit table allowlist matters here specifically:** this is the one feature in the entire app that's *designed* to let an admin write broadly to the database from a spreadsheet — it's the correct, controlled channel for that power, which is exactly why it must never be allowed to target auth-sensitive tables (`password_hash`, `refresh_tokens`, `staff`) regardless of what mode is requested. **Resolved 2026-07-24 — this is no longer app-layer-only.** The background worker now connects as a dedicated `import_role` (rather than the general `app_role`) with `REVOKE UPDATE (password_hash) ON users FROM import_role` and no grants on `staff`/`refresh_tokens` — a real database-level backstop, not just an allowlist a future refactor could silently bypass. `app_role` itself is untouched and keeps normal `password_hash` write access for the legitimate password-change/reset flow. Still worth a periodic manual review of the allowlist as new tables are added to the schema, since the DB-level backstop only covers the columns/tables enumerated today.
+
+### 7.2 Natural-key resolution — usernames in, UUIDs stored (added 2026-07-26, ADR-056)
+
+**The problem:** every table in this schema uses UUID surrogate keys —
+correct for the database (see `SCHEMA_DESIGN_DECISIONS.md` §1's CTI
+pattern and §2's actor-FK pattern), but meaningless to a human filling in
+a spreadsheet or a form. Nobody uploading `faculty_advisor_groups` data
+knows `students.user_id`'s UUID — they know the SIC (`24BCSH86`), because
+that's the only identifier that's actually meaningful to them. Left
+unaddressed, bulk import (and manual one-row-at-a-time entry) simply
+doesn't work for any table with a person-reference column, which given
+the actor-FK pattern's reach, is most of the schema.
+
+**Scope — this is not a one-table problem.** Every column below stores a
+UUID referencing `users`/`students`/`teachers` and needs the same
+resolution treatment. Representative, not exhaustive (the pattern is the
+point — see "Where this lives," below, for why one mechanism covers all
+of these rather than one bespoke fix per table):
+
+```
+faculty_advisor_groups: advisor_head_id, faculty_advisor_id, student_mentor_id
+class_representatives, event_volunteers: student_id, assigned_by
+clubs: faculty_incharge
+programs: hod_id
+club_members, quiz_participants, attendance, question_votes, etc.: user_id/student_id
+campus_locked_routes, campus_route_optimizations, qna_boards, events,
+  event_documents, faculty_advisor_group_rooms, announcements: created_by/
+  triggered_by/allocated_by
+attendx_overrides, session_display_grants, attendx_disputes: faculty_id/
+  granted_by/granted_to/resolved_by
+direct_messages: sender_id, recipient_id
+data_import_jobs: initiated_by
+induction_marks: updated_by
+antiragging_reports: reporter_id, handled_by
+semester_advance_log: advanced_by
+```
+
+**The mechanism: resolve before validate, not instead of validate.**
+
+```
+resolveUserRef(identifier: string, expectedType?: 'student'|'teacher'|'staff'|'guest')
+  → { resolved: true, userId: UUID }
+  | { resolved: false, reason: 'not_found' | 'wrong_type' }
+```
+
+- Looks up `users.username = identifier` (unique, per `idx_users_username`
+  — a username identifies exactly one user regardless of type, so there's
+  no ambiguity to resolve, only existence to confirm).
+- When `expectedType` is given (e.g. `faculty_advisor_id` should resolve
+  to a `teacher`, not a `student`), checks `users.user_type` matches and
+  fails clearly if not — catches "someone typed a student's SIC into the
+  advisor column" as a specific, named error, not a confusing downstream
+  FK failure or, worse, a silently-wrong write.
+- Failure is a row-level failure, not a batch failure — slots directly
+  into `data_import_jobs.error_log` JSONB, same mechanism §7.1 already
+  has, just with a specific, useful message: `"row 12: faculty_advisor_id
+  'FIC123' not found as a teacher"` rather than a raw FK-violation error.
+
+**Batch resolution, not one lookup per row.** A 500-row import
+naturally has far fewer *distinct* usernames than rows (a mentor's
+username might appear across 15 student rows, for instance). Resolve
+once per distinct username, not once per row: collect every
+username-bearing value across the whole file first, one query
+(`SELECT id, username, user_type FROM users WHERE username = ANY($1)`),
+build an in-memory lookup map, then resolve every row against that map.
+Same correctness, a fraction of the database round-trips — the
+difference between "the minimum amount of code necessary" and code that
+happens to work but wasn't built with the actual data volume in mind.
+
+**Import ordering is now a real constraint, not just good practice:**
+resolution requires the referenced person to already exist in
+`users`/`students`/`teachers`/`staff`. Bulk imports must run in
+dependency order — identity tables first, then anything referencing
+them. `faculty_advisor_groups` can't resolve a mentor's username if that
+student hasn't been imported yet. Document this explicitly wherever
+import instructions live (`manual_steps.md`, or a future admin-facing
+import guide) — don't leave it as something a user discovers by hitting
+a wall of "not_found" errors on their first attempt.
+
+**Export must mirror it, or the round-trip breaks the other way.** An
+admin who exports `faculty_advisor_groups` to review/edit and re-import
+should see usernames, not raw UUIDs, in the export — `SELECT
+u.username FROM users u WHERE u.id = t.advisor_head_id` (or a join,
+batched the same way as the reverse direction) for every column in the
+resolution scope above. Building only the import direction and not the
+export direction reintroduces the same problem one step later, the
+moment someone tries to edit an exported file.
+
+**Manual UI (one row at a time) gets a better version of the same fix,
+not just a workaround.** The bulk-import case can only report a failure
+after submission; a form field can do better — resolve the typed
+username live, on blur or debounced keystroke, and show a confirmation
+("`24BCSH86` → Priya Sharma, CSE, Batch 2026") or a clear error before
+the admin even submits. Same `resolveUserRef` function, called from a
+different entry point — not a separate implementation.
+
+**Recommended, not yet decided: case/whitespace tolerance in the lookup
+itself.** SICs are treated as opaque strings everywhere in this system
+(ADR-001, `context.md` §13) — that rule is about not parsing meaning out
+of the SIC, and doesn't have to mean the resolution *lookup* can't be
+forgiving of a stray space or inconsistent casing from manual
+spreadsheet entry, which is a much more error-prone input path than a
+login form. If adopted, this is a property of the lookup query only
+(e.g. `WHERE LOWER(TRIM(username)) = LOWER(TRIM($1))`) — the canonical
+stored value and every other use of `username` elsewhere in the system
+stay exactly as strict as they are today.
+
+**Generalizes beyond usernames — worth knowing even if not built now.**
+The same shape of problem exists anywhere a bulk file would naturally
+reference something by its human-meaningful natural key rather than its
+UUID — `programs` by `degree`+`branch` (its real unique key post-v4.3
+rebuild, ADR-043) rather than `programs.id`, for instance, if a bulk
+import ever needs to set a student's program. Not designing that now,
+but the mechanism above should stay general enough (a lookup-table
+concept, not something hardcoded to `users.username` specifically) that
+extending it later is adding a second resolution map entry, not building
+a second mechanism.
+
+**Where this lives:** one shared resolution utility, called from both
+the bulk-import worker (`data_import_jobs`) and any manual-entry API
+endpoint that accepts a person-reference field — not duplicated per
+table or per entry point. This is the same "reuse before creating"
+principle the project's own `universal_prompt.md` states directly, and
+the actor-FK pattern's own rationale (`SCHEMA_DESIGN_DECISIONS.md` §2)
+already implies it: if dozens of columns share the same reference
+pattern, they share the same resolution need too.
 
 ---
 
@@ -402,6 +530,7 @@ This section tracks business rules that were discussed and decided in principle 
 |---|---|---|---|
 | 1 | §2.2 — "Completed reading" via quiz-link derivation | Design agreed, threshold not yet decided | Decide per-quiz completion score threshold (product decision) |
 | 2 | §3.5 — Arbitrary custom-group messaging | Deliberately deferred | Revisit only if it becomes a recurring, named pattern — not before |
+| 3 | §7.2 — Case/whitespace tolerance in natural-key (username) resolution | Design agreed for the mechanism itself; this one sub-property recommended, not decided | Decide whether the lookup query normalizes case/whitespace, or requires exact match — low-stakes either way, but pick one deliberately |
 
 *(Item removed 2026-07-24: §4.2 — Staff live-QR access to sessions they didn't create. RESOLVED — staff (admin/developer) get a full bypass, no grant needed; session_display_grants itself needs no schema change since granted_to already targets any user. See §4.2 above.)*
 

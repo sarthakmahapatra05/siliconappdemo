@@ -17,7 +17,7 @@ work.
    before starting it — this affects how much parallelism to expect and
    which other work might be landing in `main` at the same time.
 3. For any schema or PRD question, use `docs/MASTER_REFERENCE_INDEX.md`
-   to find the relevant line range in `docs/SiliconInduction_DB_Schema_v4_2.md`
+   to find the relevant line range in `docs/SiliconInduction_DB_Schema_v4_3.md`
    or `docs/SiliconInduction_PRD_v1_7.md` — don't read either whole file
    unless the task genuinely needs all of it. Both are large (schema doc
    ~2,000+ lines, PRD ~860 lines).
@@ -35,7 +35,7 @@ work.
 
 ## Current schema status — read this before touching any table
 
-The schema doc (`docs/SiliconInduction_DB_Schema_v4_2.md` — filename
+The schema doc (`docs/SiliconInduction_DB_Schema_v4_3.md` — filename
 says v4.2, content is **v4.3** as of 2026-07-24) includes a large
 restructuring merged in from `docs/decisions.md` (ADR-026–054): Faculty
 Advisor Groups replace the old faculty_advisories/student_mentors
@@ -85,7 +85,7 @@ than assuming it's final.
 ```
 CLAUDE.md                               — this file, read automatically by Claude Code
 universal_prompt.md                     — tool-agnostic coding principles, read this too
-design_files/                           — reference design html & md files
+design_files/                      — reference HTML/CSS/JS design mockups (filled in by the team)
 reference_feature_code/                 — reference implementations to consult before building a feature (filled in by the team)
 docs/
 ├── _BRIEFING.md                        — read first, always current
@@ -100,11 +100,11 @@ docs/
 ├── BUSINESS_LOGIC.md                   — computed rules, cross-table logic
 ├── SACD.md                             — security & access control (read before any auth/permissions work)
 ├── decisions.md                        — v4.3 restructuring log (ADR-026–054), pending institute confirmation
-├── decisions/adr_*.md                  — standalone ADR files (ADR-001–025, except 008-014 which predate this list)
+├── decisions/adr_*.md                  — standalone ADR files (ADR-001–025, 055, 056; ADR-008-014 predate this list; ADR-026-054 are decisions.md-only, no standalone files yet)
 ├── SEVEN_DAY_PLAN.md                   — current build timeline (7 days, full scope) — supersedes PRD §10's duration/status columns
 ├── manual_steps.md                     — account setup + installation checklist (free-tier plan)
-├── PRODUCTION_PLAN.md                  — Oracle VM + Cloudflare setup detail
-├── RECOVERY.md                         — disaster recovery, Postgres tuning, Argon2id params
+├── PRODUCTION_PLAN.md                  — Oracle VM + Cloudflare setup detail (⚠ Oracle steps superseded by ADR-055 — institute server now, rework pending real specs)
+├── RECOVERY.md                         — disaster recovery, Postgres tuning (recalculated for the actual institute server, ADR-055), Argon2id params
 ├── VALKEY_SETUP.md                     — Valkey config, testing, monitoring
 ├── PAID_DEPLOYMENT_PLAN.md             — researched fallback if free tier ever proves insufficient (not active)
 └── tasks.md                            — the session-by-session build plan this repo is following
