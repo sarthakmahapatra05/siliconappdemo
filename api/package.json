@@ -16,6 +16,7 @@
     "drizzle-orm": "^0.45.2",
     "hono": "^4.0.0",
     "ioredis": "^5.11.1",
+    "iovalkey": "^0.4.0",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.22.0",
     "postgres": "^3.4.0",

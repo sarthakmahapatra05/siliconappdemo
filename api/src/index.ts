@@ -11,12 +11,37 @@ import cmsRoutes from './routes/cms';
 import adminRoutes from './routes/admin';
 import facultyRoutes from './routes/faculty';
 import systemRoutes from './routes/system';
+import qnaRoutes from './routes/qna';
+import quizRoutes from './routes/quiz';
+import usersRoutes from './routes/users';
 import { setupWebSocketServer } from './websockets';
 
 const app = new Hono();
 
 // Middleware
-app.use('*', logger());
+import * as fs from 'fs';
+import * as path from 'path';
+
+const logFilePath = path.join(process.cwd(), 'app.log');
+
+// Custom logger middleware
+app.use('*', async (c, next) => {
+  const start = Date.now();
+  await next();
+  const ms = Date.now() - start;
+  
+  const timestamp = new Date().toISOString();
+  const status = c.res.status;
+  const level = status >= 500 ? 'ERROR' : status >= 400 ? 'WARN' : 'INFO';
+  const method = c.req.method;
+  const url = c.req.url;
+  
+  const logMessage = `[${timestamp}] [${level}] ${method} ${url} - ${status} (${ms}ms)\n`;
+  console.log(logMessage.trim());
+  try {
+    fs.appendFileSync(logFilePath, logMessage);
+  } catch(e) {}
+});
 app.use('*', cors({ origin: '*' })); // Allow all for dev
 
 // Routes
@@ -28,6 +53,9 @@ app.route('/api/cms', cmsRoutes);
 app.route('/api/admin', adminRoutes);
 app.route('/api/faculty', facultyRoutes);
 app.route('/api/system', systemRoutes);
+app.route('/api/qna', qnaRoutes);
+app.route('/api/quiz', quizRoutes);
+app.route('/api/users', usersRoutes);
 
 // Health check
 app.get('/health', (c) => {

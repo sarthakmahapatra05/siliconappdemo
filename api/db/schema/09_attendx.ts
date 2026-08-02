@@ -33,8 +33,8 @@ export const attendxSessions = pgTable("attendx_sessions", {
   warnThresholdCheck: check("attendx_sessions_warn_threshold_check", sql`${t.warn_threshold} BETWEEN 0 AND 100`),
   sessionSlotCheck: check("attendx_sessions_slot_check", sql`${t.session_slot} IN ('morning','evening','full_day','custom')`),
   sessionModeCheck: check("chk_session_mode", sql`
-    (${t.mode} = 'class' AND ${t.event_id} IS NULL AND ${t.session_slot} IS NOT NULL AND ${t.faculty_advisor_group_id} IS NOT NULL) OR
-    (${t.mode} = 'event' AND ${t.event_id} IS NOT NULL AND ${t.session_slot} IS NULL)
+    (${t.mode} = 'class' AND ${t.session_slot} IS NOT NULL AND ${t.faculty_advisor_group_id} IS NOT NULL) OR
+    (${t.mode} = 'event')
   `)
 }));
 

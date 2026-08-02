@@ -11,11 +11,15 @@ class AuthProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get isAuthenticated => _user != null;
 
-  Future<bool> login(String username, String password) async {
+  Future<String?> getToken() async {
+    return await _authService.getToken();
+  }
+
+  Future<bool> login(String username, String password, bool rememberMe) async {
     _isLoading = true;
     notifyListeners();
 
-    final result = await _authService.login(username, password);
+    final result = await _authService.login(username, password, rememberMe);
     
     if (result['success']) {
       _user = result['user'];
@@ -46,5 +50,16 @@ class AuthProvider with ChangeNotifier {
     await _authService.logout();
     _user = null;
     notifyListeners();
+  }
+
+  /// Called from SplashScreen: try to restore a persisted session
+  Future<bool> tryRestoreSession() async {
+    final result = await _authService.tryRestoreSession();
+    if (result != null) {
+      _user = result['user'];
+      notifyListeners();
+      return true;
+    }
+    return false;
   }
 }

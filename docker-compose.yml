@@ -54,7 +54,7 @@ services:
       postgres:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h localhost -p 6432 -U ${DB_USER:-siapp}"]
+      test: ["CMD-SHELL", "pg_isready -h localhost -p 5432 -U ${DB_USER:-siapp}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -67,7 +67,7 @@ services:
     container_name: api
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://${DB_USER:-siapp}:${DB_PASSWORD}@pgbouncer:6432/silicon_app
+      DATABASE_URL: postgresql://${DB_USER:-siapp}:${DB_PASSWORD}@pgbouncer:5432/silicon_app
       REDIS_URL: redis://:${REDIS_PASSWORD}@valkey:6379
       JWT_SECRET: ${JWT_SECRET}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}

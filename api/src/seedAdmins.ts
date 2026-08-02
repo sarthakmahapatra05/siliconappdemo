@@ -10,7 +10,7 @@ const admins = [
   { username: 'admin_sarthak', email: 'sarthak@silicon.ac.in', password: 'admin@sarthak', mobile_number: '0000000002', user_type: 'admin' }
 ] as const;
 
-async function seed() {
+export async function runSeedAdmins() {
   console.log('Seeding fixed admins...');
   for (const admin of admins) {
     const existing = await db.select().from(users).where(eq(users.username, admin.username)).limit(1);
@@ -32,10 +32,12 @@ async function seed() {
     }
   }
   console.log('Done!');
-  process.exit(0);
 }
 
-seed().catch(err => {
-  console.error(err);
-  process.exit(1);
-});
+// If run directly via CLI
+if (process.argv[1]?.includes('seedAdmins.ts')) {
+  runSeedAdmins().then(() => process.exit(0)).catch(err => {
+    console.error(err);
+    process.exit(1);
+  });
+}

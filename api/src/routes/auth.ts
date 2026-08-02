@@ -1,10 +1,12 @@
 import { Hono } from 'hono';
 import { db } from '../db';
-import { users, staff } from '../../db/schema/02_auth';
+import { users, staff, students, teachers } from '../../db/schema/02_auth';
+import { facultyAdvisorGroups } from '../../db/schema/03_subroles';
 import { eq } from 'drizzle-orm';
 import * as bcrypt from 'bcryptjs';
 import * as jwt from 'jsonwebtoken';
 import { valkey } from '../valkey';
+import { jwtMiddleware } from '../middleware/auth';
 
 const authRoutes = new Hono();
 
@@ -47,12 +49,17 @@ authRoutes.post('/login', async (c) => {
       if (staffRecord.length) {
         userRole = staffRecord[0].staff_role;
       }
+    } else if (userRole === 'student') {
+      const isMentor = await db.select().from(facultyAdvisorGroups).where(eq(facultyAdvisorGroups.student_mentor_id, user[0].id)).limit(1);
+      if (isMentor.length) {
+        userRole = 'student_mentor' as any;
+      }
     }
 
     const token = jwt.sign(
-      { uid: user[0].id, role: userRole },
+      { uid: user[0].id, role: userRole, username: user[0].username },
       process.env.JWT_SECRET as string,
-      { expiresIn: '15m' }
+      { expiresIn: '7d' } // 7 days for 'remember me' (short-lived sessions are handled client-side)
     );
     const refreshToken = jwt.sign(
       { uid: user[0].id },
@@ -60,9 +67,9 @@ authRoutes.post('/login', async (c) => {
       { expiresIn: '7d' }
     );
 
-    await valkey.set(`auth:role:${user[0].id}`, userRole, 'EX', 15 * 60);
+    await valkey.set(`auth:role:${user[0].id}`, userRole, 'EX', 7 * 24 * 3600);
 
-    return c.json({ token, refreshToken, user: { id: user[0].id, role: userRole } });
+    return c.json({ token, user: { id: user[0].id, role: userRole, username: user[0].username, display_name: user[0].display_name, email: user[0].email } });
   } catch (error: any) {
     return c.json({ error: error.message }, 500);
   }
@@ -92,6 +99,36 @@ authRoutes.post('/change-password', async (c) => {
     return c.json({ message: 'Password updated successfully' });
   } catch (error: any) {
     return c.json({ error: 'Unauthorized or error changing password' }, 401);
+  }
+});
+
+authRoutes.get('/profile', jwtMiddleware(), async (c) => {
+  const user = c.get('user');
+  try {
+    const [u] = await db.select().from(users).where(eq(users.id, user.uid));
+    if (!u) return c.json({ error: 'User not found' }, 404);
+    
+    // Fetch sub-role details
+    let extraData: Record<string, any> = {};
+    if (u.user_type === 'student') {
+      const [s] = await db.select().from(students).where(eq(students.user_id, u.id));
+      if (s) extraData = { roll_number: s.roll_number, branch: s.branch, batch_year: s.batch_year };
+    } else if (u.user_type === 'teacher') {
+      const [t] = await db.select().from(teachers).where(eq(teachers.user_id, u.id));
+      if (t) extraData = { department: t.department, designation: t.designation };
+    }
+    
+    return c.json({
+      id: u.id,
+      username: u.username,
+      display_name: u.display_name,
+      email: u.email,
+      role: user.role,
+      user_type: u.user_type,
+      ...extraData
+    });
+  } catch (error: any) {
+    return c.json({ error: error.message }, 500);
   }
 });
 

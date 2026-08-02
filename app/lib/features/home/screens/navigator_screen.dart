@@ -28,14 +28,18 @@ class _NavigatorScreenState extends State<NavigatorScreen> {
       final edgesRes = await http.get(Uri.parse('${ApiConfig.baseUrl}/api/campus/edges'));
       
       if (nodesRes.statusCode == 200 && edgesRes.statusCode == 200) {
-        setState(() {
-          nodes = jsonDecode(nodesRes.body);
-          edges = jsonDecode(edgesRes.body);
-          isLoading = false;
-        });
+        if (mounted) {
+          setState(() {
+            nodes = jsonDecode(nodesRes.body);
+            edges = jsonDecode(edgesRes.body);
+            isLoading = false;
+          });
+        }
       }
     } catch (e) {
-      setState(() => isLoading = false);
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
     }
   }
 
@@ -62,26 +66,89 @@ class _NavigatorScreenState extends State<NavigatorScreen> {
     if (closestNode != null) {
       showModalBottomSheet(
         context: context,
+        backgroundColor: Colors.transparent,
         builder: (context) => Container(
-          padding: const EdgeInsets.all(24),
-          height: 250,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.only(topLeft: Radius.circular(24), topRight: Radius.circular(24)),
+          ),
+          padding: const EdgeInsets.only(top: 12, left: 24, right: 24, bottom: 32),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(closestNode['id'], style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Text('Type: ${closestNode['type']}'),
-              const Spacer(),
-              ElevatedButton(
-                onPressed: () {},
-                child: const Text('View Floor Plan'),
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE2E8F0),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
               ),
-              const SizedBox(height: 8),
-              ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF002D62)),
-                child: const Text('Navigate Here', style: TextStyle(color: Colors.white)),
-              )
+              const SizedBox(height: 24),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEEF3FF),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.location_on, color: Color(0xFF002D62), size: 28),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          closestNode['id'] ?? 'Unknown',
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Campus Location',
+                          style: TextStyle(fontSize: 14, color: Color(0xFF475569)),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF1F5F9),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            (closestNode['type'] ?? 'Unknown').toString().toUpperCase(),
+                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF475569), letterSpacing: 0.5),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF002D62),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.directions, color: Colors.white),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              const Divider(color: Color(0xFFE2E8F0)),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Directions', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF0F172A))),
+                  const Text('3 min walk', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF002D62))),
+                ],
+              ),
             ],
           ),
         )
@@ -124,44 +191,38 @@ class MapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final edgePaint = Paint()
-      ..color = Colors.grey.withOpacity(0.5)
-      ..strokeWidth = 2;
-    
-    final nodePaint = Paint()..color = const Color(0xFF002D62);
-    final textPainter = TextPainter(textDirection: TextDirection.ltr);
+      ..color = Colors.blue.withOpacity(0.5)
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
 
-    Map<String, dynamic> nodeMap = {};
-    for (var n in nodes) {
-      if (n['x'] != null && n['y'] != null) {
-        nodeMap[n['id']] = n;
-      }
-    }
+    final nodePaint = Paint()
+      ..color = Colors.blue
+      ..style = PaintingStyle.fill;
 
     // Draw edges
     for (var edge in edges) {
-      final n1 = nodeMap[edge[0]];
-      final n2 = nodeMap[edge[1]];
-      if (n1 != null && n2 != null) {
+      final fromNode = nodes.firstWhere((n) => n['id'] == edge['from'], orElse: () => null);
+      final toNode = nodes.firstWhere((n) => n['id'] == edge['to'], orElse: () => null);
+      
+      if (fromNode != null && toNode != null && 
+          fromNode['x'] != null && fromNode['y'] != null &&
+          toNode['x'] != null && toNode['y'] != null) {
         canvas.drawLine(
-          Offset(n1['x'].toDouble(), n1['y'].toDouble()),
-          Offset(n2['x'].toDouble(), n2['y'].toDouble()),
+          Offset((fromNode['x'] as num).toDouble(), (fromNode['y'] as num).toDouble()),
+          Offset((toNode['x'] as num).toDouble(), (toNode['y'] as num).toDouble()),
           edgePaint,
         );
       }
     }
 
     // Draw nodes
-    for (var n in nodes) {
-      if (n['x'] != null && n['y'] != null) {
-        final offset = Offset(n['x'].toDouble(), n['y'].toDouble());
-        canvas.drawCircle(offset, 6, nodePaint);
-        
-        textPainter.text = TextSpan(
-          text: n['id'],
-          style: const TextStyle(color: Colors.black, fontSize: 10, backgroundColor: Colors.white70),
+    for (var node in nodes) {
+      if (node['x'] != null && node['y'] != null) {
+        canvas.drawCircle(
+          Offset((node['x'] as num).toDouble(), (node['y'] as num).toDouble()),
+          5,
+          nodePaint,
         );
-        textPainter.layout();
-        textPainter.paint(canvas, Offset(offset.dx + 8, offset.dy - 8));
       }
     }
   }

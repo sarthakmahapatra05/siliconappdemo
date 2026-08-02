@@ -4,14 +4,17 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:app/features/auth/providers/auth_provider.dart';
+import 'package:app/features/auth/screens/splash_screen.dart';
 import 'package:app/features/auth/screens/login_screen.dart';
 import 'package:app/features/home/screens/navigator_screen.dart';
-import 'package:app/features/clubs/screens/clubs_screen.dart';
+import 'package:app/features/home/screens/dashboard_screen.dart';
 import 'package:app/features/communication/screens/qna_screen.dart';
 import 'package:app/features/quiz/screens/quiz_screen.dart';
 import 'package:app/features/communication/screens/announcements_screen.dart';
 import 'package:app/features/feedback/screens/feedback_screen.dart';
 import 'package:app/features/auth/screens/change_password_screen.dart';
+import 'package:app/features/profile/screens/profile_screen.dart';
+import 'package:app/features/attendx/screens/attendx_scanner.dart';
 import 'package:app/core/theme.dart';
 import 'package:app/core/api_config.dart';
 
@@ -34,8 +37,9 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Silicon Induction',
       theme: AppTheme.lightTheme,
-      initialRoute: '/login',
+      initialRoute: '/splash',
       routes: {
+        '/splash': (context) => const SplashScreen(),
         '/login': (context) => LoginScreen(),
         '/home': (context) => const HomeScreen(),
       },
@@ -55,11 +59,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final String currentAppVersion = "1.0.1"; // Hardcoded for demo
   WebSocketChannel? _channel;
   
-  final List<Widget> _screens = [
-    const Center(child: Text('Dashboard Coming Soon')),
-    const NavigatorScreen(),
-    const ClubsScreen(),
-  ];
 
   @override
   void initState() {
@@ -138,9 +137,27 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Widget _buildDrawerItem(BuildContext context, IconData icon, String title, Widget screen) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0),
+      child: ListTile(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        tileColor: Colors.white,
+        leading: Icon(icon, color: const Color(0xFF002D62)),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF0F172A))),
+        trailing: const Icon(Icons.chevron_right, color: Colors.black26),
+        onTap: () {
+          Navigator.pop(context);
+          Navigator.push(context, MaterialPageRoute(builder: (context) => screen));
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isGuest = Provider.of<AuthProvider>(context).user?.role == 'guest';
+    final user = Provider.of<AuthProvider>(context).user;
+    final isGuest = user == null || user.role == 'guest' || user.role == null;
 
     return Scaffold(
       appBar: AppBar(
@@ -153,90 +170,97 @@ class _HomeScreenState extends State<HomeScreen> {
         )
       ),
       drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
+        backgroundColor: Colors.grey.shade50,
+        child: Column(
           children: [
-            DrawerHeader(
-              decoration: const BoxDecoration(color: Color(0xFF002D62)),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.only(top: 60, left: 24, right: 24, bottom: 30),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF002D62), Color(0xFF00408A)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.only(bottomRight: Radius.circular(40)),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Image.asset('assets/images/silicon.png', height: 40, color: Colors.white),
-                  const SizedBox(height: 12),
-                  const Text('Silicon Menu', style: TextStyle(color: Colors.white, fontSize: 24)),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Image.asset('assets/images/silicon.png', height: 40, color: Colors.white),
+                  ),
+                  const SizedBox(height: 24),
+                  const Text('Silicon Induction', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
+                  const SizedBox(height: 4),
+                  const Text('Class of 2026', style: TextStyle(color: Colors.blueAccent, fontSize: 16, fontWeight: FontWeight.w600)),
                 ],
               ),
             ),
-            if (!isGuest) ...[
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                leading: const Icon(Icons.question_answer, size: 28),
-                title: const Text('Q&A Sessions', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-                onTap: () {
-                  Navigator.pop(context);
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const QnAScreen()));
-                },
+            const SizedBox(height: 16),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                children: [
+                  if (!isGuest) _buildDrawerItem(context, Icons.question_answer_rounded, 'Q&A Sessions', const QnAScreen()),
+                  if (!isGuest) _buildDrawerItem(context, Icons.quiz_rounded, 'Live Quiz', const QuizScreen()),
+                  _buildDrawerItem(context, Icons.campaign_rounded, 'Announcements', const AnnouncementsScreen()),
+                  if (!isGuest) _buildDrawerItem(context, Icons.feedback_rounded, 'Feedback', const FeedbackScreen()),
+                  if (!isGuest) _buildDrawerItem(context, Icons.lock_rounded, 'Change Password', const ChangePasswordScreen()),
+                  const Divider(height: 32, thickness: 1, color: Colors.black12),
+                  ListTile(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    leading: const Icon(Icons.logout_rounded, color: Colors.redAccent),
+                    title: const Text('Logout', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                    onTap: () {
+                      Provider.of<AuthProvider>(context, listen: false).logout();
+                      Navigator.pushReplacementNamed(context, '/login');
+                    },
+                  ),
+                ],
               ),
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                leading: const Icon(Icons.quiz, size: 28),
-                title: const Text('Live Quiz', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-                onTap: () {
-                  Navigator.pop(context);
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const QuizScreen()));
-                },
-              ),
-            ],
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              leading: const Icon(Icons.campaign, size: 28),
-              title: const Text('Announcements', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const AnnouncementsScreen()));
-              },
-            ),
-            if (!isGuest)
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                leading: const Icon(Icons.feedback, size: 28),
-                title: const Text('Feedback / Anti-Ragging', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-                onTap: () {
-                  Navigator.pop(context);
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const FeedbackScreen()));
-                },
-              ),
-            if (!isGuest)
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                leading: const Icon(Icons.lock, size: 28),
-                title: const Text('Change Password', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-                onTap: () {
-                  Navigator.pop(context);
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const ChangePasswordScreen()));
-                },
-              ),
-            ListTile(
-              leading: const Icon(Icons.logout),
-              title: const Text('Logout'),
-              onTap: () {
-                Provider.of<AuthProvider>(context, listen: false).logout();
-                Navigator.pushReplacementNamed(context, '/login');
-              },
             ),
           ],
         ),
       ),
-      body: _screens[_currentIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.dashboard), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.map), label: 'Navigate'),
-          BottomNavigationBarItem(icon: Icon(Icons.group), label: 'Clubs'),
-        ],
-      ),
+      body: Builder(builder: (context) {
+        final availableScreens = [
+          const DashboardScreen(),
+          const QnAScreen(),
+          if (!isGuest) const AttendXScanner(),
+          const NavigatorScreen(),
+          const ProfileScreen(),
+        ];
+        // Ensure index is valid when switching roles dynamically
+        final safeIndex = _currentIndex < availableScreens.length ? _currentIndex : 0;
+        return availableScreens[safeIndex];
+      }),
+      bottomNavigationBar: Builder(builder: (context) {
+        final availableItems = [
+          const BottomNavigationBarItem(icon: Icon(Icons.home_filled), label: 'Home'),
+          const BottomNavigationBarItem(icon: Icon(Icons.forum_rounded), label: 'Q&A'),
+          if (!isGuest) const BottomNavigationBarItem(icon: Icon(Icons.qr_code_scanner_rounded), label: 'AttendX'),
+          const BottomNavigationBarItem(icon: Icon(Icons.map_rounded), label: 'Campus'),
+          const BottomNavigationBarItem(icon: Icon(Icons.person_rounded), label: 'Profile'),
+        ];
+        // Ensure index is valid when switching roles dynamically
+        final safeIndex = _currentIndex < availableItems.length ? _currentIndex : 0;
+        return BottomNavigationBar(
+          currentIndex: safeIndex,
+          onTap: (index) => setState(() => _currentIndex = index),
+          type: BottomNavigationBarType.fixed,
+          selectedItemColor: const Color(0xFF002D62),
+          unselectedItemColor: const Color(0xFF94A3B8),
+          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 10),
+          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 10),
+          items: availableItems,
+        );
+      }),
     );
   }
 }

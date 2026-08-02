@@ -5,10 +5,12 @@ import 'package:app/core/models/user.dart';
 import 'package:app/core/api_config.dart';
 
 class AuthService {
-  // Use 10.0.2.2 for Android Emulator, or your local network IP for real device
+  // Session-only token (not persisted)
+  static String? _sessionToken;
+
   static String get baseUrl => '${ApiConfig.baseUrl}/api/auth';
 
-  Future<Map<String, dynamic>> login(String username, String password) async {
+  Future<Map<String, dynamic>> login(String username, String password, bool rememberMe) async {
     final response = await http.post(
       Uri.parse('$baseUrl/login'),
       headers: {'Content-Type': 'application/json'},
@@ -17,9 +19,20 @@ class AuthService {
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('jwt_token', data['token']);
-      await prefs.setString('jwt_refresh_token', data['refreshToken']);
+      final token = data['token'] ?? '';
+      
+      if (rememberMe) {
+        // Persisted: survives app restarts
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('token', token);
+        await prefs.remove('session_token'); // Clear session-only
+      } else {
+        // Session-only
+        _sessionToken = token;
+        // Also store for other screens that read from prefs
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('token', token);
+      }
       
       return {'success': true, 'user': User.fromJson(data['user'])};
     } else {
@@ -29,13 +42,37 @@ class AuthService {
   }
 
   Future<void> logout() async {
+    _sessionToken = null;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('jwt_token');
-    await prefs.remove('jwt_refresh_token');
+    await prefs.remove('token');
   }
 
   Future<String?> getToken() async {
+    if (_sessionToken != null) return _sessionToken;
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('jwt_token');
+    return prefs.getString('token');
+  }
+
+  /// Try to restore a persisted session
+  Future<Map<String, dynamic>?> tryRestoreSession() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+    if (token == null) return null;
+
+    try {
+      final res = await http.get(
+        Uri.parse('$baseUrl/profile'),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        return {'token': token, 'user': User.fromJson(data)};
+      }
+    } catch (_) {}
+    
+    // Token is invalid
+    await prefs.remove('token');
+    return null;
   }
 }
+

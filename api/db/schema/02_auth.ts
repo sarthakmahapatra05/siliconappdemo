@@ -44,6 +44,7 @@ export const students = pgTable("students", {
   gender: varchar("gender", { length: 20 }),
   is_hostelier: boolean("is_hostelier"),
   faculty_advisor_group_id: uuid("faculty_advisor_group_id"), // FK to faculty_advisor_groups later
+  antiragging_form_number: varchar("antiragging_form_number", { length: 50 }),
   is_profile_completed: boolean("is_profile_completed").notNull().default(false),
   profile_completed_at: timestamp("profile_completed_at", { withTimezone: true }),
   updated_at: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

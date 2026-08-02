@@ -1,16 +1,26 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../../core/components/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { Mail, Lock, ArrowRight, ShieldCheck } from 'lucide-react';
 
 export default function Login() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
+  const handleForgotPassword = (e: React.MouseEvent) => {
+    e.preventDefault();
+    alert("Please contact InfoCELL to reset your password. Note: Once logged in, you can manually change your password from the settings.");
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoading(true);
+    setError('');
     try {
       const res = await fetch('http://localhost:3000/api/auth/login', {
         method: 'POST',
@@ -20,50 +30,101 @@ export default function Login() {
       const data = await res.json();
       
       if (res.ok) {
-        login(data.token, data.user);
+        if (data.user.role === 'student' || data.user.role === 'student_mentor') {
+          setError('Access denied: Students and Student Mentors must use the mobile app.');
+          setLoading(false);
+          return;
+        }
+
+        // Visual transition delay
+        await new Promise(resolve => setTimeout(resolve, 600));
+        login(data.token, data.user, rememberMe);
         navigate('/');
       } else {
         setError(data.error);
       }
     } catch (err) {
-      setError('Network error');
+      setError('Network error. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="login-container">
-      
-      <div className="login-header">
-        <div style={{ background: 'var(--brand-primary)', padding: '0.5rem', borderRadius: '8px', display: 'flex' }}>
-          <img src="/silicon.png" alt="Silicon Logo" style={{ height: '40px' }} />
+    <div className="login-layout">
+      {/* Left Branding Panel */}
+      <div className="login-branding">
+        <div className="login-branding-overlay"></div>
+        <div className="login-branding-content">
+          <div className="logo-container">
+            <img src="/silicon.png" alt="Silicon Logo" />
+          </div>
+          <h1>Silicon University</h1>
+          <p className="tagline">beyond teaching...</p>
+          
         </div>
-        <span style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)' }}>Silicon Induction</span>
+        
+        <div className="glowing-orb orb-1"></div>
+        <div className="glowing-orb orb-2"></div>
       </div>
 
-      <div className="glass-panel login-panel" style={{ background: 'white' }}>
-        <h2 style={{ textAlign: 'center', marginBottom: '2.5rem', color: 'var(--brand-primary)' }}>Staff Portal</h2>
-        {error && <div style={{ color: 'red', marginBottom: '1.5rem', textAlign: 'center', fontWeight: 500, padding: '0.75rem', background: '#fee2e2', borderRadius: '8px' }}>{error}</div>}
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600, fontSize: '0.95rem' }}>Username</label>
-            <input 
-              type="text" 
-              value={username} 
-              onChange={e => setUsername(e.target.value)}
-              style={{ width: '100%', padding: '1rem', borderRadius: '12px', border: '1px solid var(--border-color)', background: '#f8fafc', color: 'var(--text-primary)', fontSize: '1rem', transition: 'border 0.2s' }}
-            />
+      {/* Right Form Panel */}
+      <div className="login-form-container">
+        <div className="login-form-wrapper">
+          <div className="login-form-header">
+            <h2>Portal Login</h2>
+            <p>Please enter your credentials to continue</p>
           </div>
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600, fontSize: '0.95rem' }}>Password</label>
-            <input 
-              type="password" 
-              value={password} 
-              onChange={e => setPassword(e.target.value)}
-              style={{ width: '100%', padding: '1rem', borderRadius: '12px', border: '1px solid var(--border-color)', background: '#f8fafc', color: 'var(--text-primary)', fontSize: '1rem', transition: 'border 0.2s' }}
-            />
-          </div>
-          <button type="submit" className="btn-primary" style={{ marginTop: '1.5rem', width: '100%', padding: '1rem', fontSize: '1.1rem' }}>Secure Login</button>
-        </form>
+
+          {error && (
+            <div className="login-error">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="modern-login-form">
+            <div className="input-group">
+              <label>Username</label>
+              <div className="input-wrapper">
+                <Mail className="input-icon" size={18} />
+                <input 
+                  type="text" 
+                  placeholder="Enter your username"
+                  value={username} 
+                  onChange={e => setUsername(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="input-group">
+              <label>Password</label>
+              <div className="input-wrapper">
+                <Lock className="input-icon" size={18} />
+                <input 
+                  type="password" 
+                  placeholder="••••••••"
+                  value={password} 
+                  onChange={e => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="form-options">
+              <label className="remember-me">
+                <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
+                <span>Remember me</span>
+              </label>
+              <a href="#" className="forgot-password" onClick={handleForgotPassword}>Forgot password?</a>
+            </div>
+
+            <button type="submit" className="btn-login" disabled={loading}>
+              {loading ? 'Authenticating...' : 'Sign In'}
+              {!loading && <ArrowRight size={18} className="btn-icon" />}
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   );

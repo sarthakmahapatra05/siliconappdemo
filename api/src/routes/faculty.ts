@@ -8,28 +8,114 @@ import { eq, or, inArray } from 'drizzle-orm';
 import { jwtMiddleware, roleMiddleware } from '../middleware/auth';
 
 const facultyRoutes = new Hono();
-facultyRoutes.use('*', jwtMiddleware(), roleMiddleware(['teacher']));
+facultyRoutes.use('*', jwtMiddleware(), roleMiddleware(['teacher', 'admin', 'developer', 'student_mentor']));
 
 facultyRoutes.get('/sessions', async (c) => {
   const user = c.get('user');
   
-  const group = await db.select().from(facultyAdvisorGroups).where(
-    or(eq(facultyAdvisorGroups.faculty_advisor_id, user.uid), eq(facultyAdvisorGroups.advisor_head_id, user.uid))
-  ).limit(1);
+  let group;
+  if (user.role === 'student_mentor') {
+    group = await db.select().from(facultyAdvisorGroups).where(
+      eq(facultyAdvisorGroups.student_mentor_id, user.uid)
+    ).limit(1);
+  } else {
+    group = await db.select().from(facultyAdvisorGroups).where(
+      or(eq(facultyAdvisorGroups.faculty_advisor_id, user.uid), eq(facultyAdvisorGroups.advisor_head_id, user.uid))
+    ).limit(1);
+  }
 
-  if (!group.length) return c.json({ sessions: [] });
+  if (!group.length) {
+    if (user.role === 'student_mentor') return c.json({ sessions: [] });
+    // Return all sessions for testing if no group assigned
+    const sessions = await db.select().from(attendxSessions).where(eq(attendxSessions.faculty_id, user.uid));
+    return c.json({ sessions });
+  }
 
   const sessions = await db.select().from(attendxSessions).where(eq(attendxSessions.faculty_advisor_group_id, group[0].id));
   return c.json({ sessions });
+});
+
+facultyRoutes.post('/sessions', async (c) => {
+  try {
+    const user = c.get('user');
+    if (user.role === 'student_mentor') {
+      return c.json({ error: 'Student mentors cannot create sessions' }, 403);
+    }
+    const { label, expected_headcount, type, room } = await c.req.json();
+    
+    // Find fa group for user
+    const group = await db.select().from(facultyAdvisorGroups).where(
+      or(eq(facultyAdvisorGroups.faculty_advisor_id, user.uid), eq(facultyAdvisorGroups.advisor_head_id, user.uid))
+    ).limit(1);
+
+    const [newSession] = await db.insert(attendxSessions).values({
+      faculty_id: user.uid,
+      mode: 'class',
+      label: label || room || 'Session',
+      window_minutes: 60,
+      session_slot: 'morning',
+      faculty_advisor_group_id: group.length ? group[0].id : null,
+      warn_threshold: expected_headcount || 50
+    }).returning();
+
+    return c.json({ success: true, session: newSession });
+  } catch (err: any) {
+    console.error('Create session error:', err);
+    return c.json({ error: 'Failed to create session' }, 500);
+  }
+});
+
+facultyRoutes.put('/sessions/:id', async (c) => {
+  try {
+    const user = c.get('user');
+    if (user.role === 'student_mentor') {
+      return c.json({ error: 'Student mentors cannot update sessions' }, 403);
+    }
+    const id = c.req.param('id');
+    const { label, expected_headcount, room } = await c.req.json();
+
+    const [updated] = await db.update(attendxSessions).set({
+      label: label || room || 'Session',
+      warn_threshold: expected_headcount || 50,
+      updated_at: new Date()
+    }).where(eq(attendxSessions.id, id)).returning();
+
+    return c.json({ success: true, session: updated });
+  } catch (err: any) {
+    console.error('Update session error:', err);
+    return c.json({ error: 'Failed to update session' }, 500);
+  }
+});
+
+facultyRoutes.delete('/sessions/:id', async (c) => {
+  try {
+    const user = c.get('user');
+    if (user.role === 'student_mentor') {
+      return c.json({ error: 'Student mentors cannot delete sessions' }, 403);
+    }
+    const id = c.req.param('id');
+    await db.delete(attendxSessions).where(eq(attendxSessions.id, id));
+    return c.json({ success: true });
+  } catch (err: any) {
+    console.error('Delete session error:', err);
+    return c.json({ error: 'Failed to delete session' }, 500);
+  }
 });
 
 facultyRoutes.get('/attendance/session/:id', async (c) => {
   const user = c.get('user');
   const sessionId = c.req.param('id');
   
-  const group = await db.select().from(facultyAdvisorGroups).where(
-    or(eq(facultyAdvisorGroups.faculty_advisor_id, user.uid), eq(facultyAdvisorGroups.advisor_head_id, user.uid))
-  ).limit(1);
+  let group;
+  if (user.role === 'student_mentor') {
+    group = await db.select().from(facultyAdvisorGroups).where(
+      eq(facultyAdvisorGroups.student_mentor_id, user.uid)
+    ).limit(1);
+  } else {
+    group = await db.select().from(facultyAdvisorGroups).where(
+      or(eq(facultyAdvisorGroups.faculty_advisor_id, user.uid), eq(facultyAdvisorGroups.advisor_head_id, user.uid))
+    ).limit(1);
+  }
 
   if (!group.length) return c.json({ error: 'No group assigned' }, 403);
 
@@ -56,9 +142,16 @@ facultyRoutes.get('/attendance/session/:id', async (c) => {
 facultyRoutes.get('/attendance/aggregate', async (c) => {
   const user = c.get('user');
   
-  const group = await db.select().from(facultyAdvisorGroups).where(
-    or(eq(facultyAdvisorGroups.faculty_advisor_id, user.uid), eq(facultyAdvisorGroups.advisor_head_id, user.uid))
-  ).limit(1);
+  let group;
+  if (user.role === 'student_mentor') {
+    group = await db.select().from(facultyAdvisorGroups).where(
+      eq(facultyAdvisorGroups.student_mentor_id, user.uid)
+    ).limit(1);
+  } else {
+    group = await db.select().from(facultyAdvisorGroups).where(
+      or(eq(facultyAdvisorGroups.faculty_advisor_id, user.uid), eq(facultyAdvisorGroups.advisor_head_id, user.uid))
+    ).limit(1);
+  }
 
   if (!group.length) return c.json({ error: 'No group assigned' }, 403);
 
