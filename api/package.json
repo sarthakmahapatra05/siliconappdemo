@@ -1,0 +1,36 @@
+{
+  "name": "silicon-induction-api",
+  "version": "1.0.0",
+  "description": "SiliconInduction Backend API",
+  "main": "src/index.ts",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit push"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.0.12",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.4.2",
+    "drizzle-orm": "^0.45.2",
+    "hono": "^4.0.0",
+    "ioredis": "^5.11.1",
+    "iovalkey": "^0.4.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.22.0",
+    "postgres": "^3.4.0",
+    "uuid": "^9.0.0",
+    "ws": "^8.21.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/bun": "^1.0.0",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/pg": "^8.20.0",
+    "@types/ws": "^8.18.1",
+    "drizzle-kit": "^0.31.10",
+    "tsx": "^4.23.1",
+    "typescript": "^5.0.0"
+  }
+}
