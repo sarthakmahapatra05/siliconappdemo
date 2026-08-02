@@ -267,11 +267,30 @@ function rebuildFloorNodeMap() {
   FLOOR_NODES.forEach(n => { floorNodeMap[n.id] = n; });
 }
 
+// ── Floor plan drawing size ───────────────────────────────────────────────────
+// The user-space dimensions a floor plan's coordinates are expressed in. Falls
+// back to the default when a plan asset does not record its own viewBox.
+function floorViewSize(building, floor) {
+  const item = FLOOR_SVGS[building]?.[floor];
+  const w = Number(item?.view_w);
+  const h = Number(item?.view_h);
+  return {
+    w: Number.isFinite(w) && w > 0 ? w : FLOOR_VIEW_W_DEFAULT,
+    h: Number.isFinite(h) && h > 0 ? h : FLOOR_VIEW_H_DEFAULT
+  };
+}
+
 // ── Phase B: permission check ─────────────────────────────────────────────────
 // Admin always bypasses. Guest respects FLOOR_PERMISSIONS per building.
+//
+// Unset means visible. Floor plans are the point of the feature, so a building
+// nobody has configured has to be viewable — defaulting to restricted meant
+// every building showed "Access Restricted" until an admin toggled it, which
+// is indistinguishable from the feature being broken. Restricting is now the
+// deliberate act, via the Floor Plan Mapping panel.
 function canViewFloorPlan(building) {
   if (currentUserRole === 'admin') return true;
-  return FLOOR_PERMISSIONS[building]?.public === true;
+  return FLOOR_PERMISSIONS[building]?.public !== false;
 }
 
 // ── Phase B: fixed-cost floor routing (Option B) ──────────────────────────────
@@ -286,12 +305,26 @@ function floorTransitionCost(stairwellNode) {
 // ── Phase A-coord: per-floor-edge cost lookup (Option C) ─────────────────────
 // Returns the travel_seconds for a floor edge.
 // Falls back to FLOOR_TRAVEL_SECONDS_DEFAULT when no override is set.
-function getFloorEdgeCost(key) {
+function getFloorEdgeCost(key, a, b) {
   const override = FLOOR_EDGE_COSTS[key];
   if (override && Number.isFinite(Number(override.travel_seconds))) {
     return clamp(Number(override.travel_seconds), FLOOR_EDGE_COST_MIN, FLOOR_EDGE_COST_MAX);
   }
+  // An edge between two floors is a floor change, not a corridor step, so it
+  // defaults to the higher constant. Endpoints are optional: callers that only
+  // have the key get the flat default, which is what a same-floor edge is.
+  const na = a ? floorNodeMap[a] : null;
+  const nb = b ? floorNodeMap[b] : null;
+  if (na && nb && na.floor !== nb.floor) return FLOOR_CROSS_FLOOR_SECONDS_DEFAULT;
   return FLOOR_TRAVEL_SECONDS_DEFAULT;
+}
+
+// True when an edge joins two different floors — it cannot be drawn on a single
+// plan, so the renderers and the path-shape editor skip it.
+function isCrossFloorEdge(a, b) {
+  const na = floorNodeMap[a];
+  const nb = floorNodeMap[b];
+  return !!na && !!nb && na.building === nb.building && na.floor !== nb.floor;
 }
 
 // ── Phase B: unified graph builder ───────────────────────────────────────────
@@ -321,26 +354,37 @@ function buildUnifiedGraph() {
     const nb  = floorNodeMap[b];
     if (!na || !nb) return;
     const key  = floorEdgeKey(a, b);
-    const base = getFloorEdgeCost(key);
+    const base = getFloorEdgeCost(key, a, b);
     const cost = base * ((na.is_accessible === false || nb.is_accessible === false) ? 100 : 1);
     graph[a][b] = cost;
     graph[b][a] = cost;
   });
 
-  // Step 4: add campus stairwell ↔ floor entry transition edges
-  // A floor node connects to a campus stairwell via its stairwell_node field.
+  // Step 4: add campus ↔ floor entry edges.
+  //
+  // This was two steps. The first wired a floor node to a campus
+  // stairwell/elevator via stairwell_node, gated on that stairwell serving the
+  // floor; the second wired entry_node to any campus node. The first was a
+  // special case of the second once cross-floor edges existed, so it is retired
+  // and its data migrated (migrateStairwellLinks in state.js).
+  // Unlike step 4 this accepts ANY campus node and does not check floors: an
+  // entrance is a door between one campus node and one floor node, so the only
+  // thing that can invalidate it is the campus node ceasing to exist.
   FLOOR_NODES.forEach(floorNode => {
-    const stairwellId = floorNode.stairwell_node;
-    if (!stairwellId || !nodeMap[stairwellId]) return;
-    const stairwell = nodeMap[stairwellId];
-    // Only wire if the stairwell serves the floor this node is on
-    if (stairwell.floor_from !== floorNode.floor &&
-        stairwell.floor_to   !== floorNode.floor) return;
-    const cost = floorTransitionCost(stairwell);
-    if (!graph[stairwellId]) graph[stairwellId] = {};
+    const entryId = floorNode.entry_node;
+    if (!entryId || !nodeMap[entryId]) return;
+    const entry = nodeMap[entryId];
+    const base  = Number.isFinite(Number(floorNode.entry_seconds))
+      ? clamp(Number(floorNode.entry_seconds), FLOOR_EDGE_COST_MIN, FLOOR_EDGE_COST_MAX)
+      : FLOOR_ENTRY_SECONDS_DEFAULT;
+    // Same ×100 penalty the rest of the model uses: an inaccessible door is
+    // still passable in principle, just never the route an accessible trip takes.
+    const cost = base *
+      ((entry.is_accessible === false || floorNode.is_accessible === false) ? 100 : 1);
+    if (!graph[entryId]) graph[entryId] = {};
     if (!graph[floorNode.id]) graph[floorNode.id] = {};
-    graph[stairwellId][floorNode.id] = cost;
-    graph[floorNode.id][stairwellId] = cost;
+    graph[entryId][floorNode.id] = cost;
+    graph[floorNode.id][entryId] = cost;
   });
 }
 
@@ -449,6 +493,11 @@ function mapDistance(a, b) {
   return Math.sqrt(dx * dx + dy * dy);
 }
 
+// Campus-space distance only — deliberately nodeMap, not graphNode(). Floor
+// segments are priced in seconds (FLOOR_TRAVEL_SECONDS_DEFAULT / per-edge
+// overrides), and their coordinates are in a floor plan's own SVG user space,
+// so folding them in here would add plan units to a figure that gets converted
+// to metres by METERS_PER_MAP_UNIT.
 function getPathDistance(path) {
   let total = 0;
   for (let i = 1; i < path.length; i++) {
@@ -509,14 +558,53 @@ class MinHeap {
 // SECTION 8 — Dijkstra shortest path
 // ══════════════════════════════════════════════════════════════════════════════
 
+// Resolve an id from either graph. buildUnifiedGraph() puts campus and floor
+// nodes into one `graph`, but they live in two different lookup maps — a plain
+// nodeMap[id] misses every floor node, which used to make the traversal below
+// discard them all and left cross-floor routing permanently unreachable.
+function graphNode(id) {
+  return nodeMap[id] || floorNodeMap[id] || null;
+}
+
+// Which side of the graph owns an id, or null if it is free.
+//
+// graphNode() above resolves campus first, so a campus node sharing an id with
+// a floor node shadows it completely: the floor node stays drawn on its plan
+// but nothing that resolves by id can route to it, select it, or link to it.
+// Creation and rename go through here so that tie can never be created — the
+// two id spaces look separate but share one keyspace in `graph`.
+function idOwner(id) {
+  const key = String(id || '').trim();
+  if (!key) return null;
+  if (nodeMap[key])      return 'campus';
+  if (floorNodeMap[key]) return 'floor';
+  return null;
+}
+
+// Message for a refused create/rename, naming the side that holds the id — the
+// conflicting node is usually not on screen, so "already exists" alone leaves
+// the admin hunting for something invisible.
+function idTakenMessage(id) {
+  return idOwner(id) === 'floor'
+    ? `A floor node already uses "${id}"`
+    : `A campus node already uses "${id}"`;
+}
+
 function dijkstra(start, end, options = {}) {
-  if (!hasPosition(nodeMap[start]) || !hasPosition(nodeMap[end])) return null;
+  if (!hasPosition(graphNode(start)) || !hasPosition(graphNode(end))) return null;
   const accessibleOnly = options.accessibleOnly === true;
   const dist    = {};
   const prev    = {};
   const visited = new Set();
 
+  // Floor nodes need dist/prev entries too — without them `alt < dist[v]`
+  // compares against undefined, which is always false, so no floor node could
+  // ever be relaxed into the path.
   NODES.forEach(n => {
+    dist[n.id] = Infinity;
+    prev[n.id] = null;
+  });
+  FLOOR_NODES.forEach(n => {
     dist[n.id] = Infinity;
     prev[n.id] = null;
   });
@@ -533,8 +621,8 @@ function dijkstra(start, end, options = {}) {
     if (u === end) break;
 
     Object.entries(graph[u] || {}).forEach(([v, w]) => {
-      if (!Number.isFinite(w) || !hasPosition(nodeMap[v])) return;
-      if (accessibleOnly && nodeMap[v]?.is_accessible === false && v !== end) return;
+      if (!Number.isFinite(w) || !hasPosition(graphNode(v))) return;
+      if (accessibleOnly && graphNode(v)?.is_accessible === false && v !== end) return;
       const alt = dist[u] + w;
       if (alt < dist[v]) {
         dist[v] = alt;

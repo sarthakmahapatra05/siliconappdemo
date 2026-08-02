@@ -1,0 +1,1364 @@
+<?xml version="1.0" standalone="no"?>
+<svg viewBox="0 0 1024 768" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd" xml:space="preserve" >
+<defs >
+<clipPath id="clipId0" >
+<path d="M0,768 1024,768 1024,0 0,0 z" />
+</clipPath>
+</defs>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.1" />
+<g clip-path="url(#clipId0)" fill="rgb(0,0,0)" stroke="rgb(0,0,0)" stroke-width="0.1" >
+<text transform="matrix(5.59617 0 -0 8.47904 442.522 602.244)" font-family="Romantic,'sans-serif'" font-size="1.479" >SECOND FLOOR</text>
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="416.36,180.938 435.281,180.938 " />
+<polyline points="416.36,178.582 435.595,178.582 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="435.281,180.963 382.994,195.069 " />
+<polyline points="382.994,180.938 435.988,195.069 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="382.994,195.069 436.223,195.069 " />
+<polyline points="382.994,199.78 436.223,199.78 " />
+<polyline points="420.717,466.399 435.124,466.399 " />
+<polyline points="420.717,464.043 435.124,464.043 " />
+<polyline points="453.181,551.189 431.081,551.189 " />
+<polyline points="438.578,548.834 428.725,548.834 " />
+<polyline points="428.725,564.85 455.536,564.85 " />
+<polyline points="431.081,560.139 453.181,560.139 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="371.688,564.85 371.688,570.503 382.994,570.503 382.994,564.85 371.688,564.85 " />
+<polyline points="371.688,564.85 371.688,570.503 382.994,570.503 382.994,564.85 371.688,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="312.335,564.85 312.335,587.461 " />
+<polyline points="357.556,587.461 357.556,564.85 " />
+<polyline points="267.113,576.155 267.113,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="292.55,564.85 286.898,564.85 286.898,576.155 292.55,576.155 292.55,564.85 " />
+<polyline points="292.55,564.85 286.898,564.85 286.898,576.155 292.55,576.155 292.55,564.85 " />
+<polyline points="202.107,564.85 196.455,564.85 196.455,576.155 202.107,576.155 202.107,564.85 " />
+<polyline points="202.107,564.85 196.455,564.85 196.455,576.155 202.107,576.155 202.107,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="221.892,576.155 221.892,564.85 " />
+<polyline points="176.67,564.85 176.67,587.461 " />
+<polyline points="131.449,564.85 131.449,576.155 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="111.664,564.85 106.012,564.85 106.012,576.155 111.664,576.155 111.664,564.85 " />
+<polyline points="111.664,564.85 106.012,564.85 106.012,576.155 111.664,576.155 111.664,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="111.664,573.8 129.093,573.8 " />
+<polyline points="111.664,569.56 129.093,569.56 " />
+<polyline points="111.664,576.155 131.449,576.155 " />
+<polyline points="269.469,573.8 286.898,573.8 " />
+<polyline points="269.469,569.56 286.898,569.56 " />
+<polyline points="267.113,576.155 286.898,576.155 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="202.107,587.461 286.427,587.461 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="179.026,569.56 196.455,569.56 " />
+<polyline points="179.026,585.105 197.397,585.105 " />
+<polyline points="176.67,587.461 202.107,587.461 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="131.449,576.155 176.673,576.155 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="179.026,569.56 179.026,585.105 " />
+<polyline points="129.093,569.56 129.093,573.8 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="131.449,566.734 176.67,566.734 " />
+<polyline points="131.449,567.676 176.67,567.676 " />
+<polyline points="131.449,569.56 176.67,569.56 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="269.469,573.8 269.469,569.56 " />
+<polyline points="202.107,569.56 219.536,569.56 " />
+<polyline points="202.107,573.8 219.536,573.8 " />
+<polyline points="202.107,576.155 221.892,576.155 " />
+<polyline points="197.397,576.155 197.397,585.105 " />
+<polyline points="202.107,576.155 202.107,587.461 " />
+<polyline points="219.536,573.8 219.536,569.56 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="221.892,567.676 267.113,567.676 " />
+<polyline points="221.892,569.56 267.113,569.56 " />
+<polyline points="221.892,566.734 267.113,566.734 " />
+<polyline points="221.892,576.155 267.113,576.155 " />
+<polyline points="312.335,587.461 357.556,587.461 " />
+<polyline points="312.335,566.734 357.556,566.734 " />
+<polyline points="312.335,567.676 357.556,567.676 " />
+<polyline points="312.335,569.56 357.556,569.56 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="309.98,569.56 309.98,585.105 " />
+<polyline points="291.608,576.155 291.608,585.105 " />
+<polyline points="286.898,576.155 286.898,587.461 " />
+<polyline points="309.98,585.105 291.608,585.105 " />
+<polyline points="309.98,569.56 292.55,569.56 " />
+<polyline points="312.335,587.461 286.898,587.461 " />
+<polyline points="359.912,569.56 371.688,569.56 " />
+<polyline points="359.912,585.105 359.912,569.56 " />
+<polyline points="359.912,585.105 378.283,585.105 " />
+<polyline points="378.283,570.503 378.283,585.105 " />
+<polyline points="382.994,570.503 382.994,587.461 " />
+<polyline points="357.556,587.461 382.994,587.461 " />
+<polyline points="111.664,404.219 115.433,404.219 " />
+<polyline points="111.664,402.335 115.433,402.335 " />
+<polyline points="111.664,171.988 131.449,171.988 " />
+<polyline points="111.664,174.343 129.093,174.343 " />
+<polyline points="111.664,178.582 129.093,178.582 " />
+<polyline points="111.664,183.293 131.449,183.293 " />
+<polyline points="111.664,564.85 131.449,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="111.664,345.808 106.012,345.808 106.012,334.503 111.664,334.503 111.664,345.808 " />
+<polyline points="111.664,345.808 106.012,345.808 106.012,334.503 111.664,334.503 111.664,345.808 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="94.7062,183.293 94.7062,341.097 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="106.012,564.85 106.012,413.64 " />
+<polyline points="110.722,564.85 110.722,413.64 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="106.012,564.85 94.7062,564.85 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="106.012,498.195 106.012,480.295 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="111.664,402.335 106.012,402.335 106.012,413.64 111.664,413.64 111.664,402.335 " />
+<polyline points="111.664,402.335 106.012,402.335 106.012,413.64 111.664,413.64 111.664,402.335 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="106.012,183.293 106.012,334.503 " />
+<polyline points="110.722,183.293 110.722,334.503 " />
+<polyline points="106.012,249.948 106.012,267.848 " />
+<polyline points="106.012,270.203 106.012,334.503 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="106.012,183.293 94.7062,183.293 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="111.664,183.293 106.012,183.293 106.012,171.988 111.664,171.988 111.664,183.293 " />
+<polyline points="111.664,183.293 106.012,183.293 106.012,171.988 111.664,171.988 111.664,183.293 " />
+<polyline points="382.994,345.808 377.341,345.808 377.341,334.503 382.994,334.503 382.994,345.808 " />
+<polyline points="382.994,345.808 377.341,345.808 377.341,334.503 382.994,334.503 382.994,345.808 " />
+<polyline points="292.55,345.808 286.898,345.808 286.898,334.503 292.55,334.503 292.55,345.808 " />
+<polyline points="292.55,345.808 286.898,345.808 286.898,334.503 292.55,334.503 292.55,345.808 " />
+<polyline points="202.107,345.808 196.455,345.808 196.455,334.503 202.107,334.503 202.107,345.808 " />
+<polyline points="202.107,345.808 196.455,345.808 196.455,334.503 202.107,334.503 202.107,345.808 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="286.898,343.924 283.129,343.924 " />
+<polyline points="286.898,345.808 283.129,345.808 " />
+<polyline points="267.113,564.85 286.898,564.85 " />
+<polyline points="176.67,564.85 196.455,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="131.449,564.85 176.67,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="rgb(0,0,0)" stroke="rgb(0,0,0)" stroke-width="0.1" >
+<text transform="matrix(3.46128e-016 -5.65269 5.65269 3.46128e-016 175.672 506.886)" font-family="Swis721 BT,'sans-serif'" font-style="italic" font-size="1.3898" >English Lab-1</text>
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="202.107,564.85 221.892,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="221.892,564.85 267.113,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="202.578,404.219 287.369,404.219 " />
+<polyline points="202.578,402.335 287.369,402.335 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="202.578,402.335 196.926,402.335 196.926,413.64 202.578,413.64 202.578,402.335 " />
+<polyline points="202.578,402.335 196.926,402.335 196.926,413.64 202.578,413.64 202.578,402.335 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="378.283,413.64 378.283,464.043 " />
+<polyline points="382.994,413.64 382.994,464.043 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="312.335,564.85 357.556,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="312.335,564.85 292.55,564.85 " />
+<polyline points="420.717,466.399 420.717,464.043 " />
+<polyline points="382.994,464.043 403.759,464.043 " />
+<polyline points="382.994,466.399 403.759,466.399 " />
+<polyline points="403.759,466.399 403.759,464.043 " />
+<polyline points="392.454,551.189 382.994,551.189 " />
+<polyline points="394.809,548.834 382.994,548.834 " />
+<polyline points="382.994,473.465 382.994,548.834 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="382.994,464.043 377.341,464.043 377.341,473.465 382.994,473.465 382.994,464.043 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="394.809,553.544 428.725,553.544 " />
+<polyline points="394.809,551.66 428.725,551.66 " />
+<polyline points="394.809,550.718 428.725,550.718 " />
+<polyline points="394.809,548.834 428.725,548.834 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="382.994,564.85 394.809,564.85 " />
+<polyline points="382.994,560.139 392.454,560.139 " />
+<polyline points="357.556,564.85 371.688,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="394.809,564.85 428.725,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="382.994,551.189 382.994,560.139 " />
+<polyline points="378.283,473.465 378.283,564.85 " />
+<polyline points="431.081,551.189 431.081,560.139 " />
+<polyline points="392.454,551.189 392.454,560.139 " />
+<polyline points="428.725,548.834 428.725,564.85 " />
+<polyline points="394.809,548.834 394.809,564.85 " />
+<polyline points="293.021,402.335 349.077,402.335 " />
+<polyline points="293.021,404.69 349.077,404.69 " />
+<polyline points="350.019,343.453 377.341,343.453 " />
+<polyline points="292.55,345.808 377.341,345.808 " />
+<polyline points="315.632,404.69 326.467,404.69 " />
+<polyline points="315.632,402.335 326.467,402.335 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="293.021,402.335 287.369,402.335 287.369,413.64 293.021,413.64 293.021,402.335 " />
+<polyline points="293.021,402.335 287.369,402.335 287.369,413.64 293.021,413.64 293.021,402.335 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="292.55,343.453 377.341,343.453 " />
+<polyline points="290.902,264.315 361.325,264.315 " />
+<polyline points="290.902,261.96 361.325,261.96 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="382.994,402.335 377.341,402.335 377.341,413.64 382.994,413.64 382.994,402.335 " />
+<polyline points="382.994,402.335 377.341,402.335 377.341,413.64 382.994,413.64 382.994,402.335 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="267.113,183.293 286.898,183.293 " />
+<polyline points="269.469,178.582 286.898,178.582 " />
+<polyline points="269.469,174.343 286.898,174.343 " />
+<polyline points="267.113,171.988 286.898,171.988 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="202.107,160.682 286.898,160.682 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="rgb(0,0,0)" stroke="rgb(0,0,0)" stroke-width="0.1" >
+<text transform="matrix(3.46128e-016 -5.65269 5.65269 3.46128e-016 198.001 288.767)" font-family="Swis721 BT,'sans-serif'" font-style="italic" font-size="1.3898" >CLASS ROOM</text>
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="179.026,163.038 197.397,163.038 " />
+<polyline points="176.67,160.682 202.107,160.682 " />
+<polyline points="179.026,178.582 196.455,178.582 " />
+<polyline points="176.67,183.293 196.455,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="131.449,171.988 176.703,171.988 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="179.026,178.582 179.026,163.038 " />
+<polyline points="176.67,183.293 176.67,160.682 " />
+<polyline points="129.093,178.582 129.093,174.343 " />
+<polyline points="131.449,183.293 131.449,171.988 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="131.449,183.293 176.67,183.293 " />
+<polyline points="131.449,178.582 176.67,178.582 " />
+<polyline points="131.449,180.467 176.67,180.467 " />
+<polyline points="131.449,181.409 176.67,181.409 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="269.469,174.343 269.469,178.582 " />
+<polyline points="267.113,171.988 267.113,183.293 " />
+<polyline points="202.107,183.293 221.892,183.293 " />
+<polyline points="202.107,178.582 219.536,178.582 " />
+<polyline points="202.107,174.343 219.536,174.343 " />
+<polyline points="202.107,171.988 221.892,171.988 " />
+<polyline points="202.107,171.988 202.107,160.682 " />
+<polyline points="197.397,171.988 197.397,163.038 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="202.107,183.293 196.455,183.293 196.455,171.988 202.107,171.988 202.107,183.293 " />
+<polyline points="202.107,183.293 196.455,183.293 196.455,171.988 202.107,171.988 202.107,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="219.536,174.343 219.536,178.582 " />
+<polyline points="221.892,171.988 221.892,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="221.892,181.409 267.113,181.409 " />
+<polyline points="221.892,183.293 267.113,183.293 " />
+<polyline points="221.892,178.582 267.113,178.582 " />
+<polyline points="221.892,180.467 267.113,180.467 " />
+<polyline points="221.892,171.988 267.113,171.988 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="378.283,273.736 378.283,183.293 " />
+<polyline points="361.325,264.315 361.325,261.96 " />
+<polyline points="290.902,334.503 290.902,264.315 " />
+<polyline points="290.902,261.96 290.902,183.293 " />
+<polyline points="288.546,334.503 288.546,183.293 " />
+<polyline points="290.902,334.503 290.902,288.81 " />
+<polyline points="288.546,334.503 288.546,288.81 " />
+<polyline points="378.283,303.884 382.994,303.884 " />
+<polyline points="382.994,199.78 382.994,273.736 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="377.341,285.042 382.994,285.042 382.994,273.736 377.341,273.736 377.341,285.042 " />
+<polyline points="377.341,285.042 382.994,285.042 382.994,273.736 377.341,273.736 377.341,285.042 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="378.283,273.736 378.283,260.547 " />
+<polyline points="382.994,334.503 382.994,303.884 " />
+<polyline points="378.283,334.503 378.283,303.884 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="357.557,171.988 312.338,171.988 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="312.335,181.409 357.556,181.409 " />
+<polyline points="312.335,180.467 357.556,180.467 " />
+<polyline points="312.335,178.582 357.556,178.582 " />
+<polyline points="312.335,183.293 357.556,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="309.98,178.582 309.98,163.038 " />
+<polyline points="312.335,183.293 312.335,160.682 " />
+<polyline points="291.608,171.988 291.608,163.038 " />
+<polyline points="286.898,171.988 286.898,160.682 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="292.55,183.293 286.898,183.293 286.898,171.988 292.55,171.988 292.55,183.293 " />
+<polyline points="292.55,183.293 286.898,183.293 286.898,171.988 292.55,171.988 292.55,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="309.98,163.038 291.608,163.038 " />
+<polyline points="312.335,160.682 286.898,160.682 " />
+<polyline points="312.335,183.293 292.55,183.293 " />
+<polyline points="309.98,178.582 292.55,178.582 " />
+<polyline points="357.556,178.582 357.557,171.988 " />
+<polyline points="359.912,173.872 359.912,178.582 " />
+<polyline points="377.341,173.872 359.912,173.872 " />
+<polyline points="377.341,171.988 357.557,171.988 " />
+<polyline points="416.36,178.582 416.36,180.938 " />
+<polyline points="382.994,180.938 402.228,180.938 " />
+<polyline points="382.994,178.582 402.228,178.582 " />
+<polyline points="382.994,183.293 382.994,195.069 " />
+<polyline points="359.912,178.582 377.341,178.582 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="382.994,183.293 377.341,183.293 377.341,171.988 382.994,171.988 382.994,183.293 " />
+<polyline points="382.994,183.293 377.341,183.293 377.341,171.988 382.994,171.988 382.994,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="402.228,178.582 402.228,180.938 " />
+<polyline points="357.556,178.582 357.556,183.293 " />
+<polyline points="357.556,183.293 377.341,183.293 " />
+<polyline points="864.415,564.85 864.415,576.155 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="878.546,564.85 884.199,564.85 884.199,576.155 878.546,576.155 878.546,564.85 " />
+<polyline points="878.546,564.85 884.199,564.85 884.199,576.155 878.546,576.155 878.546,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="819.193,564.85 819.193,587.461 " />
+<polyline points="785.277,575.213 785.277,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="799.409,564.85 805.061,564.85 805.061,576.155 799.409,576.155 799.409,564.85 " />
+<polyline points="799.409,564.85 805.061,564.85 805.061,576.155 799.409,576.155 799.409,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="706.139,576.155 706.139,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="720.271,564.85 725.924,564.85 725.924,576.155 720.271,576.155 720.271,564.85 " />
+<polyline points="720.271,564.85 725.924,564.85 725.924,576.155 720.271,576.155 720.271,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="740.055,575.213 740.055,564.85 " />
+<polyline points="660.918,576.155 660.918,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="641.133,564.85 646.786,564.85 646.786,576.155 641.133,576.155 641.133,564.85 " />
+<polyline points="641.133,564.85 646.786,564.85 646.786,576.155 641.133,576.155 641.133,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="581.78,564.85 581.78,587.461 " />
+<polyline points="627.001,564.85 627.001,587.461 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="561.995,564.85 561.995,570.503 573.301,570.503 573.301,564.85 561.995,564.85 " />
+<polyline points="561.995,564.85 561.995,570.503 573.301,570.503 573.301,564.85 561.995,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="646.786,587.461 799.409,587.461 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="740.055,569.56 785.277,569.56 " />
+<polyline points="740.055,567.676 785.277,567.676 " />
+<polyline points="740.055,566.734 785.277,566.734 " />
+<polyline points="785.277,575.213 740.055,575.213 " />
+<polyline points="627.001,587.461 581.78,587.461 " />
+<polyline points="627.001,566.734 581.78,566.734 " />
+<polyline points="627.001,567.676 581.78,567.676 " />
+<polyline points="627.001,569.56 581.78,569.56 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="561.995,570.503 561.995,587.461 " />
+<polyline points="579.425,585.105 566.706,585.105 " />
+<polyline points="579.425,569.56 579.425,585.105 " />
+<polyline points="579.425,569.56 573.301,569.56 " />
+<polyline points="566.706,570.503 566.706,585.105 " />
+<polyline points="581.78,587.461 561.995,587.461 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="660.918,576.155 706.139,576.155 " />
+<polyline points="706.139,566.734 660.918,566.734 " />
+<polyline points="706.139,567.676 660.918,567.676 " />
+<polyline points="706.139,569.56 660.918,569.56 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="646.786,576.155 646.786,587.461 " />
+<polyline points="642.075,576.155 642.075,585.105 " />
+<polyline points="646.786,569.56 658.562,569.56 " />
+<polyline points="646.786,573.8 658.562,573.8 " />
+<polyline points="658.562,573.8 658.562,569.56 " />
+<polyline points="646.786,576.155 660.918,576.155 " />
+<polyline points="629.357,569.56 629.357,585.105 " />
+<polyline points="629.357,585.105 642.075,585.105 " />
+<polyline points="627.001,587.461 646.786,587.461 " />
+<polyline points="629.357,569.56 641.133,569.56 " />
+<polyline points="725.924,575.213 740.055,575.213 " />
+<polyline points="720.271,576.155 706.139,576.155 " />
+<polyline points="720.271,573.8 708.494,573.8 " />
+<polyline points="708.494,573.8 708.494,569.56 " />
+<polyline points="720.271,569.56 708.494,569.56 " />
+<polyline points="725.924,569.56 737.7,569.56 " />
+<polyline points="737.7,572.858 737.7,569.56 " />
+<polyline points="725.924,572.858 737.7,572.858 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="864.415,576.155 819.276,576.155 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="864.415,568.618 819.193,568.618 " />
+<polyline points="864.415,567.676 819.193,567.676 " />
+<polyline points="864.415,566.734 819.193,566.734 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="816.838,569.56 816.838,585.105 " />
+<polyline points="816.838,569.56 805.061,569.56 " />
+<polyline points="816.838,585.105 804.119,585.105 " />
+<polyline points="804.119,576.155 804.119,585.105 " />
+<polyline points="799.409,569.56 787.632,569.56 " />
+<polyline points="799.409,572.858 787.632,572.858 " />
+<polyline points="799.409,575.213 785.277,575.213 " />
+<polyline points="787.632,572.858 787.632,569.56 " />
+<polyline points="799.409,575.213 799.409,587.461 " />
+<polyline points="819.193,587.461 799.409,587.461 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="895.504,576.155 884.199,576.155 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="878.546,569.56 866.77,569.56 " />
+<polyline points="878.546,573.8 866.77,573.8 " />
+<polyline points="878.546,576.155 864.415,576.155 " />
+<polyline points="866.77,569.56 866.77,573.8 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="646.786,160.682 799.409,160.682 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="785.277,172.93 740.055,172.93 " />
+<polyline points="740.055,183.293 785.277,183.293 " />
+<polyline points="740.055,178.582 785.277,178.582 " />
+<polyline points="740.055,180.467 785.277,180.467 " />
+<polyline points="740.055,181.409 785.277,181.409 " />
+<polyline points="740.055,564.85 785.277,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="720.271,345.808 725.924,345.808 725.924,334.503 720.271,334.503 720.271,345.808 " />
+<polyline points="720.271,345.808 725.924,345.808 725.924,334.503 720.271,334.503 720.271,345.808 " />
+<polyline points="641.133,345.808 646.786,345.808 646.786,334.503 641.133,334.503 641.133,345.808 " />
+<polyline points="641.133,345.808 646.786,345.808 646.786,334.503 641.133,334.503 641.133,345.808 " />
+<polyline points="561.995,345.808 567.648,345.808 567.648,334.503 561.995,334.503 561.995,345.808 " />
+<polyline points="561.995,345.808 567.648,345.808 567.648,334.503 561.995,334.503 561.995,345.808 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="627.001,564.85 581.78,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="561.995,413.64 561.995,464.043 " />
+<polyline points="566.706,413.64 566.706,464.043 " />
+<polyline points="509.865,466.399 524.272,466.399 " />
+<polyline points="509.865,464.043 524.272,464.043 " />
+<polyline points="513.908,551.189 491.808,551.189 " />
+<polyline points="516.264,548.834 506.411,548.834 " />
+<polyline points="516.264,564.85 489.453,564.85 " />
+<polyline points="491.808,560.139 513.908,560.139 " />
+<polyline points="480.856,466.399 504.212,466.399 " />
+<polyline points="480.856,466.399 480.856,464.043 " />
+<polyline points="504.212,464.043 480.856,464.043 " />
+<polyline points="440.777,466.399 463.427,466.399 " />
+<polyline points="440.777,464.043 463.427,464.043 " />
+<polyline points="463.427,466.399 463.427,464.043 " />
+<polyline points="489.453,548.834 504.055,548.834 " />
+<polyline points="506.411,473.465 506.411,548.834 " />
+<polyline points="504.055,473.465 504.055,548.834 " />
+<polyline points="455.536,548.834 440.934,548.834 " />
+<polyline points="438.578,473.465 438.578,548.834 " />
+<polyline points="440.934,473.465 440.934,548.834 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="455.536,548.834 489.453,548.834 " />
+<polyline points="455.536,550.718 489.453,550.718 " />
+<polyline points="455.536,551.66 489.453,551.66 " />
+<polyline points="455.536,553.544 489.453,553.544 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="440.934,464.043 435.281,464.043 435.281,473.465 440.934,473.465 440.934,464.043 " />
+<polyline points="504.055,464.043 509.708,464.043 509.708,473.465 504.055,473.465 504.055,464.043 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="455.536,564.85 489.453,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="453.181,551.189 453.181,560.139 " />
+<polyline points="491.808,551.189 491.808,560.139 " />
+<polyline points="455.536,548.834 455.536,564.85 " />
+<polyline points="489.453,548.834 489.453,564.85 " />
+<polyline points="541.23,464.043 561.995,464.043 " />
+<polyline points="541.23,466.399 561.995,466.399 " />
+<polyline points="541.23,466.399 541.23,464.043 " />
+<polyline points="561.995,551.189 552.535,551.189 " />
+<polyline points="561.995,548.834 550.18,548.834 " />
+<polyline points="561.995,473.465 561.995,548.834 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="561.995,464.043 567.648,464.043 567.648,473.465 561.995,473.465 561.995,464.043 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="524.272,466.399 524.272,464.043 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="516.264,548.834 550.18,548.834 " />
+<polyline points="516.264,550.718 550.18,550.718 " />
+<polyline points="516.264,551.66 550.18,551.66 " />
+<polyline points="516.264,553.544 550.18,553.544 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="552.535,560.139 561.995,560.139 " />
+<polyline points="550.18,564.85 561.995,564.85 " />
+<polyline points="581.78,564.85 573.301,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="516.264,564.85 550.18,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="552.535,551.189 552.535,560.139 " />
+<polyline points="513.908,551.189 513.908,560.139 " />
+<polyline points="550.18,548.834 550.18,564.85 " />
+<polyline points="516.264,548.834 516.264,564.85 " />
+<polyline points="561.995,551.189 561.995,560.139 " />
+<polyline points="566.706,473.465 566.706,564.85 " />
+<polyline points="593.085,345.808 593.085,343.453 " />
+<polyline points="567.648,345.808 593.085,345.808 " />
+<polyline points="567.648,343.453 593.085,343.453 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="561.995,402.335 567.648,402.335 567.648,413.64 561.995,413.64 561.995,402.335 " />
+<polyline points="561.995,402.335 567.648,402.335 567.648,413.64 561.995,413.64 561.995,402.335 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="706.139,564.85 660.918,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="646.786,564.85 660.918,564.85 " />
+<polyline points="627.001,564.85 641.133,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="rgb(0,0,0)" stroke="rgb(0,0,0)" stroke-width="0.1" >
+<text transform="matrix(5.65269 0 -0 5.65269 631.872 490.775)" font-family="Swis721 BT,'sans-serif'" font-style="italic" font-size="1.3898" >CLASS ROOM</text>
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="725.924,564.85 740.055,564.85 " />
+<polyline points="720.271,564.85 706.139,564.85 " />
+<polyline points="646.786,345.808 720.271,345.808 " />
+<polyline points="646.786,343.453 720.271,343.453 " />
+<polyline points="615.696,345.808 615.696,343.453 " />
+<polyline points="615.696,345.808 641.133,345.808 " />
+<polyline points="615.696,343.453 641.133,343.453 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="641.133,402.335 646.786,402.335 646.786,413.64 641.133,413.64 641.133,402.335 " />
+<polyline points="641.133,402.335 646.786,402.335 646.786,413.64 641.133,413.64 641.133,402.335 " />
+<polyline points="720.271,402.335 725.924,402.335 725.924,413.64 720.271,413.64 720.271,402.335 " />
+<polyline points="720.271,402.335 725.924,402.335 725.924,413.64 720.271,413.64 720.271,402.335 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="581.716,171.988 626.917,171.988 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="627.001,183.293 581.78,183.293 " />
+<polyline points="627.001,178.582 581.78,178.582 " />
+<polyline points="627.001,180.467 581.78,180.467 " />
+<polyline points="627.001,181.409 581.78,181.409 " />
+<polyline points="476.656,269.026 476.656,217.209 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="506.411,259.133 506.411,199.78 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="468.334,269.026 468.334,217.209 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="440.934,273.736 440.934,189.888 " />
+<polyline points="564.351,259.133 564.351,199.78 " />
+<polyline points="504.055,273.736 504.055,189.888 " />
+<polyline points="566.706,259.133 566.706,183.293 " />
+<polyline points="506.411,259.133 506.411,261.489 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="504.055,285.042 509.708,285.042 509.708,273.736 504.055,273.736 504.055,285.042 " />
+<polyline points="504.055,285.042 509.708,285.042 509.708,273.736 504.055,273.736 504.055,285.042 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="470.218,267.141 474.771,267.141 " />
+<polyline points="470.218,269.026 474.771,269.026 " />
+<polyline points="474.771,269.026 476.656,269.026 " />
+<polyline points="476.656,231.341 504.055,231.341 " stroke-dasharray="2.944111,1.472056" />
+<polyline points="476.656,236.052 504.055,236.052 " stroke-dasharray="2.944111,1.472056" />
+<polyline points="476.656,240.762 504.055,240.762 " stroke-dasharray="2.944111,1.472056" />
+<polyline points="476.656,245.473 504.055,245.473 " stroke-dasharray="2.944111,1.472056" />
+<polyline points="476.656,250.183 504.055,250.183 " stroke-dasharray="2.944111,1.472056" />
+<polyline points="476.656,254.894 504.055,254.894 " stroke-dasharray="2.944111,1.472056" />
+<polyline points="476.656,250.183 504.055,250.183 " stroke-dasharray="2.944111,1.472056" />
+<polyline points="476.656,259.604 504.055,259.604 " stroke-dasharray="2.944111,1.472056" />
+<polyline points="476.656,226.63 504.055,226.63 " stroke-dasharray="2.944111,1.472056" />
+<polyline points="476.656,221.92 504.055,221.92 " stroke-dasharray="2.944111,1.472056" />
+<polyline points="474.771,267.141 474.771,219.093 " />
+<polyline points="470.218,267.141 470.218,219.093 " />
+<polyline points="470.218,219.093 474.771,219.093 " />
+<polyline points="476.656,264.315 504.055,264.315 " stroke-dasharray="2.944111,1.472056" />
+<polyline points="476.656,269.026 504.055,269.026 " stroke-dasharray="2.944111,1.472056" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="506.411,273.736 506.411,261.489 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="440.934,269.026 468.334,269.026 " />
+<polyline points="440.934,254.894 468.334,254.894 " />
+<polyline points="440.934,259.604 468.334,259.604 " />
+<polyline points="440.934,264.315 468.334,264.315 " />
+<polyline points="440.934,250.183 468.334,250.183 " />
+<polyline points="440.934,245.473 468.334,245.473 " />
+<polyline points="440.934,236.052 468.334,236.052 " />
+<polyline points="440.934,240.762 468.334,240.762 " />
+<polyline points="440.934,236.052 468.334,236.052 " />
+<polyline points="440.934,231.341 468.334,231.341 " />
+<polyline points="440.934,226.63 468.334,226.63 " />
+<polyline points="440.934,221.92 468.334,221.92 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="436.223,273.736 436.223,199.78 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="435.281,285.042 440.934,285.042 440.934,273.736 435.281,273.736 435.281,285.042 " />
+<polyline points="435.281,285.042 440.934,285.042 440.934,273.736 435.281,273.736 435.281,285.042 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="468.334,269.026 470.218,269.026 " />
+</g>
+<g clip-path="url(#clipId0)" fill="rgb(0,0,0)" stroke="rgb(0,0,0)" stroke-width="0.1" >
+<text transform="matrix(5.65269 0 -0 5.65269 540.831 273.926)" font-family="Swis721 BT,'sans-serif'" font-style="italic" font-size="1.3898" >ELE</text>
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="564.351,259.133 534.203,259.133 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="561.995,285.042 567.648,285.042 567.648,273.736 561.995,273.736 561.995,285.042 " />
+<polyline points="561.995,285.042 567.648,285.042 567.648,273.736 561.995,273.736 561.995,285.042 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="534.203,285.042 536.558,285.042 " />
+<polyline points="550.69,285.042 561.995,285.042 " />
+<polyline points="550.69,282.686 561.995,282.686 " />
+<polyline points="550.69,282.686 550.69,285.042 " />
+<polyline points="561.995,273.736 561.995,261.489 " />
+<polyline points="561.995,261.489 536.558,261.489 " />
+<polyline points="536.558,261.489 536.558,285.042 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="558.698,282.686 558.698,261.489 " />
+<polyline points="558.698,261.489 561.995,273.736 " />
+<polyline points="558.698,282.686 561.995,261.489 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="566.706,273.736 566.706,259.133 " />
+<polyline points="561.995,334.503 561.995,285.042 " />
+<polyline points="566.706,334.503 566.706,285.042 " />
+<polyline points="528.747,180.938 509.708,180.938 " />
+<polyline points="528.747,178.582 509.708,178.582 " />
+<polyline points="561.995,195.069 508.766,195.069 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="561.995,180.938 508.766,195.069 " />
+<polyline points="509.708,180.963 561.995,195.069 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="495.576,183.293 495.576,178.582 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="449.413,183.293 449.413,178.582 " stroke-dasharray="0.014721,0.007360" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="504.055,189.888 509.708,189.888 509.708,178.582 504.055,178.582 504.055,189.888 " />
+<polyline points="504.055,189.888 509.708,189.888 509.708,178.582 504.055,178.582 504.055,189.888 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="508.766,195.069 508.766,189.888 " />
+<polyline points="436.223,189.888 436.223,195.069 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="435.281,189.888 440.934,189.888 440.934,178.582 435.281,178.582 435.281,189.888 " />
+<polyline points="435.281,189.888 440.934,189.888 440.934,178.582 435.281,178.582 435.281,189.888 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="440.934,178.582 504.055,178.582 " stroke-dasharray="0.014721,0.007360" />
+<polyline points="440.934,183.293 504.055,183.293 " stroke-dasharray="0.014721,0.007360" />
+<polyline points="449.413,180.467 495.576,180.467 " stroke-dasharray="0.014721,0.007360" />
+<polyline points="449.413,181.409 495.576,181.409 " stroke-dasharray="0.014721,0.007360" />
+<polyline points="476.656,217.209 504.055,217.209 " stroke-dasharray="2.944111,1.472056" />
+<polyline points="440.934,217.209 468.334,217.209 " />
+<polyline points="468.334,217.209 476.656,217.209 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="581.825,178.602 581.825,171.956 " />
+<polyline points="567.648,173.872 577.069,173.872 " />
+<polyline points="567.648,171.988 581.716,171.988 " />
+<polyline points="581.78,183.293 581.78,178.582 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="561.995,183.293 567.648,183.293 567.648,171.988 561.995,171.988 561.995,183.293 " />
+<polyline points="561.995,183.293 567.648,183.293 567.648,171.988 561.995,171.988 561.995,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="564.351,199.78 506.411,199.78 " />
+<polyline points="561.995,195.069 561.995,183.293 " />
+<polyline points="542.878,178.582 542.878,180.938 " />
+<polyline points="528.747,178.582 528.747,180.938 " />
+<polyline points="561.995,178.582 542.878,178.582 " />
+<polyline points="561.995,180.938 542.878,180.938 " />
+<polyline points="577.069,178.582 577.069,173.872 " />
+<polyline points="577.069,178.582 567.648,178.582 " />
+<polyline points="581.78,183.293 567.648,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="706.139,181.409 660.918,181.409 " />
+<polyline points="706.139,180.467 660.918,180.467 " />
+<polyline points="706.139,178.582 660.918,178.582 " />
+<polyline points="706.139,183.293 660.918,183.293 " />
+<polyline points="660.918,171.988 706.139,171.988 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="646.786,183.293 660.918,183.293 " />
+<polyline points="646.786,178.582 658.562,178.582 " />
+<polyline points="646.786,174.343 658.562,174.343 " />
+<polyline points="646.786,171.988 660.918,171.988 " />
+<polyline points="658.562,174.343 658.562,178.582 " />
+<polyline points="660.918,171.988 660.918,183.293 " />
+<polyline points="646.786,171.988 646.786,160.682 " />
+<polyline points="642.075,171.988 642.075,163.038 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="641.133,183.293 646.786,183.293 646.786,171.988 641.133,171.988 641.133,183.293 " />
+<polyline points="641.133,183.293 646.786,183.293 646.786,171.988 641.133,171.988 641.133,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="627.001,183.293 627.001,160.682 " />
+<polyline points="631.712,178.582 631.712,163.038 " />
+<polyline points="627.001,160.682 646.786,160.682 " />
+<polyline points="631.712,163.038 642.075,163.038 " />
+<polyline points="627.001,183.293 641.133,183.293 " />
+<polyline points="631.712,178.582 641.133,178.582 " />
+<polyline points="725.924,183.293 740.055,183.293 " />
+<polyline points="725.924,172.93 740.055,172.93 " />
+<polyline points="725.924,178.582 737.7,178.582 " />
+<polyline points="725.924,175.285 737.7,175.285 " />
+<polyline points="737.7,175.285 737.7,178.582 " />
+<polyline points="706.139,171.988 706.139,183.293 " />
+<polyline points="708.494,174.343 708.494,178.582 " />
+<polyline points="720.271,171.988 706.139,171.988 " />
+<polyline points="720.271,174.343 708.494,174.343 " />
+<polyline points="720.271,178.582 708.494,178.582 " />
+<polyline points="720.271,183.293 706.139,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="720.271,183.293 725.924,183.293 725.924,171.988 720.271,171.988 720.271,183.293 " />
+<polyline points="720.271,183.293 725.924,183.293 725.924,171.988 720.271,171.988 720.271,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="740.055,172.93 740.055,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="878.546,345.808 884.199,345.808 884.199,334.503 878.546,334.503 878.546,345.808 " />
+<polyline points="878.546,345.808 884.199,345.808 884.199,334.503 878.546,334.503 878.546,345.808 " />
+<polyline points="799.409,345.808 805.061,345.808 805.061,334.503 799.409,334.503 799.409,345.808 " />
+<polyline points="799.409,345.808 805.061,345.808 805.061,334.503 799.409,334.503 799.409,345.808 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<path d="M884.199,447.556  A73.485,73.485 0 0,0 884.199,300.586 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="895.504,446.682 895.504,576.155 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="884.199,413.64 884.199,564.85 " />
+<polyline points="879.488,413.64 879.488,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="864.415,564.85 819.193,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="819.193,564.85 805.061,564.85 " />
+<polyline points="799.409,564.85 785.277,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="881.373,466.634 881.373,511.856 " />
+<polyline points="882.315,466.634 882.315,511.856 " />
+<polyline points="884.199,466.634 879.488,466.634 " />
+<polyline points="879.488,511.856 884.199,511.856 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="884.199,480.295 884.199,498.195 " />
+<polyline points="878.546,564.85 864.415,564.85 " />
+<polyline points="884.199,500.55 884.199,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="799.409,402.335 805.061,402.335 805.061,413.64 799.409,413.64 799.409,402.335 " />
+<polyline points="799.409,402.335 805.061,402.335 805.061,413.64 799.409,413.64 799.409,402.335 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="879.488,351.461 884.199,351.461 " />
+<polyline points="879.488,396.682 884.199,396.682 " />
+<polyline points="882.315,351.461 882.315,396.682 " />
+<polyline points="881.373,351.461 881.373,396.682 " />
+<polyline points="879.488,345.808 879.488,402.335 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="878.546,402.335 884.199,402.335 884.199,413.64 878.546,413.64 878.546,402.335 " />
+<polyline points="878.546,402.335 884.199,402.335 884.199,413.64 878.546,413.64 878.546,402.335 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="884.199,345.808 884.199,402.335 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="895.504,171.988 895.504,301.461 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="879.488,334.503 879.488,183.293 " />
+<polyline points="884.199,334.503 884.199,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="884.199,281.509 879.488,281.509 " />
+<polyline points="879.488,236.287 884.199,236.287 " />
+<polyline points="882.315,281.509 882.315,236.287 " />
+<polyline points="881.373,281.509 881.373,236.287 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="864.415,171.988 819.096,171.988 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="864.415,181.409 819.193,181.409 " />
+<polyline points="864.415,180.467 819.193,180.467 " />
+<polyline points="864.415,179.525 819.193,179.525 " />
+<polyline points="864.415,183.293 819.193,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="816.838,178.582 816.838,163.038 " />
+<polyline points="819.193,183.293 819.193,160.682 " />
+<polyline points="816.838,163.038 804.119,163.038 " />
+<polyline points="819.193,183.293 805.061,183.293 " />
+<polyline points="804.119,171.988 804.119,163.038 " />
+<polyline points="816.838,178.582 805.061,178.582 " />
+<polyline points="799.409,172.93 785.277,172.93 " />
+<polyline points="799.409,175.285 787.632,175.285 " />
+<polyline points="799.409,178.582 787.632,178.582 " />
+<polyline points="799.409,183.293 785.277,183.293 " />
+<polyline points="785.277,172.93 785.277,183.293 " />
+<polyline points="787.632,175.285 787.632,178.582 " />
+<polyline points="799.409,172.93 799.409,160.682 " />
+<polyline points="819.193,160.682 799.409,160.682 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="799.409,183.293 805.061,183.293 805.061,171.988 799.409,171.988 799.409,183.293 " />
+<polyline points="799.409,183.293 805.061,183.293 805.061,171.988 799.409,171.988 799.409,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="878.546,171.988 864.415,171.988 " />
+<polyline points="864.415,183.293 864.415,171.988 " />
+<polyline points="878.546,183.293 864.415,183.293 " />
+<polyline points="866.77,178.582 866.77,174.343 " />
+<polyline points="878.546,174.343 866.77,174.343 " />
+<polyline points="878.546,178.582 866.77,178.582 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="878.546,183.293 884.199,183.293 884.199,171.988 878.546,171.988 878.546,183.293 " />
+<polyline points="878.546,183.293 884.199,183.293 884.199,171.988 878.546,171.988 878.546,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="895.504,171.988 884.199,171.988 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="111.664,345.808 196.455,345.808 " />
+<polyline points="111.664,343.453 196.455,343.453 " />
+<polyline points="258.634,345.808 202.107,345.808 " />
+<polyline points="258.634,343.924 202.107,343.924 " />
+<polyline points="283.129,345.808 283.129,343.924 " />
+<polyline points="258.634,345.808 258.634,343.924 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="66.4427,351.461 66.4427,396.682 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="66.4427,345.808 66.4427,351.461 " />
+<polyline points="66.4427,407.046 66.4427,341.097 " />
+<polyline points="66.4427,345.808 106.012,345.808 " />
+<polyline points="66.4427,402.335 106.012,402.335 " />
+<polyline points="66.4427,341.097 106.012,341.097 " />
+<polyline points="66.4427,407.046 106.012,407.046 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(128,128,128)" stroke-width="0.25" >
+<polyline points="94.7062,407.046 94.7062,564.85 " stroke-dasharray="0.058882,0.029441" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="115.433,404.219 115.433,402.335 " />
+<polyline points="139.928,404.219 139.928,402.335 " />
+<polyline points="139.928,402.335 196.926,402.335 " />
+<polyline points="139.928,404.219 196.926,404.219 " />
+<polyline points="373.572,402.335 373.572,404.69 " />
+<polyline points="349.077,402.335 349.077,404.69 " />
+<polyline points="373.572,404.69 377.341,404.69 " />
+<polyline points="373.572,402.335 377.341,402.335 " />
+<polyline points="725.924,345.808 799.409,345.808 " />
+<polyline points="805.061,345.808 808.83,345.808 " />
+<polyline points="725.924,343.924 799.409,343.924 " />
+<polyline points="805.061,343.924 808.83,343.924 " />
+<polyline points="646.786,402.335 692.007,402.335 " />
+<polyline points="725.924,402.335 729.692,402.335 " />
+<polyline points="805.061,402.335 878.546,402.335 " />
+<polyline points="646.786,404.219 692.007,404.219 " />
+<polyline points="725.924,404.219 729.692,404.219 " />
+<polyline points="805.061,404.219 878.546,404.219 " />
+<polyline points="641.133,402.335 567.648,402.335 " />
+<polyline points="641.133,404.219 567.648,404.219 " />
+<polyline points="716.502,404.219 716.502,402.335 " />
+<polyline points="692.007,404.219 692.007,402.335 " />
+<polyline points="716.502,404.219 720.271,404.219 " />
+<polyline points="716.502,402.335 720.271,402.335 " />
+<polyline points="754.187,404.219 799.409,404.219 " />
+<polyline points="754.187,402.335 799.409,402.335 " />
+<polyline points="754.187,402.335 754.187,404.219 " />
+<polyline points="729.692,402.335 729.692,404.219 " />
+<polyline points="808.83,345.808 808.83,343.924 " />
+<polyline points="833.325,345.808 879.488,345.808 " />
+<polyline points="833.325,343.924 878.546,343.924 " />
+<polyline points="833.325,345.808 833.325,343.924 " />
+<polyline points="725.924,413.64 725.924,564.85 " />
+<polyline points="723.097,413.64 723.097,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="rgb(0,0,0)" stroke="rgb(0,0,0)" stroke-width="0.1" >
+<text transform="matrix(5.65269 0 -0 5.65269 769.687 490.775)" font-family="Swis721 BT,'sans-serif'" font-style="italic" font-size="1.3898" >CLASS ROOM</text>
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="438.739,407.87 438.739,340.038 506.743,340.038 506.743,407.87 438.739,407.87 " />
+<polyline points="435.913,410.696 435.913,337.211 509.569,337.211 509.569,410.696 435.913,410.696 " />
+<polyline points="439.003,340.038 506.743,407.663 " />
+<polyline points="506.743,340.244 439.003,407.87 " />
+<polyline points="440.934,217.209 504.055,217.209 " stroke-dasharray="0.014721,0.007360" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="1013.02,119.667 10.9813,119.667 10.9813,648.333 1013.02,648.333 1013.02,119.667 " />
+<polyline points="1013.96,118.724 10.0392,118.724 10.0392,649.276 1013.96,649.276 1013.96,118.724 " />
+</g>
+<g clip-path="url(#clipId0)" fill="rgb(0,0,0)" stroke="rgb(0,0,0)" stroke-width="0.1" >
+<text transform="matrix(5.65269 0 -0 5.65269 298.264 290.993)" font-family="Swis721 BT,'sans-serif'" font-style="italic" font-size="1.3898" >FACULTY ROOM</text>
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="720.271,334.503 720.271,183.293 " />
+<polyline points="722.626,334.503 722.626,183.293 " />
+</g>
+<g clip-path="url(#clipId0)" fill="rgb(0,0,0)" stroke="rgb(0,0,0)" stroke-width="0.1" >
+<text transform="matrix(5.65269 0 -0 5.65269 769.687 252.385)" font-family="Swis721 BT,'sans-serif'" font-style="italic" font-size="1.3898" >CLASS ROOM</text>
+<text transform="matrix(5.65269 0 -0 5.65269 303.449 235.05)" font-family="Swis721 BT,'sans-serif'" font-style="italic" font-size="1.3898" >HOD ROOM</text>
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="244.974,404.219 244.974,564.85 " />
+<polyline points="244.031,404.219 244.031,564.85 " />
+</g>
+<g clip-path="url(#clipId0)" fill="rgb(0,0,0)" stroke="rgb(0,0,0)" stroke-width="0.1" >
+<text transform="matrix(3.46128e-016 -5.65269 5.65269 3.46128e-016 317.596 506.886)" font-family="Swis721 BT,'sans-serif'" font-style="italic" font-size="1.3898" >English Lab-2</text>
+<text transform="matrix(3.46128e-016 -5.65269 5.65269 3.46128e-016 413.468 543.803)" font-family="Swis721 BT,'sans-serif'" font-style="italic" font-size="1.3898" >FACULTY ROOM</text>
+<text transform="matrix(3.46128e-016 -5.65269 5.65269 3.46128e-016 538.241 543.803)" font-family="Swis721 BT,'sans-serif'" font-style="italic" font-size="1.3898" >FACULTY ROOM</text>
+<text transform="matrix(5.65269 0 -0 5.65269 622.947 252.385)" font-family="Swis721 BT,'sans-serif'" font-style="italic" font-size="1.3898" >CLASS ROOM</text>
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="416.36,180.938 435.281,180.938 " />
+<polyline points="416.36,178.582 435.595,178.582 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="435.281,180.963 382.994,195.069 " />
+<polyline points="382.994,180.938 435.988,195.069 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="382.994,195.069 436.223,195.069 " />
+<polyline points="382.994,199.78 436.223,199.78 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(45,45,45)" stroke-width="0.25" >
+<polyline points="415.968,228.044 436.223,228.044 " />
+<polyline points="415.968,216.738 416.439,216.738 " />
+<polyline points="415.968,227.572 426.32,227.572 " />
+<polyline points="415.968,227.101 426.331,227.101 " />
+<polyline points="415.968,228.515 436.223,228.515 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="378.283,273.736 378.283,189.888 " />
+<polyline points="418.794,285.042 418.794,282.686 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="377.341,285.042 382.994,285.042 382.994,273.736 377.341,273.736 377.341,285.042 " />
+<polyline points="377.341,285.042 382.994,285.042 382.994,273.736 377.341,273.736 377.341,285.042 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="378.283,273.736 378.283,260.547 " />
+<polyline points="382.994,285.042 418.794,285.042 " />
+<polyline points="382.994,282.686 418.794,282.686 " />
+<polyline points="416.36,178.582 416.36,180.938 " />
+<polyline points="382.994,180.938 402.228,180.938 " />
+<polyline points="382.994,178.582 402.228,178.582 " />
+<polyline points="382.994,183.293 382.994,195.069 " />
+<polyline points="382.994,199.78 382.994,273.736 " />
+<polyline points="402.228,178.582 402.228,180.938 " />
+<polyline points="440.934,273.736 440.934,189.888 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="435.281,285.042 440.934,285.042 440.934,273.736 435.281,273.736 435.281,285.042 " />
+<polyline points="435.281,285.042 440.934,285.042 440.934,273.736 435.281,273.736 435.281,285.042 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="436.223,273.736 436.223,199.78 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(45,45,45)" stroke-width="0.25" >
+<polyline points="416.439,216.738 416.439,199.78 " />
+<polyline points="415.968,228.515 415.968,228.044 " />
+<polyline points="415.968,227.572 415.968,227.101 " />
+<polyline points="415.968,216.738 415.968,199.78 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="407.96,256.307 407.96,254.894 " />
+<polyline points="436.223,189.888 436.223,195.069 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(255,0,0)" stroke-width="0.25" >
+<polyline points="435.281,189.888 440.934,189.888 440.934,178.582 435.281,178.582 435.281,189.888 " />
+<polyline points="435.281,189.888 440.934,189.888 440.934,178.582 435.281,178.582 435.281,189.888 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="434.339,285.042 434.339,270.469 " />
+<polyline points="433.397,285.042 433.397,270.439 " />
+<polyline points="434.339,285.042 433.397,285.042 " />
+<path d="M434.339,270.469  A14.6028,14.6028 0 0,0 418.794,285.042 " />
+<polyline points="382.994,254.894 407.96,254.894 " />
+<polyline points="382.994,256.307 407.96,256.307 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(45,45,45)" stroke-width="0.25" >
+<path d="M426.32,227.572  A10.3633,10.3633 0 0,0 415.968,216.738 " />
+<polyline points="391.237,228.986 391.237,199.78 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,28,38)" stroke-width="0.25" >
+<polyline points="390.53,213.441 390.53,213.676 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,28,38)" stroke-width="0.18" >
+<polyline points="390.53,213.676 382.994,213.676 " />
+<polyline points="390.53,213.441 382.994,213.441 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(45,45,45)" stroke-width="0.25" >
+<polyline points="382.994,220.624 395.841,220.624 " stroke-dasharray="1.472056,0.853792" />
+<polyline points="382.994,207.317 395.841,207.317 " stroke-dasharray="1.472056,0.853792" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,28,38)" stroke-width="0.18" >
+<polyline points="390.53,213.676 382.994,213.676 " />
+<polyline points="390.53,213.441 382.994,213.441 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(19,33,38)" stroke-width="0.25" >
+<path d="M384.982,204.602  A0.129819,0.129819 0 0,0 384.848,204.731 " />
+<polyline points="385.404,209.134 385.404,205.5 " />
+<path d="M385.404,207.98  A0.751095,0.751095 0 1,0 385.404,206.654 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="385.758,208.161 385.758,206.473 " stroke-dasharray="9.185627,1.413173,0.942116,1.413173" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(19,33,38)" stroke-width="0.25" >
+<polyline points="384.848,209.903 384.848,204.731 " />
+<path d="M387.366,209.015  A3.18707,3.18707 0 0,0 387.366,205.619 " />
+<path d="M386.633,209.418  A0.927277,0.927277 0 0,0 387.366,209.015 " />
+<path d="M384.848,209.903  A0.129819,0.129819 0 0,0 384.982,210.032 " />
+<polyline points="385.731,209.449 386.633,209.418 " />
+<path d="M385.404,209.134  A0.315274,0.315274 0 0,0 385.731,209.449 " />
+<path d="M387.366,205.619  A0.927277,0.927277 0 0,0 386.633,205.216 " />
+<path d="M385.404,207.916  A0.695458,0.695458 0 1,0 385.404,206.718 " />
+<polyline points="385.479,207.577 385.479,207.057 " />
+<path d="M385.404,207.684  A0.510003,0.510003 0 1,0 385.404,206.95 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="385.404,207.317 386.602,207.317 " stroke-dasharray="9.185627,1.413173,0.942116,1.413173" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(19,33,38)" stroke-width="0.25" >
+<path d="M385.46,207.595  A0.0185455,0.0185455 0 0,0 385.479,207.577 " />
+<polyline points="385.423,207.595 385.46,207.595 " />
+<path d="M385.404,207.577  A0.0185455,0.0185455 0 0,0 385.423,207.595 " />
+<path d="M385.479,207.057  A0.0185455,0.0185455 0 0,0 385.46,207.039 " />
+<polyline points="385.423,207.039 385.46,207.039 " />
+<path d="M385.423,207.039  A0.0185455,0.0185455 0 0,0 385.404,207.057 " />
+<polyline points="385.731,205.185 386.633,205.216 " />
+<path d="M385.731,205.185  A0.315274,0.315274 0 0,0 385.404,205.5 " />
+<polyline points="383.086,204.535 383.049,204.535 383.049,204.535 383.021,204.543 383.001,204.563 382.994,204.591 382.994,210.043 382.994,210.043 383.001,210.071 383.021,210.091 383.049,210.099 383.086,210.099 386.829,209.968 386.829,209.968 387.279,209.855 387.645,209.568 387.645,209.568 388.192,208.502 388.372,207.317 388.372,207.317 388.192,206.132 387.645,205.066 387.645,205.066 387.279,204.779 386.829,204.666 383.086,204.535 " />
+<path d="M384.982,217.909  A0.129819,0.129819 0 0,0 384.848,218.039 " />
+<polyline points="385.404,222.442 385.404,218.807 " />
+<path d="M385.404,221.287  A0.751095,0.751095 0 1,0 385.404,219.962 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="385.758,221.468 385.758,219.781 " stroke-dasharray="9.185627,1.413173,0.942116,1.413173" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(19,33,38)" stroke-width="0.25" >
+<polyline points="384.848,223.21 384.848,218.039 " />
+<path d="M387.366,222.322  A3.18707,3.18707 0 0,0 387.366,218.927 " />
+<path d="M386.633,222.725  A0.927277,0.927277 0 0,0 387.366,222.322 " />
+<path d="M384.848,223.21  A0.129819,0.129819 0 0,0 384.982,223.34 " />
+<polyline points="385.731,222.757 386.633,222.725 " />
+<path d="M385.404,222.442  A0.315274,0.315274 0 0,0 385.731,222.757 " />
+<path d="M387.366,218.927  A0.927277,0.927277 0 0,0 386.633,218.524 " />
+<path d="M385.404,221.223  A0.695458,0.695458 0 1,0 385.404,220.026 " />
+<polyline points="385.479,220.884 385.479,220.365 " />
+<path d="M385.404,220.992  A0.510003,0.510003 0 1,0 385.404,220.257 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="385.404,220.624 386.602,220.624 " stroke-dasharray="9.185627,1.413173,0.942116,1.413173" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(19,33,38)" stroke-width="0.25" >
+<path d="M385.46,220.903  A0.0185455,0.0185455 0 0,0 385.479,220.884 " />
+<polyline points="385.423,220.903 385.46,220.903 " />
+<path d="M385.404,220.884  A0.0185455,0.0185455 0 0,0 385.423,220.903 " />
+<path d="M385.479,220.365  A0.0185455,0.0185455 0 0,0 385.46,220.346 " />
+<polyline points="385.423,220.346 385.46,220.346 " />
+<path d="M385.423,220.346  A0.0185455,0.0185455 0 0,0 385.404,220.365 " />
+<polyline points="385.731,218.492 386.633,218.524 " />
+<path d="M385.731,218.492  A0.315274,0.315274 0 0,0 385.404,218.807 " />
+<polyline points="383.086,217.843 383.049,217.843 383.049,217.843 383.021,217.85 383.001,217.87 382.994,217.898 382.994,223.351 382.994,223.351 383.001,223.378 383.021,223.399 383.049,223.406 383.086,223.406 386.829,223.275 386.829,223.275 387.279,223.162 387.645,222.875 387.645,222.875 388.192,221.809 388.372,220.624 388.372,220.624 388.192,219.44 387.645,218.374 387.645,218.374 387.279,218.087 386.829,217.974 383.086,217.843 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(45,45,45)" stroke-width="0.25" >
+<polyline points="391.237,254.894 391.237,228.044 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,28,38)" stroke-width="0.25" >
+<polyline points="390.53,242.529 390.53,242.764 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,28,38)" stroke-width="0.18" >
+<polyline points="390.53,242.764 382.994,242.764 " />
+<polyline points="390.53,242.529 382.994,242.529 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(45,45,45)" stroke-width="0.25" >
+<polyline points="382.994,249.712 395.841,249.712 " stroke-dasharray="1.472056,0.853792" />
+<polyline points="382.994,235.58 395.841,235.58 " stroke-dasharray="1.472056,0.853792" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,28,38)" stroke-width="0.18" >
+<polyline points="390.53,242.764 382.994,242.764 " />
+<polyline points="390.53,242.529 382.994,242.529 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(19,33,38)" stroke-width="0.25" >
+<path d="M384.982,232.865  A0.129819,0.129819 0 0,0 384.848,232.995 " />
+<polyline points="385.404,237.398 385.404,233.763 " />
+<path d="M385.404,236.243  A0.751095,0.751095 0 1,0 385.404,234.918 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="385.758,236.424 385.758,234.737 " stroke-dasharray="9.185627,1.413173,0.942116,1.413173" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(19,33,38)" stroke-width="0.25" >
+<polyline points="384.848,238.166 384.848,232.995 " />
+<path d="M387.366,237.278  A3.18707,3.18707 0 0,0 387.366,233.883 " />
+<path d="M386.633,237.681  A0.927277,0.927277 0 0,0 387.366,237.278 " />
+<path d="M384.848,238.166  A0.129819,0.129819 0 0,0 384.982,238.296 " />
+<polyline points="385.731,237.713 386.633,237.681 " />
+<path d="M385.404,237.398  A0.315274,0.315274 0 0,0 385.731,237.713 " />
+<path d="M387.366,233.883  A0.927277,0.927277 0 0,0 386.633,233.48 " />
+<path d="M385.404,236.179  A0.695458,0.695458 0 1,0 385.404,234.982 " />
+<polyline points="385.479,235.84 385.479,235.321 " />
+<path d="M385.404,235.948  A0.510003,0.510003 0 1,0 385.404,235.213 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="385.404,235.58 386.602,235.58 " stroke-dasharray="9.185627,1.413173,0.942116,1.413173" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(19,33,38)" stroke-width="0.25" >
+<path d="M385.46,235.859  A0.0185455,0.0185455 0 0,0 385.479,235.84 " />
+<polyline points="385.423,235.859 385.46,235.859 " />
+<path d="M385.404,235.84  A0.0185455,0.0185455 0 0,0 385.423,235.859 " />
+<path d="M385.479,235.321  A0.0185455,0.0185455 0 0,0 385.46,235.302 " />
+<polyline points="385.423,235.302 385.46,235.302 " />
+<path d="M385.423,235.302  A0.0185455,0.0185455 0 0,0 385.404,235.321 " />
+<polyline points="385.731,233.448 386.633,233.48 " />
+<path d="M385.731,233.448  A0.315274,0.315274 0 0,0 385.404,233.763 " />
+<polyline points="383.086,232.799 383.049,232.799 383.049,232.799 383.021,232.806 383.001,232.826 382.994,232.854 382.994,238.307 382.994,238.307 383.001,238.334 383.021,238.355 383.049,238.362 383.086,238.362 386.829,238.231 386.829,238.231 387.279,238.118 387.645,237.831 387.645,237.831 388.192,236.765 388.372,235.58 388.372,235.58 388.192,234.396 387.645,233.33 387.645,233.33 387.279,233.043 386.829,232.93 383.086,232.799 " />
+<path d="M384.982,246.997  A0.129819,0.129819 0 0,0 384.848,247.127 " />
+<polyline points="385.404,251.529 385.404,247.895 " />
+<path d="M385.404,250.375  A0.751095,0.751095 0 1,0 385.404,249.05 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="385.758,250.556 385.758,248.868 " stroke-dasharray="9.185627,1.413173,0.942116,1.413173" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(19,33,38)" stroke-width="0.25" >
+<polyline points="384.848,252.298 384.848,247.127 " />
+<path d="M387.366,251.41  A3.18707,3.18707 0 0,0 387.366,248.015 " />
+<path d="M386.633,251.813  A0.927277,0.927277 0 0,0 387.366,251.41 " />
+<path d="M384.848,252.298  A0.129819,0.129819 0 0,0 384.982,252.427 " />
+<polyline points="385.731,251.845 386.633,251.813 " />
+<path d="M385.404,251.529  A0.315274,0.315274 0 0,0 385.731,251.845 " />
+<path d="M387.366,248.015  A0.927277,0.927277 0 0,0 386.633,247.612 " />
+<path d="M385.404,250.311  A0.695458,0.695458 0 1,0 385.404,249.113 " />
+<polyline points="385.479,249.972 385.479,249.453 " />
+<path d="M385.404,250.079  A0.510003,0.510003 0 1,0 385.404,249.345 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,255,255)" stroke-width="0.25" >
+<polyline points="385.404,249.712 386.602,249.712 " stroke-dasharray="9.185627,1.413173,0.942116,1.413173" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(19,33,38)" stroke-width="0.25" >
+<path d="M385.46,249.99  A0.0185455,0.0185455 0 0,0 385.479,249.972 " />
+<polyline points="385.423,249.99 385.46,249.99 " />
+<path d="M385.404,249.972  A0.0185455,0.0185455 0 0,0 385.423,249.99 " />
+<path d="M385.479,249.453  A0.0185455,0.0185455 0 0,0 385.46,249.434 " />
+<polyline points="385.423,249.434 385.46,249.434 " />
+<path d="M385.423,249.434  A0.0185455,0.0185455 0 0,0 385.404,249.453 " />
+<polyline points="385.731,247.58 386.633,247.612 " />
+<path d="M385.731,247.58  A0.315274,0.315274 0 0,0 385.404,247.895 " />
+<polyline points="383.086,246.93 383.049,246.93 383.049,246.93 383.021,246.938 383.001,246.958 382.994,246.986 382.994,252.438 382.994,252.438 383.001,252.466 383.021,252.487 383.049,252.494 383.086,252.494 386.829,252.363 386.829,252.363 387.279,252.25 387.645,251.963 387.645,251.963 388.192,250.897 388.372,249.712 388.372,249.712 388.192,248.528 387.645,247.462 387.645,247.462 387.279,247.175 386.829,247.062 383.086,246.93 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,28,38)" stroke-width="0.25" >
+<polyline points="390.53,227.572 390.53,227.808 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,28,38)" stroke-width="0.18" >
+<polyline points="390.53,227.808 382.994,227.808 " />
+<polyline points="390.53,227.572 382.994,227.572 " />
+<polyline points="390.53,227.808 382.994,227.808 " />
+<polyline points="390.53,227.572 382.994,227.572 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(45,45,45)" stroke-width="0.18" >
+<polyline points="394.299,282.686 394.299,256.307 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(76,38,0)" stroke-width="0.25" >
+<ellipse rx="4.94611" ry="3.76846" transform="translate(389.696 263.106) rotate(90)" />
+<circle cx="387.693" cy="263.106" r="0.373799" />
+<ellipse rx="4.47505" ry="3.50366" transform="translate(389.696 263.106) rotate(90)" />
+<ellipse rx="4.94611" ry="3.76846" transform="translate(389.198 276.299) rotate(90)" />
+<circle cx="387.195" cy="276.299" r="0.373799" />
+<ellipse rx="4.47505" ry="3.50366" transform="translate(389.198 276.299) rotate(90)" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(91,91,91)" stroke-width="0.25" >
+<polyline points="423.188,199.781 423.312,202.76 " />
+<polyline points="424.926,207.973 425.174,210.951 " />
+<polyline points="426.539,206.732 426.663,207.476 " />
+<polyline points="422.816,199.781 431.256,199.781 " />
+<path d="M423.312,202.76  A0.332584,0.332584 0 0,0 423.685,203.008 " />
+<path d="M422.816,199.781  A103.156,103.156 0 0,0 423.312,207.228 " />
+<path d="M423.064,199.781  A42.308,42.308 0 0,0 423.561,207.228 " />
+<path d="M423.312,207.228  A17.0132,17.0132 0 0,0 424.429,211.944 " />
+<path d="M423.561,207.228  A17.5361,17.5361 0 0,0 424.678,211.82 " />
+<path d="M430.511,207.228  A42.308,42.308 0 0,0 431.007,199.781 " />
+<path d="M430.759,207.228  A103.156,103.156 0 0,0 431.256,199.781 " />
+<polyline points="427.532,206.732 427.408,207.476 " />
+<polyline points="430.883,199.781 430.759,202.76 " />
+<path d="M430.387,203.008  A0.332584,0.332584 0 0,0 430.759,202.76 " />
+<path d="M429.394,211.82  A17.5361,17.5361 0 0,0 430.511,207.228 " />
+<path d="M429.642,211.944  A17.0132,17.0132 0 0,0 430.759,207.228 " />
+<polyline points="429.146,207.973 428.897,210.951 " />
+<path d="M423.685,203.008  A61.3303,61.3303 0 0,0 430.387,203.008 " />
+<path d="M429.146,207.973  A2.11105,2.11105 0 1,0 424.926,207.973 " />
+<path d="M425.174,210.951  A1.94177,1.94177 0 0,0 428.897,210.951 " />
+<path d="M426.663,207.476  A0.373728,0.373728 0 0,0 427.408,207.476 " />
+<path d="M424.678,211.82  A2.70918,2.70918 0 0,0 429.394,211.82 " />
+<path d="M424.429,211.944  A2.92354,2.92354 0 0,0 429.642,211.944 " />
+<polyline points="427.532,206.732 426.539,206.732 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<polyline points="534.203,285.042 534.203,259.133 " />
+<polyline points="544.566,228.044 544.566,199.78 " />
+<polyline points="545.037,228.515 545.037,228.044 " />
+<polyline points="556.343,228.515 556.343,228.044 " />
+<polyline points="544.095,228.044 544.095,199.78 " />
+<polyline points="534.203,247.828 534.203,285.042 " />
+<polyline points="512.063,228.515 512.063,228.044 " />
+<polyline points="523.369,228.515 523.369,228.044 " />
+<polyline points="522.898,228.515 522.898,218.162 " />
+<polyline points="522.427,228.515 522.427,218.151 " />
+<polyline points="526.195,228.044 526.195,199.78 " />
+<polyline points="526.666,228.044 526.666,199.78 " />
+<polyline points="527.137,228.515 527.137,228.044 " />
+<polyline points="538.443,228.515 538.443,228.044 " />
+<polyline points="564.351,247.828 534.203,247.828 " />
+<polyline points="564.351,228.044 556.343,228.044 " />
+<polyline points="545.037,228.044 544.566,228.044 " />
+<polyline points="544.095,228.044 538.443,228.044 " />
+<polyline points="527.137,228.044 526.666,228.044 " />
+<polyline points="526.195,228.044 523.369,228.044 " />
+<polyline points="512.063,228.044 506.411,228.044 " />
+<polyline points="564.351,228.515 556.343,228.515 " />
+<polyline points="545.037,228.515 538.443,228.515 " />
+<polyline points="527.137,228.515 523.369,228.515 " />
+<polyline points="512.063,228.515 506.411,228.515 " />
+<polyline points="509.708,285.042 517.716,285.042 " />
+<polyline points="509.708,281.273 517.716,281.273 " />
+<polyline points="517.716,281.273 517.716,285.042 " />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(76,38,0)" stroke-width="0.25" >
+<ellipse rx="4.94611" ry="3.76846" cx="542.887" cy="253.383" />
+<circle cx="542.887" cy="255.386" r="0.373799" />
+<ellipse rx="4.47505" ry="3.50366" transform="translate(542.887 253.383) rotate(-3.01223e-006)" />
+<ellipse rx="4.94611" ry="3.76846" cx="556.079" cy="253.881" />
+<circle cx="556.079" cy="255.884" r="0.373799" />
+<ellipse rx="4.47505" ry="3.50366" transform="translate(556.079 253.881) rotate(-3.01223e-006)" />
+</g>
+<g clip-path="url(#clipId0)" fill="none" stroke="rgb(0,0,0)" stroke-width="0.25" >
+<path d="M522.898,218.162  A10.3633,10.3633 0 0,0 512.063,228.515 " />
+<polyline points="522.427,228.515 522.898,228.515 " />
+<polyline points="537.972,228.515 537.972,218.162 " />
+<polyline points="537.5,228.515 537.5,218.151 " />
+<path d="M537.972,218.162  A10.3633,10.3633 0 0,0 527.137,228.515 " />
+<polyline points="537.5,228.515 537.972,228.515 " />
+<polyline points="555.872,228.515 555.872,218.162 " />
+<polyline points="555.401,228.515 555.401,218.151 " />
+<path d="M555.872,218.162  A10.3633,10.3633 0 0,0 545.037,228.515 " />
+<polyline points="555.401,228.515 555.872,228.515 " />
+<polyline points="533.261,285.042 533.261,270.469 " />
+<polyline points="532.319,285.042 532.319,270.439 " />
+<polyline points="533.261,285.042 532.319,285.042 " />
+<path d="M533.261,270.469  A14.6028,14.6028 0 0,0 517.716,285.042 " />
+<polyline points="537.01,285.091 537.01,272.387 " />
+<polyline points="537.952,285.091 537.952,272.352 " />
+<polyline points="537.01,285.091 537.952,285.091 " />
+<path d="M550.69,285.042  A12.7386,12.7386 0 0,0 537.01,272.387 " />
+</g>
+<g clip-path="url(#clipId0)" fill="rgb(0,0,0)" stroke="rgb(0,0,0)" stroke-width="0.1" >
+<text transform="matrix(5.65269 0 -0 5.65269 514.816 237.073)" font-family="Swis721 BT,'sans-serif'" font-style="italic" font-size="1.3898" >L TOILET</text>
+<text transform="matrix(5.65269 0 -0 5.65269 399.044 241.992)" font-family="Swis721 BT,'sans-serif'" font-style="italic" font-size="1.3898" >G TOILET</text>
+<text transform="matrix(3.46128e-016 -5.65269 5.65269 3.46128e-016 473.97 543.803)" font-family="Swis721 BT,'sans-serif'" font-style="italic" font-size="1.3898" >FACULTY ROOM</text>
+</g>
+</svg>

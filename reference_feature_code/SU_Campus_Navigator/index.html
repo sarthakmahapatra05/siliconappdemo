@@ -11,6 +11,29 @@
 <link rel="stylesheet" href="css/nav.css">
 </head>
 <body>
+<!-- Combined color matrix for .campus-map — mathematically equivalent to
+     invert(1) sepia(1) saturate(1.35) hue-rotate(150deg) brightness(0.72) contrast(1.45)
+     chained as CSS filter functions, but applied as a single feColorMatrix pass
+     instead of six sequential ones. color-interpolation-filters="sRGB" is required
+     because CSS filter functions compute in sRGB, while SVG filters default to
+     linearRGB — omitting it would shift every color. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="campusColorFx" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="
+        -0.26236 -0.51827 -0.12651 0 0.68214
+        -0.39281 -0.77011 -0.18898 0 1.12691
+        -0.43870 -0.86322 -0.21113 0 1.28805
+         0        0        0       1 0" />
+    </filter>
+    <!-- Floor plans deliberately have no filter here. They need the same kind of
+         recolor, but doing it with a filter forced the browser to rasterise the
+         plan at its layout size, and .floor-stage's zoom transform then stretched
+         that bitmap — text and linework blurred the moment you zoomed in. The
+         plans are recoloured in the markup instead, in restyleFloorPlan() in
+         render.js, which keeps them pure vector and sharp at any zoom. -->
+  </defs>
+</svg>
 <div class="header">
   <div class="header-left">
     <div class="status-dot"></div>
@@ -139,26 +162,17 @@
               <span class="field-label">Selected Node</span>
               <select id="adminNodeSelect" aria-label="Selected node" title="Selected node"></select>
             </div>
+            <!-- Only visible while the list is restricted to unplaced nodes. -->
+            <div class="admin-note hidden" id="adminUnplacedNote" role="status" aria-live="polite"></div>
             <div class="field-row">
               <span class="field-label">Name</span>
               <input class="input" id="adminNodeName" type="text" aria-label="Node name" title="Node name" placeholder="Node name">
             </div>
             <div class="field-row">
               <span class="field-label">Type</span>
-              <select id="adminNodeType" aria-label="Node type" title="Node type">
-                <option value="academic">academic</option>
-                <option value="hostel">hostel</option>
-                <option value="sports">sports</option>
-                <option value="food">food</option>
-                <option value="gate">gate</option>
-                <option value="parking">parking</option>
-                <option value="garden">garden</option>
-                <option value="club">club</option>
-                <option value="stage">stage</option>
-                <option value="intermediate">intermediate</option>
-                <option value="stairwell">stairwell</option>
-                <option value="elevator">elevator</option>
-              </select>
+              <!-- Options come from the node type registry via
+                   refreshNodeTypeSelects(); edit the list in Node Types. -->
+              <select id="adminNodeType" aria-label="Node type" title="Node type"></select>
             </div>
             <div class="field-row">
               <span class="field-label">X</span>
@@ -184,15 +198,25 @@
                   <option value="">(none)</option>
                 </select>
               </div>
+              <div class="admin-note building-link-summary" id="buildingLinkSummary"></div>
+              <!-- From/To Floor are <select>, not free text: buildUnifiedGraph
+                   matches floor_from/floor_to against a floor node's floor by
+                   exact string, so a typo silently drops the transition edge.
+                   Options come from the selected building's real floor list. -->
               <div id="floorTransitionExtra" class="hidden">
                 <div class="field-row">
                   <span class="field-label">From Floor</span>
-                  <input class="input" id="adminFloorFrom" type="text" placeholder="e.g. GF" maxlength="8" autocomplete="off">
+                  <select id="adminFloorFrom" title="Lower floor this stairwell or elevator serves">
+                    <option value="">(none)</option>
+                  </select>
                 </div>
                 <div class="field-row">
                   <span class="field-label">To Floor</span>
-                  <input class="input" id="adminFloorTo" type="text" placeholder="e.g. 1F" maxlength="8" autocomplete="off">
+                  <select id="adminFloorTo" title="Upper floor this stairwell or elevator serves">
+                    <option value="">(none)</option>
+                  </select>
                 </div>
+                <div class="admin-note">A stairwell or elevator bridges two floors. Set both, save, then pick this node from the <b>Stairwell</b> field of a floor node on either floor.</div>
               </div>
               <div class="admin-note" id="buildingLinkNote">Any node linked to a building will open its floor overlay when tapped in Graph view.</div>
             </div>
@@ -209,12 +233,141 @@
             </div>
             <div class="admin-note">Nodes stay hidden until they have X/Y map coordinates. Select a node, click <b>Place Selected On Map</b>, then click the correct spot on the map.</div>
             <div class="admin-conn-list" id="connectionList"></div>
-            <div style="margin-top:18px;padding-top:10px;border-top:1px solid rgba(231,76,60,0.25);display:flex;align-items:center;gap:8px;">
-              <span style="font-size:calc(9px * var(--ui-scale));color:var(--red);letter-spacing:1px;opacity:0.7;flex:1">⚠ DANGER ZONE</span>
-            </div>
+            <div class="danger-zone"><span>⚠ Danger Zone</span></div>
             <div class="btn-row">
               <button class="btn warn" type="button" id="deleteNodeBtn">Delete Node</button>
             </div>
+          </div>
+        </details>
+
+        <!-- Node Types: the registry every type dropdown, the legend and the
+             map colours read from. Defaults come from NODE_TYPE_DEFAULTS in
+             data.js; edits here are stored in NODE_TYPE_OVERRIDES and layered
+             on top by effectiveNodeTypes(). -->
+        <details class="admin-block">
+          <summary>Node Types</summary>
+          <div class="admin-body">
+            <div class="admin-note">Colour, name and default preference of every node type. Types marked <b>fixed</b> carry routing behaviour and cannot be deleted.</div>
+            <div class="type-list" id="nodeTypeList"></div>
+
+            <div class="sidebar-label mt-8" id="nodeTypeFormTitle">Add Type</div>
+            <div class="field-row">
+              <span class="field-label">ID</span>
+              <input class="input" id="nodeTypeId" type="text" maxlength="24" autocomplete="off"
+                     placeholder="e.g. lab" title="Stored on every node of this type. Lowercase letters, digits, underscore.">
+            </div>
+            <div class="field-row">
+              <span class="field-label">Name</span>
+              <input class="input" id="nodeTypeLabel" type="text" maxlength="32" autocomplete="off"
+                     placeholder="e.g. Laboratory" title="Shown in the legend and dropdowns">
+            </div>
+            <div class="field-row">
+              <span class="field-label">Colour</span>
+              <input class="input type-color" id="nodeTypeColor" type="color" value="#8e44ad"
+                     title="Marker colour on the campus map and floor plans">
+            </div>
+            <div class="field-row">
+              <span class="field-label">Preference</span>
+              <input class="input" id="nodeTypePreference" type="number" min="0.1" max="6" step="0.05"
+                     placeholder="0.80" title="Default preference for a new node of this type">
+            </div>
+            <label class="check-row" title="Wiring, not a destination: hidden in Graph view and kept out of the From/To lists.">
+              <input id="nodeTypeConnector" type="checkbox"> Connector (not a destination)
+            </label>
+            <label class="check-row" title="Bridges two floors — gets From/To Floor fields and can be picked as a floor node's stairwell.">
+              <input id="nodeTypeTransition" type="checkbox"> Floor transition
+            </label>
+            <label class="check-row"><input id="nodeTypeLegend" type="checkbox"> Show in legend</label>
+            <div class="btn-row">
+              <button class="btn primary" type="button" id="nodeTypeSaveBtn">Add Type</button>
+              <button class="btn" type="button" id="nodeTypeCancelBtn">Cancel</button>
+            </div>
+
+            <!-- Deleting a type in use would leave those nodes with a type
+                 normalizeType() rejects, silently demoting them to path nodes.
+                 The delete asks where they go instead. -->
+            <div id="nodeTypeDeleteRow" class="hidden">
+              <div class="sidebar-label mt-8">Delete Type</div>
+              <div class="admin-note" id="nodeTypeDeleteNote"></div>
+              <div class="field-row">
+                <span class="field-label">Reassign to</span>
+                <select id="nodeTypeReassign" title="Type the affected nodes are moved to"></select>
+              </div>
+              <div class="btn-row">
+                <button class="btn warn" type="button" id="nodeTypeDeleteConfirmBtn">Delete Type</button>
+                <button class="btn" type="button" id="nodeTypeDeleteCancelBtn">Cancel</button>
+              </div>
+            </div>
+            <div class="admin-note" id="nodeTypeStatusNote"></div>
+          </div>
+        </details>
+
+        <!-- Floor Plan Mapping: the link between the campus graph and maps/.
+             Defaults come from BUILDINGS in data.js; edits here are stored in
+             FLOOR_REGISTRY_OVERRIDES and layered on top by seedFloorAssets(). -->
+        <details class="admin-block">
+          <summary>Floor Plan Mapping</summary>
+          <div class="admin-body">
+            <div class="field-row">
+              <span class="field-label">Building</span>
+              <select id="regBuildingSelect" title="Building to edit"></select>
+            </div>
+            <div class="btn-row">
+              <input class="input" id="regNewBuildingName" type="text" placeholder="New building name" autocomplete="off">
+              <button class="btn" type="button" id="regAddBuildingBtn">Add Building</button>
+            </div>
+            <label class="check-row" title="When off, guests see an Access Restricted notice instead of the plans. Routing through the building still works.">
+              <input id="regPublicToggle" type="checkbox"> Floor plans visible to guests
+            </label>
+
+            <div class="sidebar-label mt-8">Campus Nodes</div>
+            <div class="admin-note">Tapping any of these in Graph view opens this building's floor overlay.</div>
+            <div class="admin-conn-list" id="regNodeList"></div>
+            <div class="field-row wide">
+              <span class="field-label">Link Node</span>
+              <select id="regAddNodeSelect" title="Campus node to link to this building"></select>
+            </div>
+
+            <div class="sidebar-label mt-8">Floors</div>
+            <div class="admin-note">Top to bottom is the tab order. A floor with two plans is drawn as one wide floor, wings side by side, so nodes can connect across them.</div>
+            <div id="regFloorList"></div>
+            <div class="field-row wide">
+              <span class="field-label">New Floor</span>
+              <input class="input" id="regNewFloorId" type="text" placeholder="e.g. 6F" maxlength="12" autocomplete="off">
+            </div>
+            <div class="btn-row">
+              <button class="btn" type="button" id="regAddFloorBtn">Add Floor</button>
+            </div>
+            <datalist id="regPlanFileList"></datalist>
+
+            <div class="btn-row" style="margin-top:12px;">
+              <button class="btn primary" type="button" id="regSaveBtn">Save Mapping</button>
+              <button class="btn warn" type="button" id="regResetBtn">Reset To Default</button>
+            </div>
+            <div class="admin-note" id="regStatusNote"></div>
+          </div>
+        </details>
+
+        <!-- Floor Plan Editor opener. Without this the overlay is only reachable
+             by tapping a building in Graph view, because tryOpenBuildingLink()
+             deliberately does nothing in Admin view — so there was no way in
+             from here at all. Picking building + floor and opening the overlay
+             is what puts the floor node/edge/path tools on screen. -->
+        <details class="admin-block" open>
+          <summary>Floor Plan Editor</summary>
+          <div class="admin-body">
+            <div class="field-row">
+              <span class="field-label">Building</span>
+              <select id="floorEditBuildingSelect" title="Building whose floor plan to edit"></select>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Floor</span>
+              <select id="floorEditFloorSelect" title="Floor to open"></select>
+            </div>
+            <div class="btn-row">
+              <button class="btn primary" type="button" id="openFloorEditorBtn">Open Floor Plan</button>
+            </div>
+            <div class="admin-note">Opens the plan with the node, connection and path tools alongside it. Draw nodes on the plan, connect them, then reshape the connections so they follow the corridors.</div>
           </div>
         </details>
 
@@ -234,28 +387,6 @@
           </div>
         </details>
 
-        <details class="admin-block">
-          <summary>Floor SVG Uploads</summary>
-          <div class="admin-body">
-            <div class="field-row wide">
-              <span class="field-label">Building</span>
-              <select id="floorBuildingSelect"></select>
-            </div>
-            <div class="field-row">
-              <span class="field-label">Floor</span>
-              <input class="input" id="floorLabel" type="text" value="GF" placeholder="GF, 1F, 2F">
-            </div>
-            <div class="btn-row">
-              <button class="btn primary" type="button" id="uploadFloorBtn">Upload Floor SVG</button>
-              <button class="btn" type="button" id="openFloorBtn">Open Floors</button>
-              <button class="btn" type="button" id="floorPermissionBtn">Grant Public Access</button>
-              <input class="hidden" id="floorFileInput" type="file" accept=".svg,image/svg+xml">
-            </div>
-            <div class="floor-list" id="floorAssetList"></div>
-            <div class="admin-note" id="floorPermissionNote"></div>
-            <div class="admin-note">Uploaded floor SVGs are written into the project <b>map</b> folder when the browser allows folder access. The app stores only file references.</div>
-          </div>
-        </details>
 
         <details class="admin-block">
           <summary>Data Import/Export</summary>
@@ -269,7 +400,7 @@
               <input class="hidden" id="importJsonInput" type="file" accept=".json,application/json">
               <button class="btn warn" type="button" id="resetLocalBtn">Reset Local Edits</button>
             </div>
-            <div class="admin-note"><b>XLSX</b> exports/imports node topology only (positions, connections, types). Custom path shapes are <b>not</b> included in XLSX. Project JSON stores floor file references; keep the <b>map</b> folder with the backup.</div>
+            <div class="admin-note"><b>XLSX</b> exports/imports node topology only (positions, connections, types). Custom path shapes are <b>not</b> included in XLSX. Project JSON stores floor file references; keep the <b>maps</b> folder with the backup.</div>
             <div class="admin-note mt-4" id="storageUsageNote"></div>
           </div>
         </details>
@@ -283,14 +414,16 @@
       <div class="map-chrome-meta">
         <span>Viewport 800 x 600</span>
         <span><b id="placedNodeCount">0</b> placed</span>
-        <span><b id="unplacedNodeCount">0</b> unplaced</span>
+        <!-- Clicking jumps to Admin with the node list narrowed to these. -->
+        <span class="chip-action" id="unplacedChip" role="button" tabindex="0"
+              title="Show the unplaced nodes in the Admin node list"><b id="unplacedNodeCount">0</b> unplaced</span>
         <span id="roleBadge" class="role-badge role-guest">Guest View</span>
         <!-- Phase D: shows which building/floor the overlay is displaying -->
         <span id="floorIndicatorBadge" class="floor-indicator-badge hidden"></span>
       </div>
     </div>
     <div class="map-stage" id="mapStage">
-      <img class="campus-map" src="map/Silicon_Campus.svg" alt="Silicon University campus SVG base map">
+      <div class="campus-map" id="campusMapStage" role="img" aria-label="Silicon University campus SVG base map"></div>
       <div class="map-frame-title">Campus SVG Base / Admin Placement Layer</div>
       <div class="alignment-grid" aria-hidden="true"></div>
       <div class="map-axis x" aria-hidden="true"><span>X 0</span><span>200</span><span>400</span><span>600</span><span>800</span></div>
@@ -349,91 +482,202 @@
             <g id="floorEdgeLayerSvg"></g>
             <g id="floorRouteLayerSvg"></g>
             <g id="floorNodeLayerSvg"></g>
+            <!-- Bend handles sit above the nodes so a handle dropped on top of a
+                 node is still the thing you grab. -->
+            <g id="floorBendLayerSvg"></g>
           </svg>
           <div class="mode-badge" id="floorModeBadge" style="display:none;">Floor Mode: Idle</div>
+          <!-- Route messages, floor-mode copy. The sidebar's route panel sits
+               behind this overlay (position:fixed, full viewport), so anything
+               the resolver reports there is invisible while a plan is open.
+               setRouteMessage() writes both surfaces from one call. -->
+          <div class="floor-route-note hidden" id="floorRouteNote" role="status" aria-live="polite"></div>
         </div>
         <div class="floor-side">
           <div class="sidebar-label">Floors</div>
           <div class="floor-tabs" id="floorTabs"></div>
 
-          <!-- Phase A: floor node admin tools — only visible in Admin view -->
+          <!-- Phase A: floor node admin tools — only visible in Admin view.
+               Split into the same collapsible admin-blocks the campus sidebar
+               uses, one per job: create, edit the selection, reshape a path.
+               The overlay panel is narrow, so a flat list of every control at
+               once meant scrolling past tools you were not using. -->
           <div id="floorAdminPanel" class="hidden">
-            <div class="sidebar-label mt-8">Floor Nodes</div>
-            <div class="btn-row">
-              <button class="btn primary small" type="button" id="floorAddNodeBtn">Add Node</button>
-              <button class="btn small" type="button" id="floorConnectionModeBtn">Edit Connections</button>
-            </div>
-            <div class="field-row">
-              <span class="field-label">Name</span>
-              <input class="input" id="floorNewNodeName" type="text" placeholder="e.g. Room 204" autocomplete="off">
-            </div>
-            <div class="field-row">
-              <span class="field-label">Type</span>
-              <select id="floorNewNodeType">
-                <option value="academic">academic</option>
-                <option value="intermediate">intermediate</option>
-                <option value="food">food</option>
-                <option value="sports">sports</option>
-                <option value="club">club</option>
-                <option value="stage">stage</option>
-              </select>
-            </div>
-            <label class="check-row"><input id="floorNewNodeAccessible" type="checkbox" checked> Accessible</label>
-            <div class="admin-note">Click the floor plan to place a node after pressing Add Node.</div>
 
-            <!-- Selected floor node info -->
-            <div id="floorNodeEditor" class="hidden">
-              <div class="sidebar-label mt-8">Selected Floor Node</div>
-              <div class="field-row">
-                <span class="field-label">Name</span>
-                <input class="input" id="floorNodeName" type="text" autocomplete="off">
-              </div>
-              <div class="field-row">
-                <span class="field-label">Type</span>
-                <select id="floorNodeType">
-                  <option value="academic">academic</option>
-                  <option value="intermediate">intermediate</option>
-                  <option value="food">food</option>
-                  <option value="sports">sports</option>
-                  <option value="club">club</option>
-                  <option value="stage">stage</option>
-                </select>
-              </div>
-              <label class="check-row"><input id="floorNodeAccessible" type="checkbox" checked> Accessible</label>
-              <!-- Phase B: link this floor node to a campus stairwell/elevator for unified routing -->
-              <div class="field-row">
-                <span class="field-label">Entry via</span>
-                <select id="floorNodeStairwellSelect" title="Campus stairwell or elevator that reaches this floor node">
-                  <option value="">(none)</option>
-                </select>
-              </div>
-              <div class="admin-note" id="floorNodePos" style="font-family:monospace;font-size:0.85em;"></div>
-              <div class="admin-conn-list" id="floorConnectionList"></div>
-              <!-- Phase A-coord: per-edge travel cost override (Option C) -->
-              <div id="floorEdgeCostEditor" class="hidden">
-                <div class="sidebar-label mt-8">Edge Travel Time</div>
-                <div class="admin-note" id="floorEdgeCostLabel">Select a connection above to edit its travel time.</div>
+            <!-- 1. Create: place new nodes and wire them together -->
+            <details class="admin-block" id="floorNodesBlock" open>
+              <summary>Floor Nodes</summary>
+              <div class="admin-body">
+                <div class="btn-row">
+                  <button class="btn primary small" type="button" id="floorAddNodeBtn">Add Node</button>
+                  <button class="btn small" type="button" id="floorConnectionModeBtn">Edit Connections</button>
+                </div>
                 <div class="field-row">
-                  <span class="field-label">Seconds</span>
-                  <input class="input" id="floorEdgeCostInput" type="number" min="1" max="999" step="1" placeholder="10">
+                  <span class="field-label">Name</span>
+                  <input class="input" id="floorNewNodeName" type="text" placeholder="e.g. Room 204" autocomplete="off">
+                </div>
+                <div class="field-row">
+                  <span class="field-label">Type</span>
+                  <!-- Same registry as the campus Node Editor, filled by
+                       refreshNodeTypeSelects(). stairwell / elevator matter most
+                       here: they are what buildUnifiedGraph() matches a campus
+                       transition node against. -->
+                  <select id="floorNewNodeType"></select>
+                </div>
+                <label class="check-row"><input id="floorNewNodeAccessible" type="checkbox" checked> Accessible</label>
+                <div class="admin-note">Click the floor plan to place a node after pressing Add Node. <b>Edit Connections</b> then links nodes: the first node clicked is the source, each one after that toggles a connection to it.</div>
+                <!-- Counterpart of allowNodeMoveToggle in the campus Node Editor.
+                     Off by default: this is the view where panning and pinching
+                     happen most, and an unguarded press-and-slide over a marker
+                     moved it silently. Typed X/Y below stay available either way. -->
+                <label class="check-row"><input id="allowFloorNodeMoveToggle" type="checkbox"> Allow drag reposition on plan</label>
+                <!-- Says what is on this floor and what is selected, the way the
+                     campus editor's unplaced note does. Without it an empty
+                     floor and an unopened plan look identical. -->
+                <div class="admin-note" id="floorNodeStatus" role="status" aria-live="polite"></div>
+              </div>
+            </details>
+
+            <!-- 2. Edit the selection. Hidden until a node is picked, same as
+                 before — an empty field set is worse than no block. -->
+            <details class="admin-block hidden" id="floorNodeEditor" open>
+              <summary>Selected Floor Node</summary>
+              <div class="admin-body">
+                <div class="field-row">
+                  <span class="field-label">Name</span>
+                  <input class="input" id="floorNodeName" type="text" autocomplete="off">
+                </div>
+                <div class="field-row">
+                  <span class="field-label">Type</span>
+                  <select id="floorNodeType"></select>
+                </div>
+                <!-- Typed coordinates, for nudging a node the mouse cannot place
+                     precisely. Bounds are set per floor by loadFloorNodeEditor()
+                     from floorViewSize(), since a two-wing floor is 2048 wide. -->
+                <div class="field-row">
+                  <span class="field-label">X</span>
+                  <input class="input" id="floorNodeX" type="number" step="1" placeholder="0">
+                </div>
+                <div class="field-row">
+                  <span class="field-label">Y</span>
+                  <input class="input" id="floorNodeY" type="number" step="1" placeholder="0">
+                </div>
+                <div class="field-row">
+                  <span class="field-label">Preference</span>
+                  <input class="input" id="floorNodePreference" type="number" min="0.1" max="6" step="0.05" placeholder="1.00"
+                         title="Routing weight — lower is preferred, same scale as campus nodes">
+                </div>
+                <label class="check-row"><input id="floorNodeAccessible" type="checkbox" checked> Accessible</label>
+                <!-- The old "Stairwell" select is gone. It linked a floor node
+                     to a campus stairwell/elevator, which Campus link below
+                     already does for any campus node, while Cross-floor Link
+                     covers floor-to-floor movement. Existing stairwell_node
+                     values migrate into entry_node on load — see
+                     migrateStairwellLinks() in state.js. -->
+                <div class="field-row">
+                  <span class="field-label">Campus link</span>
+                  <select id="floorNodeEntrySelect" title="Any campus node that opens directly onto this floor node — a door, gate or entrance">
+                    <option value="">(none)</option>
+                  </select>
+                </div>
+                <div class="field-row" id="floorNodeEntrySecondsRow">
+                  <span class="field-label">Link secs</span>
+                  <input class="input" id="floorNodeEntrySeconds" type="number" min="1" max="999" step="1"
+                         placeholder="15" title="Seconds to walk through this link. Blank uses the 15 s default.">
+                </div>
+                <div class="admin-note" id="floorNodePos" style="font-family:monospace;font-size:0.85em;"></div>
+
+                <div class="sidebar-label mt-8">Connections</div>
+                <div class="admin-conn-list" id="floorConnectionList"></div>
+
+                <!-- Cross-floor link. Edit Connections cannot make one: both
+                     ends would have to be clicked, and only one floor is on
+                     screen at a time. Picking the far end from a list is the
+                     only workable affordance. -->
+                <div class="sidebar-label mt-8">Cross-floor Link</div>
+                <div class="field-row">
+                  <span class="field-label">Floor</span>
+                  <select id="floorCrossFloorSelect" title="Other floor of this building"></select>
+                </div>
+                <div class="field-row">
+                  <span class="field-label">Node</span>
+                  <select id="floorCrossNodeSelect" title="Node on that floor to connect to"></select>
                 </div>
                 <div class="btn-row">
-                  <button class="btn primary small" type="button" id="floorEdgeCostSaveBtn">Set Time</button>
-                  <button class="btn small" type="button" id="floorEdgeCostResetBtn">Reset to Default</button>
+                  <button class="btn small" type="button" id="floorCrossLinkBtn">Connect / Disconnect</button>
+                </div>
+                <div class="admin-note">For an open staircase or ramp drawn on both plans — it joins the floors without going through a campus stairwell. Costs 30 s by default; set a per-edge time from the connection pill above.</div>
+                <!-- Phase A-coord: per-edge travel cost override (Option C) -->
+                <div id="floorEdgeCostEditor" class="hidden">
+                  <div class="sidebar-label mt-8">Edge Travel Time</div>
+                  <div class="admin-note" id="floorEdgeCostLabel">Select a connection above to edit its travel time.</div>
+                  <div class="field-row">
+                    <span class="field-label">Seconds</span>
+                    <input class="input" id="floorEdgeCostInput" type="number" min="1" max="999" step="1" placeholder="10">
+                  </div>
+                  <div class="btn-row">
+                    <button class="btn primary small" type="button" id="floorEdgeCostSaveBtn">Set Time</button>
+                    <button class="btn small" type="button" id="floorEdgeCostResetBtn">Reset to Default</button>
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn primary small" type="button" id="floorSaveNodeBtn">Save</button>
+                </div>
+                <!-- Delete sits behind its own divider, as in the campus Node Editor. -->
+                <div class="danger-zone"><span>⚠ Danger Zone</span></div>
+                <div class="btn-row">
+                  <button class="btn small warn" type="button" id="floorDeleteNodeBtn">Delete Node</button>
                 </div>
               </div>
-              <div class="btn-row">
-                <button class="btn primary small" type="button" id="floorSaveNodeBtn">Save</button>
-                <button class="btn small warn" type="button" id="floorDeleteNodeBtn">Delete</button>
+            </details>
+
+            <!-- 3. Floor Path Shape: the floor-plan counterpart of the campus Path
+                 Shape Editor. Bend points are stored in FLOOR_EDGE_SHAPES_FLOOR
+                 in the plan's own SVG user space, same space as svg_x/svg_y. -->
+            <details class="admin-block" id="floorPathShapeBlock">
+              <summary>Floor Path Shape</summary>
+              <div class="admin-body">
+                <div class="field-row wide">
+                  <span class="field-label">Path Edge</span>
+                  <select id="floorEdgeSelect" title="Connection on this floor to reshape"></select>
+                </div>
+                <div class="btn-row">
+                  <button class="btn primary small" type="button" id="floorEditPathBtn">Edit Path Shape</button>
+                  <button class="btn small" type="button" id="floorUndoBendBtn">Undo Bend</button>
+                  <button class="btn small" type="button" id="floorClearShapeBtn">Clear Shape</button>
+                </div>
+                <div class="admin-note">While editing, click the plan to add bend points. Drag the yellow handles to refine the path. A corridor that turns a corner needs a bend at the corner, otherwise the route cuts through the wall.</div>
               </div>
-            </div>
+            </details>
           </div>
 
-          <div class="admin-note mt-10">Open from a building marker or the Floor SVG Uploads panel.</div>
+          <div class="admin-note mt-10">Opens from a building marker in Graph view.</div>
         </div>
       </div>
     </div>
   </main>
+</div>
+
+<!-- Route map tour bar.
+     A route that enters a building crosses several maps — the campus map, then
+     a floor plan per floor it uses. The tour presents them in path order and
+     pauses on each; this bar is what says how many there are, which one is on
+     screen, and lets the person hold or step through them by hand.
+     Fixed and stacked above the floor overlay so it is the same control whether
+     the campus map or a full-screen plan is showing. -->
+<div class="route-tour-bar hidden" id="routeTourBar" role="group" aria-label="Route map tour">
+  <button class="route-tour-btn" type="button" id="routeTourPrevBtn"
+          aria-label="Previous map" title="Previous map">‹</button>
+  <div class="route-tour-info">
+    <div class="route-tour-label" id="routeTourLabel" role="status" aria-live="polite">Map 1 of 1</div>
+    <div class="route-tour-dots" id="routeTourDots"></div>
+  </div>
+  <button class="route-tour-btn" type="button" id="routeTourPlayBtn"
+          aria-label="Pause tour" title="Pause on this map">❙❙</button>
+  <button class="route-tour-btn" type="button" id="routeTourNextBtn"
+          aria-label="Next map" title="Next map">›</button>
+  <button class="route-tour-btn" type="button" id="routeTourDoneBtn"
+          aria-label="End tour" title="End tour">✕</button>
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════
@@ -449,10 +693,20 @@
   let EDGE_SHAPES               = {};
   let EDGE_PREFERENCES          = {};
   let LOCKED_ROUTE_CONSTRAINTS  = [];
+  // Floor plan assets per building, rebuilt by seedFloorAssets() from the
+  // BUILDINGS registry merged with FLOOR_REGISTRY_OVERRIDES. Not authored
+  // directly — treat as derived state.
+  // { building: { floor: { order, wings:[{name,path,dx}], view_w, view_h } } }
   let FLOOR_SVGS                = {};
+  // Admin edits to the shipped BUILDINGS registry. Same shape as BUILDINGS;
+  // a building present here replaces the default entry wholesale.
+  let FLOOR_REGISTRY_OVERRIDES  = {};
+  // Admin edits to the shipped NODE_TYPE_DEFAULTS registry. A partial spec per
+  // type id merged over the built-in one, or { deleted: true } to remove one.
+  let NODE_TYPE_OVERRIDES       = {};
   let STRUCTURE_GROUPS          = [];
   // Phase A: floor-wise node data (separate coordinate space from NODES)
-  let FLOOR_NODES               = [];   // { id, building, floor, svg_x, svg_y, type, label, is_accessible, preference, placed, stairwell_node }
+  let FLOOR_NODES               = [];   // { id, building, floor, svg_x, svg_y, type, label, is_accessible, preference, placed, entry_node, entry_seconds }
   let FLOOR_EDGES               = [];   // [[nodeA_id, nodeB_id], ...]
   // Phase B: per-building floor plan permissions
   // { building_id: { public: bool } }  — admin always bypasses, guest respects this
@@ -465,6 +719,11 @@
   let FLOOR_EDGE_SHAPES_FLOOR   = {};
 
   // ── Derived / runtime graph ───────────────────────────────────
+  // Live node type registry: NODE_TYPE_DEFAULTS + NODE_TYPE_OVERRIDES, rebuilt
+  // by rebuildNodeTypes(). VALID_TYPES is its key set, checked by normalizeType.
+  // Read through nodeTypeSpec() / typeColor() / isConnectorType(), not directly.
+  let NODE_TYPES                = {};
+  let VALID_TYPES               = new Set();
   let nodeMap                   = {};
   let floorNodeMap              = {};   // id → floor node, rebuilt by rebuildFloorNodeMap()
   let graph                     = {};
@@ -492,11 +751,17 @@
   // In Graph view it reflects the actual viewer role.
   let currentUserRole     = 'guest';
   let selectedNodeId      = '';
+  // Restricts the Admin node list to nodes with no map position. Set by the
+  // "N unplaced" chip, cleared by Show all, by typing a search, or by any full
+  // rebuild of the list — so it can never silently hide nodes.
+  let adminUnplacedOnly   = false;
   let selectedFloorNodeId = '';   // selected node inside floor overlay
   let selectedEdgeKey     = '';
+  let selectedFloorEdgeKey = '';  // floor edge open in the Floor Path Shape editor
   let draggingNode        = null;
   let draggingBend        = null;
   let floorDraggingNode   = null; // { id, dirty } for floor node drag
+  let floorDraggingBend   = null; // { index, dirty } for floor bend handle drag
   let panning             = null;
   let lastHoverNode       = null;
   let toastTimer          = null;
@@ -505,6 +770,36 @@
   let floorConnectionSourceId  = '';  // source for floor-level edge editing
   let pathShapeFrame  = 0;
   let dragNodeFrame   = 0;
+  let floorDragFrame  = 0;
+  let floorPathShapeFrame = 0;
+
+  // ── Route map tour state ──────────────────────────────────────
+  // Sequenced preview of every map a route crosses. routeTourSegments is one
+  // entry per contiguous run of the path on the same map — the campus map
+  // included, since walking across campus is a leg like any other — in path
+  // order from start to destination; routeTourIndex is the one on screen.
+  // routeTourPaused holds the sequence on the current map; routeTourAdvancing
+  // marks a view change the tour itself is making, so the overlay teardown it
+  // triggers does not read as the person taking over and cancel the tour.
+  // Runtime only, never persisted.
+  let routeTourTimer     = null;
+  let routeTourSegments  = [];
+  let routeTourIndex     = -1;
+  let routeTourPaused    = false;
+  let routeTourAdvancing = false;
+
+  // ── Node Types panel state ────────────────────────────────────
+  // '' means the form is in Add mode; a type id means it is editing that type.
+  // nodeTypeDeleting holds the id awaiting a reassignment target.
+  let nodeTypeEditing  = '';
+  let nodeTypeDeleting = '';
+
+  // ── Floor Plan Mapping panel state ────────────────────────────
+  // registryDraft is a working copy of the whole registry while the admin is
+  // mid-edit; null means "no unsaved changes, read the live one". Editing a
+  // copy keeps a half-typed file path out of FLOOR_SVGS.
+  let registryDraft    = null;
+  let registrySelected = '';
 
   // ── Floor overlay state ───────────────────────────────────────
   let floorZoom            = 1;
@@ -525,11 +820,16 @@
   // ── Misc runtime ─────────────────────────────────────────────
   let nearLabelFrame    = 0;
   let zoomIdleTimer     = null;
+  // Drops the compositor hint off .floor-stage once a pan/pinch settles, so the
+  // plan re-rasterises sharp instead of staying a magnified 1x texture.
+  let floorIdleTimer    = null;
   let hoverMapPoint     = null;
   let hoverRevealTimer  = null;
   let pendingHoverMapPoint = null;
-  let mapDirectoryHandle   = null;
   let lastInaccessibleRouteWarningKey = '';
+  // Last message setRouteMessage() published, so opening a floor plan after a
+  // failed route repeats the reason instead of replacing it with generic copy.
+  let lastRouteMessage = { text: '', kind: 'info' };
   // Phase C: sequential view state
   let fullscreenFloor = false;  // true when floor overlay is in fullscreen navigation mode
   let mapPointers         = new Map();  // pointerId → {x, y}

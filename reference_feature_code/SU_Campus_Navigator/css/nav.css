@@ -681,6 +681,167 @@
     letter-spacing: 1px;
   }
 
+  /* Divider above a destructive action. Shared by the campus Node Editor and
+     the floor node editor so "Delete" sits behind the same visual gate in both. */
+  .danger-zone {
+    display: flex;
+    align-items: center;
+    gap: calc(8px * var(--ui-scale));
+    margin-top: calc(10px * var(--ui-scale));
+    padding-top: calc(10px * var(--ui-scale));
+    border-top: 1px solid rgba(231, 76, 60, 0.25);
+  }
+
+  .danger-zone span {
+    flex: 1;
+    font-size: calc(9px * var(--ui-scale));
+    color: var(--red);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  /* A connection to a node on another floor. It cannot be drawn on this plan,
+     so the pill carries the distinction instead. */
+  .pill.pill-cross-floor {
+    border-color: rgba(224, 192, 64, 0.55);
+    color: var(--text);
+  }
+
+  /* ── Node Types panel ───────────────────────────────────────────────────── */
+
+  .type-list {
+    max-height: calc(210px * var(--ui-scale));
+    overflow: auto;
+    margin-bottom: calc(8px * var(--ui-scale));
+  }
+
+  .type-row {
+    display: flex;
+    align-items: center;
+    gap: calc(6px * var(--ui-scale));
+    border: 1px solid var(--border);
+    border-radius: calc(4px * var(--ui-scale));
+    padding: calc(5px * var(--ui-scale)) calc(7px * var(--ui-scale));
+    margin-bottom: calc(4px * var(--ui-scale));
+    background: var(--bg3);
+  }
+
+  /* The row whose type is loaded in the form below. */
+  .type-row.type-row-editing {
+    border-color: var(--accent);
+  }
+
+  .type-row-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .type-row-label {
+    font-size: calc(11px * var(--ui-scale));
+    color: var(--text);
+  }
+
+  .type-row-meta {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: calc(9px * var(--ui-scale));
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Nodes currently carrying the type — what a delete would have to reassign. */
+  .type-row-count {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: calc(9px * var(--ui-scale));
+    color: var(--text-dim);
+    min-width: calc(18px * var(--ui-scale));
+    text-align: right;
+  }
+
+  .type-row .btn.small[disabled] {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* A colour input paints its whole box, so full field width reads as a slab.
+     Capped to swatch size, left-aligned like the other controls. */
+  .input.type-color {
+    padding: calc(2px * var(--ui-scale));
+    height: calc(24px * var(--ui-scale));
+    width: calc(52px * var(--ui-scale));
+    flex: 0 0 auto;
+    cursor: pointer;
+  }
+
+  /* ── Floor Plan Mapping panel ───────────────────────────────────────────── */
+
+  .pill.reg-missing {
+    border-color: rgba(231, 76, 60, 0.55);
+    color: var(--red);
+  }
+
+  .reg-x {
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    padding: 0 0 0 calc(5px * var(--ui-scale));
+    font-size: inherit;
+    line-height: 1;
+    opacity: 0.6;
+  }
+
+  .reg-x:hover { opacity: 1; color: var(--red); }
+
+  .reg-floor {
+    border: 1px solid var(--border);
+    border-radius: calc(4px * var(--ui-scale));
+    padding: calc(7px * var(--ui-scale));
+    margin-bottom: calc(7px * var(--ui-scale));
+    background: var(--bg3);
+  }
+
+  .reg-floor-head {
+    display: flex;
+    align-items: center;
+    gap: calc(4px * var(--ui-scale));
+    margin-bottom: calc(6px * var(--ui-scale));
+  }
+
+  .reg-floor-head .reg-floor-id {
+    flex: 1;
+    min-width: 0;
+    text-transform: uppercase;
+  }
+
+  .reg-wing-row {
+    display: flex;
+    align-items: center;
+    gap: calc(4px * var(--ui-scale));
+    margin-bottom: calc(4px * var(--ui-scale));
+  }
+
+  .reg-wing-row .input {
+    flex: 1;
+    min-width: 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: calc(9px * var(--ui-scale));
+  }
+
+  .admin-note.reg-dirty { color: var(--amber, #f39c12); }
+
+  .building-link-summary {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: calc(9px * var(--ui-scale));
+    opacity: 0.8;
+  }
+
   .map-area {
     flex: 1;
     min-width: 0;
@@ -755,6 +916,25 @@
     letter-spacing: 1px;
   }
 
+  /* A counter in the chrome that is also a control. Kept deliberately quiet —
+     it should read as the same status text as its neighbours until hovered. */
+  .chip-action {
+    cursor: pointer;
+    padding: 2px 6px;
+    margin: -2px -2px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+
+  .chip-action:hover,
+  .chip-action:focus-visible {
+    color: var(--text);
+    border-color: rgba(79,195,247,0.45);
+    background: rgba(79,195,247,0.08);
+    outline: none;
+  }
+
   .map-chrome-meta span {
     border-left: 1px solid rgba(79,195,247,0.24);
     padding-left: 10px;
@@ -774,6 +954,8 @@
     height: 600px;
     transform-origin: 0 0;
     border: 1px solid rgba(79,195,247,0.55);
+    /* will-change is applied below only during a gesture, not permanently —
+       see the note on .map-area.zooming .map-stage. */
     box-shadow:
       0 0 0 1px rgba(79,195,247,0.12),
       0 24px 80px var(--shadow),
@@ -782,6 +964,13 @@
     background:
       linear-gradient(135deg, rgba(79,195,247,0.1), transparent 34%),
       linear-gradient(0deg, rgba(6,14,18,0.96), rgba(10,20,24,0.94));
+  }
+
+  /* Applied only for discrete zoom steps (buttons, wheel ticks, fit) so the
+     transform eases instead of jumping. Deliberately absent during drag-pan
+     and pinch-zoom, which need 1:1 pointer tracking with no lag. */
+  .map-stage.zoom-anim {
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .map-stage::before,
@@ -940,14 +1129,45 @@
     pointer-events: none;
     z-index: 1;
     opacity: 0.82;
-    filter: invert(1) sepia(1) saturate(1.35) hue-rotate(150deg) brightness(0.72) contrast(1.45);
     mix-blend-mode: screen;
+  }
+
+  /* Inline <svg> (injected by loadCampusMapSvg) fills the container the same
+     way the old <img> did — kept as true vector so it redraws crisply at
+     every zoom level instead of stretching a fixed-resolution raster.
+     The feColorMatrix recolor (defined in index.html) is applied here via a
+     filter="" attribute set in loadCampusMapSvg, not as a CSS `filter` on the
+     wrapping .campus-map div — a CSS filter on the div would rasterize the
+     map at the div's own layout size and let the ancestor's pan/zoom
+     transform stretch that fixed bitmap; a native SVG filter on this element
+     stays part of the vector render and redraws sharp at every zoom level. */
+  .campus-map > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   /* During active zoom/pan gestures, temporarily hide heavy SVG base rendering for smoother interaction. */
   .map-area.zooming .campus-map,
   .map-area.panning .campus-map {
     visibility: hidden;
+  }
+
+  /* Same reasoning as .floor-canvas.floor-interacting .floor-stage — see the
+     long note there. will-change: transform pins the compositor's raster scale,
+     so a permanently-hinted layer magnifies a 1x texture on zoom instead of
+     re-rendering the vectors. .map-stage carries not just the base map but the
+     whole #overlay — node markers, labels, edges, the route line — so the text
+     you actually read was being blown up from a pinned raster too.
+
+     zooming/panning are already added on gesture start and cleared after
+     ZOOM_IDLE_MS by beginZoomSession()/beginPanSession(), so the hint rides that
+     existing lifecycle: composited while moving, re-rasterised sharp once it
+     settles. The heavy base map is hidden mid-gesture by the rule above, so it
+     only ever pays for one re-raster, at the end. */
+  .map-area.zooming .map-stage,
+  .map-area.panning .map-stage {
+    will-change: transform;
   }
 
   .map-area.label-moving .node-hit.near .node-label {
@@ -1167,9 +1387,13 @@
     margin-top: calc(2px * var(--ui-scale));
   }
 
+  /* Above .floor-overlay (z-index 200). A toast is the app's only reply to
+     most actions, and the overlay covers the whole viewport — under it, every
+     message fired while a floor plan was open went unseen. */
   .toast {
     left: 50%;
     bottom: 24px;
+    z-index: 320;
     transform: translate(-50%, 80px);
     background: var(--bg2);
     border: 1px solid var(--accent);
@@ -1196,7 +1420,9 @@
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%) scale(0.98);
-    z-index: 30;
+    /* Same reason as .toast: a popup explaining why a route failed has to clear
+       the floor overlay, which is where the person often is when it fails. */
+    z-index: 330;
     min-width: min(640px, calc(92vw));
     max-width: min(920px, calc(94vw));
     background: linear-gradient(180deg, rgba(21,27,32,0.98), rgba(12,16,19,0.98));
@@ -1252,13 +1478,17 @@
     font-size: calc(10px * var(--ui-scale));
   }
 
+  /* Full viewport, not inset inside .map-area.
+     Nested in the map area the overlay forfeited the admin sidebar's width: on
+     a 1024px screen the plan got a 510px canvas, rendering room captions about
+     four pixels tall. Reading a floor plan takes the screen. */
   .floor-overlay {
-    position: absolute;
-    inset: 18px;
-    z-index: 50;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
     display: none;
     background: rgba(10,12,14,0.97);
-    border: 1px solid var(--border);
+    border: none;
     box-shadow: 0 28px 100px var(--shadow);
   }
 
@@ -1293,7 +1523,25 @@
   .floor-content {
     min-height: 0;
     display: grid;
-    grid-template-columns: 1fr 130px;
+    /* 130px was enough when this column only held the floor tabs. It now carries
+       the whole floor editor — name, type, X/Y, preference, connections, edge
+       cost and the path shape tools — and at 130px the inputs collapsed to ~30px
+       slivers behind their labels. clamp keeps the fields usable without letting
+       the panel eat the plan on a small window; minmax(0,·) on the canvas column
+       stops a wide plan from pushing the panel back off-screen. */
+    grid-template-columns:
+      minmax(0, 1fr)
+      clamp(calc(240px * var(--ui-scale)), 24vw, calc(340px * var(--ui-scale)));
+  }
+
+  /* Labels here are longer than the campus sidebar's ("PREFERENCE", "ENTRY VIA"),
+     so they get a little more room before the input starts. */
+  .floor-side .field-row {
+    grid-template-columns: calc(82px * var(--ui-scale)) minmax(0, 1fr);
+  }
+
+  .floor-side .field-row.wide {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .floor-canvas {
@@ -1318,17 +1566,85 @@
     width: 100%;
     height: 100%;
     transform-origin: 0 0;
+  }
+
+  /* will-change: transform is deliberately NOT set here.
+     It promotes the stage to its own compositor layer and pins that layer's
+     raster scale — which is exactly what the hint is for, and exactly why a
+     CSS-scaled plan goes soft: zooming then magnifies a texture rasterised at
+     1x instead of re-running the vector rasteriser. Opening the .svg directly
+     looks crisp because browser zoom has no CSS transform involved at all; it
+     re-renders the vectors at the new device scale every time.
+
+     So the hint is applied only while the view is actually moving: smooth
+     during a pan or pinch, then dropped so the plan re-rasterises sharp at
+     whatever zoom it settled on. markFloorInteracting() in render.js owns the
+     class. */
+  .floor-canvas.floor-interacting .floor-stage {
     will-change: transform;
   }
 
-  .floor-stage svg,
-  .floor-svg-file {
+  /* The plan is real inline SVG, not an <img>, so it redraws crisply at every
+     zoom level instead of stretching one bitmap. preserveAspectRatio on the
+     element does the letterboxing that object-fit did for the old <img> —
+     floorFitMetrics() in render.js assumes exactly that fit. */
+  .floor-stage > svg.floor-plan-svg {
     display: block;
     width: 100%;
     height: 100%;
     max-width: none;
     max-height: none;
-    object-fit: contain;
+  }
+
+  /* The CAD exporter both fills AND hairline-strokes its text — the glyphs sit
+     in <g fill="rgb(0,0,0)" stroke="rgb(0,0,0)" stroke-width="0.1">. That
+     outline is incidental at paper scale, but restyleFloorPlan() scales every
+     stroke in the drawing up so the walls clear a device pixel, and on a 3-5
+     unit glyph the boosted outline is 9-19% of the em added to *each* side of
+     every stem. Stems are only ~10% of the em, so the counters fill in and room
+     names render as solid blobs.
+
+     The glyphs are filled, so the stroke buys nothing — dropping it is what
+     makes labels legible. Scoped to the plan so it cannot touch the node labels
+     in the overlay, which do rely on a stroke for their halo. */
+  .floor-stage > svg.floor-plan-svg text {
+    stroke: none;
+    /* Keeps glyph advances exact as the plan is scaled, instead of snapping to
+       whole pixels and drifting apart at high zoom. */
+    text-rendering: geometricPrecision;
+  }
+
+  .floor-stage.floor-loading {
+    display: grid;
+    place-items: center;
+  }
+
+  .floor-spinner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 11px;
+  }
+
+  .floor-spinner-dot {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--border);
+    border-top-color: var(--cyan, #4fc3f7);
+    border-radius: 50%;
+    animation: floor-spin 0.7s linear infinite;
+  }
+
+  @keyframes floor-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .floor-spinner-dot { animation-duration: 2.4s; }
   }
 
   .floor-empty {
@@ -1366,12 +1682,19 @@
     .header-right {
       display: none;
     }
+    /* Stacked layout on a narrow screen. The explicit rows matter: the canvas
+       has only absolutely positioned children, so an auto row measures it as
+       zero and the plan collapsed to a 17px sliver under the side panel.
+       minmax(0, 1fr) gives it every pixel the panel does not need. */
     .floor-content {
       grid-template-columns: 1fr;
+      grid-template-rows: minmax(0, 1fr) auto;
     }
     .floor-side {
       border-left: 0;
       border-top: 1px solid var(--border);
+      max-height: 38vh;
+      overflow-y: auto;
     }
   }
 
@@ -1389,6 +1712,21 @@
   stroke: rgba(255,255,255,0.5);
   stroke-width: 1.5;
   fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Same visual language as the campus edges: dashed amber for a reshaped path,
+   solid yellow for the one open in the Floor Path Shape editor. */
+.floor-edge-line.custom {
+  stroke: rgba(243,156,18,0.75);
+  stroke-dasharray: 5 5;
+}
+
+.floor-edge-line.selected {
+  stroke: var(--yellow);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px rgba(243,156,18,0.8));
 }
 
 .floor-node-hit {
@@ -1421,9 +1759,14 @@
 
 #floorModeBadge {
   position: absolute;
+  /* Cancels the `top: 74px` that .mode-badge sets for the campus map badge.
+     An absolutely positioned box with both top and bottom set stretches to span
+     the gap, which inflated this badge into a full-height panel over the plan. */
+  top: auto;
   bottom: 10px;
   left: 50%;
   transform: translateX(-50%);
+  white-space: nowrap;
   background: rgba(0,0,0,0.75);
   color: var(--yellow);
   font-family: 'Share Tech Mono', monospace;
@@ -1639,6 +1982,138 @@
 .floor-phase-indicator::before {
   content: '▶';
   font-size: 0.7em;
+}
+
+/* Route status inside the floor overlay — the floor-mode twin of the sidebar's
+   route-steps note. Sits at the top of the plan so it never collides with the
+   mode badge, which is pinned to the bottom. */
+.floor-route-note {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  max-width: min(560px, calc(100% - 28px));
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: rgba(0,0,0,0.78);
+  color: var(--text-dim);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: calc(10px * var(--ui-scale));
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+}
+
+.floor-route-note.route-note-ok {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.floor-route-note.route-note-error {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* ── Route map tour bar ──────────────────────────────────────────
+   Fixed and above .floor-overlay (z-index 200) so it is one control across the
+   whole sequence: the campus legs show it over the campus map, the floor legs
+   over a full-screen plan. Sits clear of the toast at bottom: 24px. */
+.route-tour-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 82px;
+  transform: translateX(-50%);
+  z-index: 310;
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--ui-scale));
+  padding: calc(6px * var(--ui-scale)) calc(10px * var(--ui-scale));
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: rgba(10,14,17,0.95);
+  box-shadow: 0 12px 32px var(--shadow);
+  max-width: min(680px, calc(100vw - 24px));
+}
+
+.route-tour-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0 calc(4px * var(--ui-scale));
+  min-width: 0;
+}
+
+.route-tour-label {
+  color: var(--accent);
+  font-family: 'Share Tech Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: calc(10px * var(--ui-scale));
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.route-tour-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* One dot per map on the route — the count, at a glance, and a way back to any
+   of them. */
+.route-tour-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  background: transparent;
+  opacity: 0.45;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.route-tour-dot.done    { background: var(--accent); opacity: 0.6; }
+.route-tour-dot.current { background: var(--accent); opacity: 1; transform: scale(1.35); }
+.route-tour-dot:hover   { opacity: 1; }
+
+.route-tour-btn {
+  border: 1px solid var(--border);
+  background: rgba(10,14,17,0.9);
+  color: var(--accent);
+  border-radius: 3px;
+  min-width: calc(26px * var(--ui-scale));
+  height: calc(26px * var(--ui-scale));
+  font-family: 'Share Tech Mono', monospace;
+  font-size: calc(11px * var(--ui-scale));
+  line-height: 1;
+  cursor: pointer;
+}
+
+.route-tour-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(79,195,247,0.14);
+}
+
+.route-tour-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+@media (max-width: 900px) {
+  .route-tour-bar {
+    bottom: 70px;
+    gap: 4px;
+    padding: 5px 7px;
+  }
 }
 
 /* Phase C: back button pulse on first show */

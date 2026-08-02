@@ -22,7 +22,7 @@ are backend-agnostic.
 | CMS | **Strapi** | Content layer — announcements, descriptions, photos — see Section 5 |
 | Database | PostgreSQL | All routing data — see schema_tracker.md |
 
-The Campus Navigator app itself is purely static files (`index.html` + `css/` + `js/` + `map/`).
+The Campus Navigator app itself is purely static files (`index.html` + `css/` + `js/` + `maps/`).
 Served directly by nginx on Oracle VM. No Node/Python process needed for the app.
 Only the API it calls runs as a server process.
 
@@ -98,6 +98,54 @@ Write endpoints require `Authorization: Bearer <token>` with admin role.
 
 ## Section 1 — Campus Navigator API Endpoints
 
+### 0. Node Types
+
+The node type registry. Must be fetched **before** nodes: a node whose `type`
+is not in this list fails validation client-side and is demoted to
+`intermediate`, so loading nodes first would corrupt every node carrying a
+custom type.
+
+#### GET /api/campus/node-types
+```json
+[
+  {
+    "id": "academic",
+    "label": "Academic",
+    "color": "#8e44ad",
+    "preference": 1.0,
+    "connector": false,
+    "floor_transition": false,
+    "show_in_legend": true,
+    "is_builtin": true,
+    "is_locked": false
+  }
+]
+```
+
+#### POST /api/campus/node-types
+Create a type. Body: same shape as a GET item, minus `is_builtin` / `is_locked`
+(server-set). `id` must match `^[a-z0-9_]{1,24}$`; `color` must be `#rrggbb` —
+it reaches an SVG `fill` attribute.
+
+#### PUT /api/campus/node-types/:id
+Update a type. `id` is immutable — every node stores it. `connector` and
+`floor_transition` are rejected on a type with `is_locked` (routing branches on
+those ids); `label`, `color` and `preference` are still editable.
+
+#### DELETE /api/campus/node-types/:id
+```json
+{ "reassign_to": "intermediate" }
+```
+> **`reassign_to` is required when the type is in use, and both halves must
+> happen in one transaction.** Deleting a type while nodes still reference it
+> either fails the FK (`ON DELETE RESTRICT`) or, if the constraint is missing,
+> leaves rows the frontend silently demotes to `intermediate` — losing the
+> distinction with no error anywhere. `is_locked` types cannot be deleted at all.
+
+Response: `{ "deleted": "lab", "reassigned": 7 }`
+
+---
+
 ### 1. Campus Nodes
 
 #### GET /api/campus/nodes
@@ -121,6 +169,17 @@ Write endpoints require `Authorization: Bearer <token>` with admin role.
 
 #### POST /api/campus/nodes
 Create a new node. Body: same shape as GET item.
+
+> **Id uniqueness spans both node tables.** `campus_nodes.id` and
+> `campus_floor_nodes.id` share one keyspace in the client's routing graph, and
+> its resolver prefers a campus node — so a campus node created with an id equal
+> to a floor node's silently makes that floor node unroutable. Reject a create
+> or rename whose id exists in *either* table. The client enforces this in
+> `idOwner()`.
+>
+> **Bulk import must deduplicate.** Keep the first row for a repeated id and
+> return the skipped count rather than failing the batch; see the import hazard
+> note in `schema_tracker.md`.
 
 #### PUT /api/campus/nodes/:id
 Update a node. Partial update — only send changed fields.
@@ -211,22 +270,53 @@ Reset to default (1.0).
 ### 6. Floor Assets
 
 #### GET /api/campus/floor-assets
+
+One row per **wing** (see `campus_floor_assets`). A floor may be drawn from
+several SVGs laid out left to right in one coordinate space:
+
 ```json
 {
-  "ECE Building 1": {
+  "North Block": {
     "GF": {
-      "storage_type": "file",
-      "file_name": "ece-building-1-gf-lso4x2k-plan.svg",
-      "file_path": "map/ece-building-1-gf-lso4x2k-plan.svg",
+      "order": 0,
+      "wings": [
+        {
+          "name": "Lab Block",
+          "path": "maps/LAB-BLOCK-GF.svg",
+          "storage_type": "file",
+          "content_box": [10, 43, 1004, 682]
+        },
+        {
+          "name": "Academic",
+          "path": "maps/Academic-building-GF.svg",
+          "storage_type": "file",
+          "content_box": [10, 85, 1004, 597]
+        }
+      ],
       "uploaded_at": "2026-06-14T09:00:00Z"
     }
   }
 }
 ```
 
-> `file_path` can be a relative path (`map/filename.svg`) or a Strapi CDN URL.
-> The app renders floor plans as `<img src="file_path">` — no code change needed
-> when switching from local files to Strapi Media Library URLs.
+> `path` can be relative (`maps/filename.svg`) or a Strapi CDN URL.
+>
+> `content_box` is `[x, y, w, h]` — the wing's measured drawing extents inside
+> its own sheet. The client scales each wing so this box fills a common height,
+> which is what makes composite wings share top and bottom borders. Omit it (or
+> send `null`) to fall back to the whole sheet. See `FLOOR_PLAN_CONTENT_BOXES`
+> in `js/data.js`.
+>
+> **Layout fields are derived, not transported.** `dx`, `w`, `h` and the floor's
+> `view_w` / `view_h` are computed by `seedFloorAssets()` from `content_box` and
+> the wing order. A backend that sends them will have them overwritten.
+>
+> **Plans are fetched and injected as inline `<svg>`, not `<img src>`.** An
+> `<img>` rasterises once at CSS size and blurs on zoom. This means the response
+> must be same-origin or CORS-enabled — an `<img>` would not have needed either.
+> Wing markup is sanitised client-side and every `id` is namespaced per wing,
+> because all shipped plans declare `id="clipId0"` and two wings in one document
+> would otherwise collide.
 
 #### POST /api/campus/floor-assets/:building/:floor
 Upload SVG. Backend sanitizes SVG server-side (strip scripts, on* handlers).
@@ -251,7 +341,8 @@ Returns stored file path.
     "placed": true,
     "is_accessible": true,
     "preference": 0.8,
-    "stairwell_node": "ECE B1 Stairwell GF-2F"
+    "entry_node": "ECE B1 Stairwell GF-2F",
+    "entry_seconds": 30
   }
 ]
 ```
@@ -263,7 +354,23 @@ URL-encode the id (contains `/` and spaces).
 
 ---
 
+> **Floor node link field.** `entry_node` is a direct link to **any** campus
+> node — a door, gate, entrance or stairwell opening onto that floor node — with
+> no floor test, and an optional `entry_seconds` walk time (default 15 s). It
+> must be re-keyed when a campus node is renamed, or the edge silently
+> disappears from the routing graph.
+>
+> The older `stairwell_node` is retired: it was the same campus↔floor edge with
+> a fixed cost and a floor-serving test. Accept it on input for backward
+> compatibility and fold it into `entry_node` at 30 s, preferring an explicit
+> `entry_node` when both are present.
+
 ### 8. Floor Edges
+
+> Both endpoints of an edge must be in the same building. They may be on
+> **different floors** — an open staircase or ramp drawn on both plans — in
+> which case the edge defaults to 30 s rather than 10 s and is deliberately not
+> rendered on either plan, since it cannot be drawn in one coordinate space.
 
 #### GET /api/campus/floor-edges
 ```json
@@ -305,7 +412,23 @@ Reset to default (10s).
 }
 ```
 
-Container defined — floor edge shape editor is a future feature.
+Bend points authored in the floor overlay's **Floor Path Shape** editor, so an
+edge follows the corridor instead of cutting through walls.
+
+Coordinates are in the floor plan's own SVG user space — the same space as a
+floor node's `svg_x` / `svg_y`.
+
+> **The key is canonical and order-sensitive.** `edge_key` is
+> `floorEdgeKey(a, b)` — the two node ids sorted, joined by `||` — so both
+> directions of an edge share one entry. A client walking the edge in the other
+> direction must reverse the array (`floorEdgePoints()` in render.js does this).
+> Sending the same shape under both orderings will produce duplicate, conflicting
+> rows.
+>
+> **Renaming a floor node invalidates these keys.** The client rewrites them in
+> the same operation as the rename and drops shapes whose edge or endpoint is
+> gone (`rekeyFloorEdgeMaps()` / `pruneFloorEdgeMaps()`). A backend must do the
+> equivalent, transactionally, or bends silently detach from their edge.
 
 #### PUT /api/campus/floor-edge-shapes/:edge_key
 #### DELETE /api/campus/floor-edge-shapes/:edge_key
@@ -492,6 +615,11 @@ async function strapiFetch(path) {
 ```js
 async function loadState() {
   try {
+    // Node types first and on their own: normalizeType() below rejects any type
+    // the registry does not know, so the registry has to be in place before a
+    // single node is normalised.
+    NODE_TYPE_OVERRIDES = await apiFetch('/node-types');
+    rebuildNodeTypes();
     const [
       nodes, edges, shapes, prefs, locked,
       floors, floorNodes, floorEdges, floorPerms,
@@ -549,6 +677,7 @@ async function loadState() {
 ```js
 function saveAll() {
   // Fire-and-forget per-entity — don't await, don't block UI
+  apiFetch('/node-types',       { method: 'PUT', body: NODE_TYPE_OVERRIDES });
   apiFetch('/nodes',            { method: 'PUT', body: NODES.map(stripNodeRuntime) });
   apiFetch('/edges',            { method: 'PUT', body: RAW_EDGES });
   apiFetch('/edge-shapes',      { method: 'PUT', body: EDGE_SHAPES });
@@ -622,13 +751,14 @@ async function clearResumeState() {
 | `campus_locked_routes` | None | New table |
 | `campus_floor_assets` | `venue_floors` (if exists) | Add file_path, storage_type, uploaded_at if floor table exists |
 | `campus_floor_permissions` | `venue_permissions` (if exists) | Add `public` flag to existing permission table if one exists |
-| `campus_floor_nodes` | `rooms` (if exists) | Add svg_x, svg_y, stairwell_node, placed if room table exists |
+| `campus_floor_nodes` | `rooms` (if exists) | Add svg_x, svg_y, entry_node, entry_seconds, placed if room table exists |
 | `campus_floor_edges` | None | New table |
 | `campus_floor_edge_costs` | None | New table |
 | `campus_floor_edge_shapes` | None | New table |
 | `campus_resume_nav` | None | New table — add FK to SiliconInduction users table |
+| `campus_node_types` | None | New table — node type registry, replaces the `campus_node_type` ENUM so the admin can add types at runtime |
 
-Full `CREATE TABLE` statements for all 12 tables are in `schema_tracker.md`.
+Full `CREATE TABLE` statements for all 13 tables are in `schema_tracker.md`.
 
 ---
 
