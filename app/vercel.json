@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "git clone --depth 1 -b stable https://github.com/flutter/flutter.git \"$HOME/flutter\" && git config --global --add safe.directory \"$HOME/flutter\" && \"$HOME/flutter/bin/flutter\" --version && \"$HOME/flutter/bin/flutter\" pub get",
+  "buildCommand": "if [ -z \"$API_BASE_URL\" ]; then echo ''; echo 'BUILD STOPPED: API_BASE_URL is not set.'; echo 'The API origin is compiled into the bundle, so it must exist at build time.'; echo 'Vercel -> Settings -> Environment Variables -> add API_BASE_URL = https://silicon-api.onrender.com'; echo ''; exit 1; fi; case \"$API_BASE_URL\" in http://*|https://*) ;; *) echo ''; echo \"BUILD STOPPED: API_BASE_URL is '$API_BASE_URL', which has no scheme.\"; echo 'It must start with https:// - a bare host or a Render resource id becomes a relative URL in the browser.'; echo ''; exit 1;; esac; \"$HOME/flutter/bin/flutter\" build web --release --pwa-strategy=offline-first --dart-define=API_BASE_URL=\"$API_BASE_URL\"",
+  "outputDirectory": "build/web"
+}

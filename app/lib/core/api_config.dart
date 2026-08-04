@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart'
-    show kIsWeb, defaultTargetPlatform, TargetPlatform;
+    show kIsWeb, debugPrint, defaultTargetPlatform, TargetPlatform;
 
 /// Resolves the API origin for every platform the app ships to.
 ///
@@ -18,10 +18,26 @@ class ApiConfig {
   static const String _configuredBaseUrl =
       String.fromEnvironment('API_BASE_URL');
 
+  /// True when the injected value is an absolute origin. A value without a
+  /// scheme is treated by the browser as a *relative* path, so requests
+  /// silently go to the page's own domain instead of the API — which surfaces
+  /// as a 405 from the host with nothing pointing at the real cause.
+  static bool get _isUsable =>
+      _configuredBaseUrl.startsWith('http://') ||
+      _configuredBaseUrl.startsWith('https://');
+
   /// Origin only, no trailing slash — e.g. `https://silicon-api.onrender.com`.
   static String get baseUrl {
-    if (_configuredBaseUrl.isNotEmpty) {
+    if (_isUsable) {
       return _configuredBaseUrl.replaceAll(RegExp(r'/+$'), '');
+    }
+
+    if (_configuredBaseUrl.isNotEmpty) {
+      debugPrint(
+        '[config] API_BASE_URL is "$_configuredBaseUrl", which is not an '
+        'absolute URL. It must start with https:// — e.g. '
+        'https://silicon-api.onrender.com. Falling back to localhost.',
+      );
     }
 
     // Local development fallbacks, unchanged from the original behaviour.
@@ -41,7 +57,8 @@ class ApiConfig {
     return url;
   }
 
-  /// True when the app was built without an injected origin — useful for
+  /// True when the app is falling back to localhost — either no origin was
+  /// injected, or the injected value was not an absolute URL. Useful for
   /// showing a "not configured" state instead of failing silently.
-  static bool get isUsingLocalFallback => _configuredBaseUrl.isEmpty;
+  static bool get isUsingLocalFallback => !_isUsable;
 }

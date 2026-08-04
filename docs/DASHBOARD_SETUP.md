@@ -167,8 +167,49 @@ Copy that base URL — it is `VITE_API_URL` in the next step.
 
 ### 3.2 · Flutter PWA (students)
 
-Vercel cannot build Flutter — there is no Flutter SDK in its build image. Build
-locally, then deploy the output directory.
+A **second, separate Vercel project** from the same repo. Vercel's build image
+has no Flutter SDK, so `app/vercel.json` installs one during the build — which
+means this deploys from git like any other project, with no local Flutter
+needed and no manual CLI step.
+
+**Vercel → Add New → Project → import `siliconappdemo` again**
+
+| Field | Value |
+|---|---|
+| Project Name | `silicon-pwa` |
+| Framework Preset | **Other** |
+| Root Directory | **`app`** ← click *Edit* and select it |
+| Build / Output / Install | leave blank — `app/vercel.json` supplies them |
+
+**Environment Variables** — add before the first deploy:
+
+| Key | Value | Environments |
+|---|---|---|
+| `API_BASE_URL` | `https://silicon-api.onrender.com` | Production, Preview, Development |
+
+Note the name: **`API_BASE_URL`**, not `VITE_API_URL`. That one is Vite-specific
+and belongs to the other project.
+
+The build refuses to start if this variable is missing or has no scheme, rather
+than producing a PWA that silently calls `127.0.0.1`:
+
+```
+BUILD STOPPED: API_BASE_URL is 'silicon-api.onrender.com', which has no scheme.
+```
+
+Expect the **first build to take 4–8 minutes** — it clones the Flutter SDK and
+downloads engine artifacts. Later builds are faster once Vercel caches them.
+
+Finally, add this project's URL to `CORS_ORIGINS` on Render (step 4). If that
+value is `https://*.vercel.app`, it is already covered.
+
+**Installing it:** open the URL on Android Chrome → ⋮ → *Add to Home screen*.
+iOS Safari → Share → *Add to Home Screen*. It then launches fullscreen with no
+browser chrome, which is the thing worth showing faculty.
+
+#### Fallback: build locally
+
+If the Vercel build fails and you have Flutter installed:
 
 ```powershell
 ./scripts/build-pwa.ps1 -ApiBaseUrl https://silicon-api.onrender.com
@@ -176,19 +217,8 @@ cd app/build/web
 vercel deploy --prod
 ```
 
-Vercel CLI prompts on first run:
-
-| Prompt | Answer |
-|---|---|
-| Set up and deploy? | `y` |
-| Which scope? | your account |
-| Link to existing project? | `n` |
-| Project name | `silicon-pwa` |
-| In which directory is your code located? | `./` |
-| Want to modify these settings? | `n` |
-
-Deploying from `app/build/web` means the whole directory is the site — no root
-directory or build command to configure. Re-run both commands to update.
+Deploying from `app/build/web` makes the whole directory the site — no root
+directory or build command to configure.
 
 ---
 
@@ -226,6 +256,11 @@ origin, which is fine only while nothing is shared.
 
 | Symptom | Cause | Fix |
 |---|---|---|
+| Vercel installs 75 packages and compiles `api/src/**` | Root Directory not set, so a root-level `api/` looks like Serverless Functions | Set Root Directory (`web` or `app`) |
+| Portal posts to its own `.vercel.app` domain | `VITE_API_URL` empty or missing its `https://` | A value with no scheme is a *relative* URL |
+| Old deployment URL still broken after a fix | Vercel preview URLs are immutable snapshots | Test the production alias, not `project-<hash>-team.vercel.app` |
+| `[cors] BLOCKED` in the Render log | allowlist entry has a path (`…vercel.app/login`) | An `Origin` is scheme + host + port only |
+| Render restarts once per deploy | `PORT` pinned while Render injects its own | Do not set `PORT` |
 | Render build: `Dockerfile not found` | Root Directory set as well as Dockerfile Path | Clear Root Directory |
 | Render build: `npm ci` lockfile error | `package.json` edited without `npm install` | Run `npm install` in `api/`, commit the lockfile |
 | Render deploy: `DATABASE_URL is required…` | Variable missing or typo'd | It is deliberate — the API refuses to start blind |
