@@ -42,9 +42,24 @@ app.use('*', async (c, next) => {
 // without listing every generated URL. Empty/unset means allow-all, which is
 // only appropriate for local development.
 // ---------------------------------------------------------------------------
+
+/**
+ * Normalises one allowlist entry or one incoming Origin so the two are
+ * comparable. Values are pasted into a dashboard by hand, so tolerate the
+ * usual damage: surrounding quotes, a trailing slash (an Origin header never
+ * has one, so a pasted URL with one would never match), and casing.
+ */
+function normaliseOrigin(value: string): string {
+  return value
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/\/+$/, '')
+    .toLowerCase();
+}
+
 const allowedOrigins = (process.env.CORS_ORIGINS ?? '')
   .split(',')
-  .map((s) => s.trim())
+  .map(normaliseOrigin)
   .filter(Boolean);
 
 function originMatches(origin: string, pattern: string): boolean {
@@ -53,9 +68,22 @@ function originMatches(origin: string, pattern: string): boolean {
   return new RegExp(`^${escaped}$`).test(origin);
 }
 
-if (allowedOrigins.length === 0 && process.env.NODE_ENV === 'production') {
-  console.warn('[cors] CORS_ORIGINS is not set — every origin will be allowed.');
+// Print the parsed allowlist at boot. A CORS failure is otherwise invisible
+// from the server side — the browser reports it, the logs show a normal 204,
+// and there is no way to tell what the server actually parsed.
+if (allowedOrigins.length === 0) {
+  console.warn(
+    '[cors] CORS_ORIGINS is not set — every origin will be allowed. ' +
+    'Set it before sharing the URL.'
+  );
+} else {
+  console.log(`[cors] allowlist (${allowedOrigins.length}):`);
+  for (const o of allowedOrigins) console.log(`[cors]   ${o}`);
 }
+
+// Log each distinct rejected origin once, so a mismatch is visible in the
+// Render log tab instead of only in someone's browser console.
+const reportedOrigins = new Set<string>();
 
 app.use(
   '*',
@@ -64,7 +92,17 @@ app.use(
       // Non-browser callers (the Flutter app, curl, health checks) send no Origin.
       if (!origin) return origin;
       if (allowedOrigins.length === 0) return origin;
-      return allowedOrigins.some((p) => originMatches(origin, p)) ? origin : null;
+
+      const candidate = normaliseOrigin(origin);
+      if (allowedOrigins.some((p) => originMatches(candidate, p))) return origin;
+
+      if (!reportedOrigins.has(candidate)) {
+        reportedOrigins.add(candidate);
+        console.warn(
+          `[cors] BLOCKED "${candidate}" — not in [${allowedOrigins.join(', ')}]`
+        );
+      }
+      return null;
     },
     allowHeaders: ['Content-Type', 'Authorization'],
     allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
