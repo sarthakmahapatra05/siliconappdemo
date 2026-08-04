@@ -105,6 +105,12 @@ the external one leaves Render's network and needs `rediss://`.
 | `SEED_TEACHER_PASSWORD` | your own | same |
 | `SEED_STUDENT_PASSWORD` | your own | same |
 
+> **If the database was already seeded** (it is, if you ran `deploy:migrate`
+> before setting these), the seed skips existing accounts and these three
+> variables do nothing. Add `SEED_RESET_PASSWORDS` = `true`, run
+> `npm run deploy:migrate` once in the Shell, then delete that variable so a
+> later redeploy does not undo a password someone changed by hand.
+
 Optional, only if the demo exercises them — the API works without all three:
 
 | Key | Notes |

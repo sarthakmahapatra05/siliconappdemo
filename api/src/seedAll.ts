@@ -11,7 +11,9 @@
  * Run with:  npm run db:seed
  *
  * Passwords can be overridden per-account with SEED_ADMIN_PASSWORD,
- * SEED_TEACHER_PASSWORD and SEED_STUDENT_PASSWORD.
+ * SEED_TEACHER_PASSWORD and SEED_STUDENT_PASSWORD. Those only apply to
+ * accounts being created; to change passwords on accounts that already exist,
+ * re-run once with SEED_RESET_PASSWORDS=true.
  */
 
 import { db } from './db';
@@ -32,6 +34,20 @@ const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || 'Admin@2026';
 const TEACHER_PASSWORD = process.env.SEED_TEACHER_PASSWORD || 'Teacher@2026';
 const STUDENT_PASSWORD = process.env.SEED_STUDENT_PASSWORD || 'Student@2026';
 
+/**
+ * Normally an existing account is left alone, so re-running the seed never
+ * resets a password someone has since changed. But the database is usually
+ * seeded *before* SEED_*_PASSWORD is configured — in which case those
+ * variables would silently do nothing, leaving the published default
+ * passwords live on a public URL.
+ *
+ * Set SEED_RESET_PASSWORDS=true for one run to force the three seeded
+ * accounts back to the configured passwords. Deleting and re-inserting them
+ * is not an option: events.created_by references users with ON DELETE
+ * RESTRICT, so the seeded event pins the admin row in place.
+ */
+const RESET_PASSWORDS = process.env.SEED_RESET_PASSWORDS === 'true';
+
 type NewUser = {
   username: string;
   email: string;
@@ -43,16 +59,28 @@ type NewUser = {
 /**
  * Inserts a users row if the username is free, and returns its id either way.
  * Returns `created: false` when the account already existed, so a re-run does
- * not reset a password someone has since changed.
+ * not reset a password someone has since changed — unless SEED_RESET_PASSWORDS
+ * is set, in which case the stored hash is updated in place.
  */
-async function upsertUser(u: NewUser): Promise<{ id: string; created: boolean }> {
+async function upsertUser(
+  u: NewUser
+): Promise<{ id: string; created: boolean; reset: boolean }> {
   const [existing] = await db
     .select({ id: users.id })
     .from(users)
     .where(eq(users.username, u.username))
     .limit(1);
 
-  if (existing) return { id: existing.id, created: false };
+  if (existing) {
+    if (RESET_PASSWORDS) {
+      await db
+        .update(users)
+        .set({ password_hash: await bcrypt.hash(u.password, 10) })
+        .where(eq(users.id, existing.id));
+      return { id: existing.id, created: false, reset: true };
+    }
+    return { id: existing.id, created: false, reset: false };
+  }
 
   const password_hash = await bcrypt.hash(u.password, 10);
   const [row] = await db
@@ -67,7 +95,13 @@ async function upsertUser(u: NewUser): Promise<{ id: string; created: boolean }>
     })
     .returning({ id: users.id });
 
-  return { id: row.id, created: true };
+  return { id: row.id, created: true, reset: false };
+}
+
+/** Human-readable state for the run summary. */
+function state(r: { created: boolean; reset: boolean }): string {
+  if (r.created) return 'created';
+  return r.reset ? 'password reset' : 'existed, unchanged';
 }
 
 export async function seedAll() {
@@ -124,7 +158,7 @@ export async function seedAll() {
       staff_role: 'admin',
     });
   }
-  summary.push(`admin:   head_faculty (${admin.created ? 'created' : 'existed'})`);
+  summary.push(`admin:   head_faculty (${state(admin)})`);
 
   // -------------------------------------------------------------------------
   // 3. Teacher — can run AttendX sessions, host quizzes, post announcements.
@@ -154,7 +188,7 @@ export async function seedAll() {
       profile_completed_at: new Date(),
     });
   }
-  summary.push(`teacher: demo_teacher (${teacher.created ? 'created' : 'existed'})`);
+  summary.push(`teacher: demo_teacher (${state(teacher)})`);
 
   // -------------------------------------------------------------------------
   // 4. Student — scans AttendX QRs, joins quizzes, asks questions.
@@ -192,7 +226,7 @@ export async function seedAll() {
       profile_completed_at: new Date(),
     });
   }
-  summary.push(`student: demo_student (${student.created ? 'created' : 'existed'})`);
+  summary.push(`student: demo_student (${state(student)})`);
 
   // -------------------------------------------------------------------------
   // 5. Demo event — required, not cosmetic: POST /api/cms/documents refuses to
@@ -291,7 +325,17 @@ export async function seedAll() {
   console.log(`  teacher  demo_teacher  / ${TEACHER_PASSWORD}`);
   console.log(`  student  demo_student  / ${STUDENT_PASSWORD}`);
   console.log('  ─────────────────────────────────────────────');
-  console.log('  Change these before sharing the URL beyond the demo.\n');
+
+  const stale = [admin, teacher, student].some((r) => !r.created && !r.reset);
+  if (stale && !RESET_PASSWORDS) {
+    console.log(
+      '\n  NOTE: one or more accounts already existed, so the passwords above\n' +
+      '  are what the seed WOULD use — not necessarily what is stored.\n' +
+      '  Re-run with SEED_RESET_PASSWORDS=true to force them.\n'
+    );
+  } else {
+    console.log('  Change these before sharing the URL beyond the demo.\n');
+  }
 }
 
 // Run directly: `tsx src/seedAll.ts`
