@@ -13,7 +13,24 @@
 // then be '' and every call would go to the Vercel domain itself instead of the
 // API — surfacing as a 405 from Vercel rather than anything recognisable.
 const CONFIGURED = import.meta.env.VITE_API_URL?.trim();
-const RAW_BASE = CONFIGURED || 'http://localhost:3000';
+
+// The value must be an absolute origin. Anything without a scheme is treated
+// by the browser as a *relative* path, so requests silently go to the page's
+// own domain instead of the API. Pasting a Render resource id (`exs-…`) or a
+// bare hostname produces exactly that, and it surfaces as a 405 from Vercel
+// rather than as a configuration error.
+const HAS_SCHEME = /^https?:\/\//i.test(CONFIGURED ?? '');
+
+if (CONFIGURED && !HAS_SCHEME) {
+  console.error(
+    `[config] VITE_API_URL is "${CONFIGURED}", which is not an absolute URL. ` +
+    'It must start with https:// — e.g. https://silicon-api.onrender.com. ' +
+    'A Render internal address (redis://red-…) or a resource id (exs-…) is ' +
+    'not the API origin. Falling back to http://localhost:3000.'
+  );
+}
+
+const RAW_BASE = (HAS_SCHEME && CONFIGURED) || 'http://localhost:3000';
 
 /** Origin with any trailing slash removed, e.g. "https://silicon-api.onrender.com". */
 export const API_BASE = RAW_BASE.replace(/\/+$/, '');
