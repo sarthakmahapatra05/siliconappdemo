@@ -3,10 +3,9 @@ import { db } from '../db';
 import * as schema from '../../db/schema/10_quiz';
 import { eq } from 'drizzle-orm';
 import { jwtMiddleware } from '../middleware/auth';
-import { valkey } from '../valkey';
+import { valkey, createSubscriber } from '../valkey';
 import { sql } from 'drizzle-orm';
 import { streamSSE } from 'hono/streaming';
-import Redis from 'ioredis';
 
 const quizRoutes = new Hono();
 
@@ -161,7 +160,7 @@ quizRoutes.get('/sessions/:code/stream', jwtMiddleware(), async (c) => {
 
   return streamSSE(c, async (stream) => {
     try {
-      const subscriber = new Redis(process.env.REDIS_URL || 'redis://localhost:6379');
+      const subscriber = createSubscriber();
 
       const channel = `quiz:session:${code}`;
       
@@ -188,9 +187,14 @@ quizRoutes.get('/sessions/:code/stream', jwtMiddleware(), async (c) => {
         }
       }, 15000);
 
-      while (true) {
+      // Hold the stream open until the client disconnects. Without the aborted
+      // check this loop outlives every closed connection, leaking a timer and
+      // the whole request context per disconnect — mobile browsers reconnect
+      // often enough for that to matter on a small instance.
+      while (!c.req.raw.signal.aborted) {
         await new Promise(r => setTimeout(r, 1000));
       }
+      clearInterval(interval);
     } catch (e) {
       console.error('SSE Error:', e);
     }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Search, Check, X, AlertCircle } from 'lucide-react';
+import { API_BASE } from '../../../core/api';
 
 
 
@@ -11,7 +12,7 @@ const QACMS = () => {
 
   const fetchQuestions = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/admin/qa', {
+      const res = await fetch(`${API_BASE}/api/admin/qa`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -44,7 +45,7 @@ const QACMS = () => {
   const handleAction = async (id: any, newStatus: string) => {
     try {
       if (!String(id).startsWith('q-')) { // Real backend ID
-        await fetch(`http://localhost:3000/api/admin/qa/${id}`, {
+        await fetch(`${API_BASE}/api/admin/qa/${id}`, {
           method: 'PUT',
           headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: newStatus })

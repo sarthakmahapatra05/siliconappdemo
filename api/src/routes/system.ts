@@ -1,12 +1,11 @@
 import { Hono } from 'hono';
 import * as os from 'os';
-import * as fs from 'fs';
-import * as path from 'path';
+import { getLogs, logCount } from '../logBuffer';
 import { jwtMiddleware, roleMiddleware } from '../middleware/auth';
 import { valkey } from '../valkey';
 import { db } from '../db';
 import { sql } from 'drizzle-orm';
-import { runSeedAdmins } from '../seedAdmins';
+import { seedAll } from '../seedAll';
 
 const systemRoutes = new Hono();
 
@@ -45,33 +44,23 @@ systemRoutes.get('/health', jwtMiddleware(), roleMiddleware(['developer', 'admin
 
 // System Logs Endpoint (Developer Only)
 systemRoutes.get('/logs', jwtMiddleware(), roleMiddleware(['developer', 'admin']), async (c) => {
-  // Try reading a local log file, fallback to generated mock logs if file not found
-  try {
-    const logPath = path.join(process.cwd(), 'app.log');
-    if (fs.existsSync(logPath)) {
-      const logs = fs.readFileSync(logPath, 'utf8').split('\n').filter(l => l.trim().length > 0).slice(-50);
-      const parsedLogs = logs.map((l, i) => {
-        // Attempt basic parsing: "[timestamp] [level] message"
-        const match = l.match(/^\[(.*?)\] \[(.*?)\] (.*)/);
-        if (match) {
-          return { id: i, timestamp: match[1], level: match[2], message: match[3] };
-        }
-        return { id: i, timestamp: new Date().toISOString(), level: 'INFO', message: l };
-      });
-      return c.json({ logs: parsedLogs.reverse() });
-    }
-  } catch (err) {
-    console.error('Failed reading real log file', err);
+  // Served from the in-process ring buffer (see ../logBuffer). On a container
+  // host the filesystem is ephemeral, so a log file would be empty after every
+  // deploy or cold start.
+  if (logCount() > 0) {
+    return c.json({ logs: getLogs(50) });
   }
 
-  // Fallback logs to indicate system is working
-  const mockLogs = [
-    { id: 1, timestamp: new Date().toISOString(), level: 'INFO', message: 'System routes initialized successfully' },
-    { id: 2, timestamp: new Date(Date.now() - 5000).toISOString(), level: 'WARN', message: 'High memory usage detected' },
-    { id: 3, timestamp: new Date(Date.now() - 15000).toISOString(), level: 'INFO', message: 'User logged in (Admin)' }
-  ];
-  
-  return c.json({ logs: mockLogs });
+  return c.json({
+    logs: [
+      {
+        id: 1,
+        timestamp: new Date().toISOString(),
+        level: 'INFO',
+        message: 'No requests recorded yet since this instance started.',
+      },
+    ],
+  });
 });
 
 // System Settings Endpoints
@@ -269,7 +258,9 @@ systemRoutes.post('/db/reset', jwtMiddleware(), roleMiddleware(['developer']), a
     }
 
     if (seed) {
-      await runSeedAdmins();
+      // Must be seedAll, not the old runSeedAdmins: a TRUNCATE followed by a
+      // failing seed leaves the database with no account that can log in.
+      await seedAll();
     }
 
     return c.json({ success: true });

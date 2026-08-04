@@ -100,13 +100,15 @@ docs/
 ├── BUSINESS_LOGIC.md                   — computed rules, cross-table logic
 ├── SACD.md                             — security & access control (read before any auth/permissions work)
 ├── decisions.md                        — v4.3 restructuring log (ADR-026–054), pending institute confirmation
-├── decisions/adr_*.md                  — standalone ADR files (ADR-001–025, 055, 056; ADR-008-014 predate this list; ADR-026-054 are decisions.md-only, no standalone files yet)
+├── decisions/adr_*.md                  — standalone ADR files (ADR-001–025, 055, 056, 057; ADR-008-014 predate this list; ADR-026-054 are decisions.md-only, no standalone files yet)
+├── decisions/session_output_note.md    — running log of Claude Code work sessions (see Working conventions)
 ├── SEVEN_DAY_PLAN.md                   — current build timeline (7 days, full scope) — supersedes PRD §10's duration/status columns
 ├── manual_steps.md                     — account setup + installation checklist (free-tier plan)
 ├── PRODUCTION_PLAN.md                  — Oracle VM + Cloudflare setup detail (⚠ Oracle steps superseded by ADR-055 — institute server now, rework pending real specs)
 ├── RECOVERY.md                         — disaster recovery, Postgres tuning (recalculated for the actual institute server, ADR-055), Argon2id params
 ├── VALKEY_SETUP.md                     — Valkey config, testing, monitoring
 ├── PAID_DEPLOYMENT_PLAN.md             — researched fallback if free tier ever proves insufficient (not active)
+├── DEMO_DEPLOYMENT.md                  — Render + Vercel faculty-demo environment (ADR-057, does NOT supersede ADR-055)
 └── tasks.md                            — the session-by-session build plan this repo is following
 ```
 

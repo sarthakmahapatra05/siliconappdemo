@@ -1,6 +1,6 @@
 import { Context, Next } from 'hono';
 import { verify } from 'jsonwebtoken';
-import { valkey } from '../valkey';
+import { cacheGet } from '../valkey';
 import 'dotenv/config';
 
 export const jwtMiddleware = () => {
@@ -22,8 +22,9 @@ export const jwtMiddleware = () => {
       const decoded = verify(token, process.env.JWT_SECRET as string) as any;
       const { uid, role, username } = decoded;
 
-      // Verify against Valkey cache — fallback to db if cache miss
-      const cachedRole = await valkey.get(`auth:role:${uid}`);
+      // Verify against Valkey cache — a cache miss (or an unreachable Valkey)
+      // falls through to trusting the signed JWT rather than failing the request.
+      const cachedRole = await cacheGet(`auth:role:${uid}`);
       if (cachedRole && cachedRole !== role) {
         console.error('Role mismatch', { cachedRole, role });
         return c.json({ error: 'Invalid or expired session' }, 401);

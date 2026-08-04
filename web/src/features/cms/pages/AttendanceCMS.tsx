@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Search, QrCode, FileText, CheckCircle, XCircle } from 'lucide-react';
+import { API_BASE } from '../../../core/api';
 
 
 
@@ -14,7 +15,7 @@ const AttendanceCMS = () => {
 
   const fetchLogs = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/cms/attendance', {
+      const res = await fetch(`${API_BASE}/api/cms/attendance`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -44,7 +45,7 @@ const AttendanceCMS = () => {
   const handleRevoke = async (id: any) => {
     try {
       if (String(id) !== '') {
-        await fetch(`http://localhost:3000/api/cms/attendance/revoke/${id}`, {
+        await fetch(`${API_BASE}/api/cms/attendance/revoke/${id}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${token}` }
         });

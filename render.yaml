@@ -1,0 +1,73 @@
+# Render Blueprint — SiliconInduction demo backend.
+#
+# Scope: the API and its Valkey cache only. Postgres is deliberately NOT
+# declared here — Render's free Postgres instances are deleted ~30 days after
+# creation, which would silently take the demo down. Use Neon's free tier and
+# paste its connection string into DATABASE_URL instead (see
+# docs/DEMO_DEPLOYMENT.md).
+#
+# Apply with: Render Dashboard → New → Blueprint → point at this repo.
+
+services:
+  - type: web
+    name: silicon-api
+    runtime: docker
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: ./api
+    region: singapore # closest Render region to India; lowest AttendX scan latency
+    plan: free
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+
+      # Managed Postgres (Neon free tier). Use the POOLED connection string.
+      - key: DATABASE_URL
+        sync: false
+
+      # Wired automatically from the keyvalue service below.
+      - key: REDIS_URL
+        fromService:
+          name: silicon-valkey
+          type: keyvalue
+          property: connectionString
+
+      # Comma-separated CORS allowlist. Set to the Vercel domains, e.g.
+      #   https://silicon-portal.vercel.app,https://silicon-app.vercel.app,https://*.vercel.app
+      - key: CORS_ORIGINS
+        sync: false
+
+      # Secrets — entered once in the Render dashboard, never committed.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: ATTENDX_HMAC_SECRET
+        generateValue: true
+
+      # Seed account passwords. This repository is public, so the defaults
+      # compiled into src/seedAll.ts are public too — set real values here.
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: SEED_TEACHER_PASSWORD
+        sync: false
+      - key: SEED_STUDENT_PASSWORD
+        sync: false
+
+      # Optional integrations — leave blank if the demo does not exercise them.
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
+      - key: FIREBASE_STORAGE_BUCKET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+
+  - type: keyvalue
+    name: silicon-valkey
+    region: singapore
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: [] # private network only — reachable from silicon-api, not the internet

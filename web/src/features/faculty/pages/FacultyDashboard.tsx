@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../../core/components/AuthContext';
 import { DashboardSkeleton } from '../../../core/components/DashboardSkeleton';
 import { Send, Search, QrCode, User, UserCheck, UserMinus, FileText } from 'lucide-react';
+import { API_BASE } from '../../../core/api';
 
 const FacultyDashboard = () => {
   const { user } = useAuth();
@@ -16,7 +17,7 @@ const FacultyDashboard = () => {
   useEffect(() => {
     const fetchSessions = async () => {
       try {
-        const response = await fetch('http://localhost:3000/api/faculty/sessions', {
+        const response = await fetch(`${API_BASE}/api/faculty/sessions`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (response.ok) {
@@ -38,7 +39,7 @@ const FacultyDashboard = () => {
     const fetchRoster = async () => {
       if (!activeSession) return;
       try {
-        const response = await fetch(`http://localhost:3000/api/faculty/attendance/session/${activeSession.id}`, {
+        const response = await fetch(`${API_BASE}/api/faculty/attendance/session/${activeSession.id}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (response.ok) {
@@ -172,7 +173,7 @@ const FacultyDashboard = () => {
                     <button className="dash-btn-primary" style={{ padding: '7px 16px', borderRadius: '999px' }} onClick={async () => {
                       if (!broadcastMessage) return;
                       try {
-                        const res = await fetch('http://localhost:3000/api/cms/announcements', {
+                        const res = await fetch(`${API_BASE}/api/cms/announcements`, {
                           method: 'POST',
                           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                           body: JSON.stringify({

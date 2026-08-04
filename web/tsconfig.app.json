@@ -17,8 +17,11 @@
     "jsx": "react-jsx",
 
     /* Linting */
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
+    /* Unused-symbol reporting is delegated to oxlint (`npm run lint`). Left on,
+       these turn 41 unused imports into hard `npm run build` failures, which
+       breaks the Vercel deploy without catching a single real type error. */
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },

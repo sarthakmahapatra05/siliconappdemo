@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Save, AlertTriangle, RefreshCw } from 'lucide-react';
 import { useAuth } from '../../../core/components/AuthContext';
+import { API_BASE } from '../../../core/api';
 
 const SettingsCMS = () => {
   const { user } = useAuth();
@@ -20,8 +21,8 @@ const SettingsCMS = () => {
     const fetchCMS = async () => {
       try {
         const [introRes, settingsRes] = await Promise.all([
-          fetch('http://localhost:3000/api/cms/home-intro'),
-          fetch('http://localhost:3000/api/system/settings', { headers: { 'Authorization': `Bearer ${token}` } })
+          fetch(`${API_BASE}/api/cms/home-intro`),
+          fetch(`${API_BASE}/api/system/settings`, { headers: { 'Authorization': `Bearer ${token}` } })
         ]);
         
         if (introRes.ok) {
@@ -43,12 +44,12 @@ const SettingsCMS = () => {
     
     try {
       await Promise.all([
-        fetch('http://localhost:3000/api/cms/home-intro', {
+        fetch(`${API_BASE}/api/cms/home-intro`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
           body: JSON.stringify({ text: settings.homeIntroText })
         }),
-        fetch('http://localhost:3000/api/system/settings', {
+        fetch(`${API_BASE}/api/system/settings`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
           body: JSON.stringify({
@@ -68,7 +69,7 @@ const SettingsCMS = () => {
 
   const handleToggleMaintenance = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/system/maintenance', {
+      const res = await fetch(`${API_BASE}/api/system/maintenance`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Calendar, Plus, Search, Edit2, Trash2, MapPin, Clock } from 'lucide-react';
+import { API_BASE } from '../../../core/api';
 
 
 
@@ -18,7 +19,7 @@ const ScheduleCMS = () => {
 
   const fetchEvents = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/admin/events', {
+      const res = await fetch(`${API_BASE}/api/admin/events`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -51,7 +52,7 @@ const ScheduleCMS = () => {
 
   const handleDelete = async (id: any) => {
     try {
-      await fetch(`http://localhost:3000/api/admin/events/${id}`, {
+      await fetch(`${API_BASE}/api/admin/events/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -75,7 +76,7 @@ const ScheduleCMS = () => {
       if (editingEvent) {
         if (typeof editingEvent.id !== 'number') {
           // It's a real backend event with UUID
-          const res = await fetch(`http://localhost:3000/api/admin/events/${editingEvent.id}`, {
+          const res = await fetch(`${API_BASE}/api/admin/events/${editingEvent.id}`, {
             method: 'PUT',
             headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -85,7 +86,7 @@ const ScheduleCMS = () => {
            setEvents(events.map(e => e.id === editingEvent.id ? { ...editingEvent, ...formData } : e));
         }
       } else {
-        const res = await fetch('http://localhost:3000/api/admin/events', {
+        const res = await fetch(`${API_BASE}/api/admin/events`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)

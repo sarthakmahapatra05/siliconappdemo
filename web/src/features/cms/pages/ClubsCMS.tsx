@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Plus, Edit2, Trash2, Users } from 'lucide-react';
 import { useAuth } from '../../../core/components/AuthContext';
+import { API_BASE } from '../../../core/api';
 
 const ClubsCMS = () => {
   const { user } = useAuth();
@@ -22,7 +23,7 @@ const ClubsCMS = () => {
 
   const fetchClubs = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/clubs', {
+      const res = await fetch(`${API_BASE}/api/clubs`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -53,7 +54,7 @@ const ClubsCMS = () => {
 
   const handleDelete = async (id: any) => {
     try {
-      await fetch(`http://localhost:3000/api/clubs/${id}`, {
+      await fetch(`${API_BASE}/api/clubs/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -73,7 +74,7 @@ const ClubsCMS = () => {
 
       if (editingClub) {
         if (!String(editingClub.id).startsWith('club-')) {
-          const res = await fetch(`http://localhost:3000/api/clubs/${editingClub.id}`, {
+          const res = await fetch(`${API_BASE}/api/clubs/${editingClub.id}`, {
             method: 'PUT',
             headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -83,7 +84,7 @@ const ClubsCMS = () => {
           setClubs(clubs.map(c => c.id === editingClub.id ? { ...editingClub, ...formData } : c));
         }
       } else {
-        const res = await fetch('http://localhost:3000/api/clubs', {
+        const res = await fetch(`${API_BASE}/api/clubs`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)

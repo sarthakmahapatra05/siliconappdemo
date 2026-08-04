@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import { API_BASE } from '../../../core/api';
 
 const TeacherDashboard = () => {
   const [session, setSession] = useState<any>(null);
@@ -13,7 +14,7 @@ const TeacherDashboard = () => {
 
   const startSession = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/attendx/sessions', {
+      const res = await fetch(`${API_BASE}/api/attendx/sessions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -41,7 +42,7 @@ const TeacherDashboard = () => {
   const closeSession = async () => {
     if (!session) return;
     try {
-      await fetch(`http://localhost:3000/api/attendx/sessions/${session.id}/close`, {
+      await fetch(`${API_BASE}/api/attendx/sessions/${session.id}/close`, {
         method: 'PATCH',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -57,7 +58,7 @@ const TeacherDashboard = () => {
 
   const refreshQR = async (sessionId: string) => {
     try {
-      const res = await fetch(`http://localhost:3000/api/attendx/generate/${sessionId}`, {
+      const res = await fetch(`${API_BASE}/api/attendx/generate/${sessionId}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -78,7 +79,7 @@ const TeacherDashboard = () => {
   }, [session]);
 
   const listenToStream = (sessionId: string) => {
-    const es = new EventSource(`http://localhost:3000/api/attendx/sessions/${sessionId}/stream?token=${token}`);
+    const es = new EventSource(`${API_BASE}/api/attendx/sessions/${sessionId}/stream?token=${token}`);
     
     es.addEventListener('update', (e: any) => {
       const data = JSON.parse(e.data);
@@ -95,7 +96,7 @@ const TeacherDashboard = () => {
     if (!overrideUsername.trim() || !session) return;
 
     try {
-      const res = await fetch(`http://localhost:3000/api/attendx/sessions/${session.id}/override`, {
+      const res = await fetch(`${API_BASE}/api/attendx/sessions/${session.id}/override`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { API_BASE } from '../../../core/api';
 
 const QuizHostDashboard = () => {
   const [session, setSession] = useState<any>(null);
@@ -14,7 +15,7 @@ const QuizHostDashboard = () => {
   const [es, setEs] = useState<EventSource | null>(null);
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/quiz/questions', { headers: { 'Authorization': `Bearer ${token}` } })
+    fetch(`${API_BASE}/api/quiz/questions`, { headers: { 'Authorization': `Bearer ${token}` } })
       .then(res => res.json())
       .then(data => { if (data.success) setBank(data.data); })
       .catch(console.error);
@@ -28,7 +29,7 @@ const QuizHostDashboard = () => {
 
   const startSession = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/quiz/sessions', {
+      const res = await fetch(`${API_BASE}/api/quiz/sessions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -54,7 +55,7 @@ const QuizHostDashboard = () => {
   };
 
   const connectSSE = (code: string) => {
-    const source = new EventSource(`http://localhost:3000/api/quiz/sessions/${code}/stream?token=${token}`);
+    const source = new EventSource(`${API_BASE}/api/quiz/sessions/${code}/stream?token=${token}`);
     
     source.onmessage = (e) => {
       const msg = JSON.parse(e.data);
@@ -80,7 +81,7 @@ const QuizHostDashboard = () => {
     setAnswers([]);
     setActiveQuestion(null);
     
-    const res = await fetch(`http://localhost:3000/api/quiz/sessions/${session.code}/next`, {
+    const res = await fetch(`${API_BASE}/api/quiz/sessions/${session.code}/next`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`
@@ -96,7 +97,7 @@ const QuizHostDashboard = () => {
 
   const revealAnswer = async () => {
     if (!activeQuestion) return;
-    await fetch(`http://localhost:3000/api/quiz/sessions/${session.code}/reveal`, {
+    await fetch(`${API_BASE}/api/quiz/sessions/${session.code}/reveal`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -107,7 +108,7 @@ const QuizHostDashboard = () => {
   };
 
   const fetchResults = async () => {
-    const res = await fetch(`http://localhost:3000/api/quiz/sessions/${session.code}/results`, {
+    const res = await fetch(`${API_BASE}/api/quiz/sessions/${session.code}/results`, {
       headers: { 'Authorization': `Bearer ${token}` }
     });
     const data = await res.json();

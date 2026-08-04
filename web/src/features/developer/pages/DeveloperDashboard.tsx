@@ -3,6 +3,7 @@ import { Shield, Server, Activity, Database, Cloud, Wifi, Cpu, HardDrive } from 
 import { useAuth } from '../../../core/components/AuthContext';
 import { DashboardSkeleton } from '../../../core/components/DashboardSkeleton';
 import QuizBankCMS from '../../quiz/pages/QuizBankCMS';
+import { API_BASE } from '../../../core/api';
 
 const DeveloperDashboard = () => {
   const [loading, setLoading] = useState(true);
@@ -15,8 +16,8 @@ const DeveloperDashboard = () => {
     const fetchSystemData = async () => {
       try {
         const [healthRes, logsRes] = await Promise.all([
-          fetch('http://localhost:3000/api/system/health', { headers: { 'Authorization': `Bearer ${token}` } }),
-          fetch('http://localhost:3000/api/system/logs', { headers: { 'Authorization': `Bearer ${token}` } })
+          fetch(`${API_BASE}/api/system/health`, { headers: { 'Authorization': `Bearer ${token}` } }),
+          fetch(`${API_BASE}/api/system/logs`, { headers: { 'Authorization': `Bearer ${token}` } })
         ]);
 
         if (healthRes.ok) {

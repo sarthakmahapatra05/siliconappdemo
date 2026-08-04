@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Clock, Plus, Search, CheckCircle, Clock3, Calendar, PlayCircle } from 'lucide-react';
 import { useAuth } from '../../../core/components/AuthContext';
+import { API_BASE } from '../../../core/api';
 
 const SessionsCMS = () => {
   const { user } = useAuth();
@@ -22,7 +23,7 @@ const SessionsCMS = () => {
 
   const fetchSessions = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/faculty/sessions', {
+      const res = await fetch(`${API_BASE}/api/faculty/sessions`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -59,7 +60,7 @@ const SessionsCMS = () => {
 
   const handleDelete = async (id: any) => {
     try {
-      await fetch(`http://localhost:3000/api/faculty/sessions/${id}`, {
+      await fetch(`${API_BASE}/api/faculty/sessions/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -80,7 +81,7 @@ const SessionsCMS = () => {
 
       if (editingSession) {
         if (!String(editingSession.id).startsWith('sess-')) {
-          const res = await fetch(`http://localhost:3000/api/faculty/sessions/${editingSession.id}`, {
+          const res = await fetch(`${API_BASE}/api/faculty/sessions/${editingSession.id}`, {
             method: 'PUT',
             headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -90,7 +91,7 @@ const SessionsCMS = () => {
            setSessions(sessions.map(s => s.id === editingSession.id ? { ...editingSession, ...formData } : s));
         }
       } else {
-        const res = await fetch('http://localhost:3000/api/faculty/sessions', {
+        const res = await fetch(`${API_BASE}/api/faculty/sessions`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)

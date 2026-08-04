@@ -6,10 +6,9 @@ import { students, users } from '../../db/schema/02_auth';
 import { eq, and } from 'drizzle-orm';
 import { facultyAdvisorGroups } from '../../db/schema/03_subroles';
 import * as crypto from 'crypto';
-import { valkey } from '../valkey';
+import { valkey, createSubscriber } from '../valkey';
 import { jwtMiddleware } from '../middleware/auth';
 import { streamSSE } from 'hono/streaming';
-import Redis from 'ioredis';
 import { sql } from 'drizzle-orm';
 
 const attendxRoutes = new Hono();
@@ -72,10 +71,7 @@ attendxRoutes.get('/sessions/:id/stream', jwtMiddleware(), async (c) => {
     }
   }
 
-  const subscriber = new Redis({
-    host: process.env.VALKEY_HOST || '127.0.0.1',
-    port: parseInt(process.env.VALKEY_PORT || '6379'),
-  });
+  const subscriber = createSubscriber();
 
   return streamSSE(c, async (stream) => {
     subscriber.subscribe(`attendx:session:${sessionId}`);

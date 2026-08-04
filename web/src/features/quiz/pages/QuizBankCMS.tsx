@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Papa from 'papaparse';
+import { API_BASE } from '../../../core/api';
 
 const QuizBankCMS = () => {
   const [questions, setQuestions] = useState<any[]>([]);
@@ -18,7 +19,7 @@ const QuizBankCMS = () => {
 
   const fetchQuestions = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/quiz/questions', {
+      const res = await fetch(`${API_BASE}/api/quiz/questions`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -50,7 +51,7 @@ const QuizBankCMS = () => {
     }
 
     try {
-      const res = await fetch('http://localhost:3000/api/quiz/questions', {
+      const res = await fetch(`${API_BASE}/api/quiz/questions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -79,7 +80,7 @@ const QuizBankCMS = () => {
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this question?")) return;
     try {
-      const res = await fetch(`http://localhost:3000/api/quiz/questions/${id}`, {
+      const res = await fetch(`${API_BASE}/api/quiz/questions/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -116,7 +117,7 @@ const QuizBankCMS = () => {
             return;
           }
 
-          const res = await fetch('http://localhost:3000/api/quiz/questions/bulk', {
+          const res = await fetch(`${API_BASE}/api/quiz/questions/bulk`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

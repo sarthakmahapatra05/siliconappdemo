@@ -4,9 +4,8 @@ import { qnaBoards, questions, questionAnswers, questionVotes, questionAnswerVot
 import { users, students, teachers } from '../../db/schema/02_auth';
 import { eq, and, sql, desc } from 'drizzle-orm';
 import { jwtMiddleware, roleMiddleware } from '../middleware/auth';
-import { valkey } from '../valkey';
+import { valkey, createSubscriber } from '../valkey';
 import { streamSSE } from 'hono/streaming';
-import Redis from 'ioredis';
 
 const qnaRoutes = new Hono();
 
@@ -15,10 +14,7 @@ qnaRoutes.use('*', jwtMiddleware());
 
 // GET /sse - Real-time event stream
 qnaRoutes.get('/sse', jwtMiddleware(), async (c) => {
-  const subscriber = new Redis({
-    host: process.env.VALKEY_HOST || '127.0.0.1',
-    port: parseInt(process.env.VALKEY_PORT || '6379'),
-  });
+  const subscriber = createSubscriber();
 
   return streamSSE(c, async (stream) => {
     subscriber.subscribe('qna_events');

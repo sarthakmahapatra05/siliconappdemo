@@ -7,6 +7,7 @@ import { DashboardSkeleton } from '../../../core/components/DashboardSkeleton';
 import TeacherDashboard from '../../attendx/pages/TeacherDashboard';
 import QuizHostDashboard from '../../quiz/pages/QuizHostDashboard';
 import QuizBankCMS from '../../quiz/pages/QuizBankCMS';
+import { API_BASE } from '../../../core/api';
 
 const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
@@ -57,7 +58,7 @@ const AdminDashboard = () => {
     setIsSubmitting(true);
     setActionFeedback(null);
     try {
-      const response = await fetch('http://localhost:3000/api/admin/groups', {
+      const response = await fetch(`${API_BASE}/api/admin/groups`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -103,7 +104,7 @@ const AdminDashboard = () => {
           if (isBulkModalOpen === 'mentors') endpoint = '/api/admin/mentors/bulk-allot';
           if (isBulkModalOpen === 'master') endpoint = '/api/admin/users/master-upload';
 
-          const response = await fetch(`http://localhost:3000${endpoint}`, {
+          const response = await fetch(`${API_BASE}${endpoint}`, {
             method: 'POST',
             headers: {
               'Authorization': `Bearer ${token}`,
@@ -159,7 +160,7 @@ const AdminDashboard = () => {
 
   const fetchGroups = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/admin/groups', { headers: { 'Authorization': `Bearer ${token}` } });
+      const res = await fetch(`${API_BASE}/api/admin/groups`, { headers: { 'Authorization': `Bearer ${token}` } });
       if (res.ok) {
         const data = await res.json();
         setFaGroups(data);
@@ -169,16 +170,16 @@ const AdminDashboard = () => {
 
   const fetchData = async () => {
     try {
-      const mRes = await fetch('http://localhost:3000/api/admin/metrics', { headers: { 'Authorization': `Bearer ${token}` } });
+      const mRes = await fetch(`${API_BASE}/api/admin/metrics`, { headers: { 'Authorization': `Bearer ${token}` } });
       if (mRes.ok) setMetrics(await mRes.json());
 
-      const uRes = await fetch(`http://localhost:3000/api/admin/users/search?q=${searchQuery || 'a'}`, { headers: { 'Authorization': `Bearer ${token}` } });
+      const uRes = await fetch(`${API_BASE}/api/admin/users/search?q=${searchQuery || 'a'}`, { headers: { 'Authorization': `Bearer ${token}` } });
       if (uRes.ok) { const d = await uRes.json(); setUsers(d.users || []); }
 
-      const aRes = await fetch('http://localhost:3000/api/cms/announcements', { headers: { 'Authorization': `Bearer ${token}` } });
+      const aRes = await fetch(`${API_BASE}/api/cms/announcements`, { headers: { 'Authorization': `Bearer ${token}` } });
       if (aRes.ok) { const d = await aRes.json(); setAnnouncements(d.data || d || []); }
       
-      const nRes = await fetch('http://localhost:3000/api/users/me/notifications', { headers: { 'Authorization': `Bearer ${token}` } });
+      const nRes = await fetch(`${API_BASE}/api/users/me/notifications`, { headers: { 'Authorization': `Bearer ${token}` } });
       if (nRes.ok) setNotifications(await nRes.json());
 
       await fetchGroups();
@@ -189,7 +190,7 @@ const AdminDashboard = () => {
 
   const fetchGroupStudents = async (groupId: string) => {
     try {
-      const res = await fetch(`http://localhost:3000/api/admin/groups/${groupId}/students`, { headers: { 'Authorization': `Bearer ${token}` } });
+      const res = await fetch(`${API_BASE}/api/admin/groups/${groupId}/students`, { headers: { 'Authorization': `Bearer ${token}` } });
       if (res.ok) setGroupStudents(await res.json());
     } catch(e) { console.error('Failed to fetch group students', e); }
   };
@@ -210,7 +211,7 @@ const AdminDashboard = () => {
   const handleUpdateGroupRoles = async () => {
     setIsSubmitting(true); setActionFeedback(null);
     try {
-      const res = await fetch(`http://localhost:3000/api/admin/groups/${selectedGroup.id}`, {
+      const res = await fetch(`${API_BASE}/api/admin/groups/${selectedGroup.id}`, {
         method: 'PATCH',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(groupEditForm)
@@ -233,7 +234,7 @@ const AdminDashboard = () => {
     if (!newStudentUsername.trim()) return;
     setIsSubmitting(true); setActionFeedback(null);
     try {
-      const res = await fetch(`http://localhost:3000/api/admin/groups/${selectedGroup.id}/students`, {
+      const res = await fetch(`${API_BASE}/api/admin/groups/${selectedGroup.id}/students`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: newStudentUsername })
@@ -255,7 +256,7 @@ const AdminDashboard = () => {
     if (!window.confirm(`Remove student ${username} from this group?`)) return;
     setIsSubmitting(true); setActionFeedback(null);
     try {
-      const res = await fetch(`http://localhost:3000/api/admin/groups/${selectedGroup.id}/students/${username}`, {
+      const res = await fetch(`${API_BASE}/api/admin/groups/${selectedGroup.id}/students/${username}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -293,7 +294,7 @@ const AdminDashboard = () => {
   const handleAddUser = async () => {
     setIsSubmitting(true); setActionFeedback(null);
     try {
-      const res = await fetch('http://localhost:3000/api/admin/users', {
+      const res = await fetch(`${API_BASE}/api/admin/users`, {
         method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(addUserForm)
       });
@@ -311,7 +312,7 @@ const AdminDashboard = () => {
     if (!manageUser) return;
     setIsSubmitting(true); setActionFeedback(null);
     try {
-      const res = await fetch('http://localhost:3000/api/admin/roles/assign', {
+      const res = await fetch(`${API_BASE}/api/admin/roles/assign`, {
         method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ target_user_id: manageUser.id, new_role: newRole })
       });
@@ -329,7 +330,7 @@ const AdminDashboard = () => {
     setIsSubmitting(true);
     setNewPlaintextPassword(null);
     try {
-      const res = await fetch(`http://localhost:3000/api/admin/users/${manageUser.id}/reset-password`, {
+      const res = await fetch(`${API_BASE}/api/admin/users/${manageUser.id}/reset-password`, {
         method: 'PATCH',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -351,7 +352,7 @@ const AdminDashboard = () => {
     if (!manageUser || !window.confirm("Are you sure you want to delete this user? This cannot be undone.")) return;
     setIsSubmitting(true); setActionFeedback(null);
     try {
-      const res = await fetch(`http://localhost:3000/api/admin/users/${manageUser.id}`, {
+      const res = await fetch(`${API_BASE}/api/admin/users/${manageUser.id}`, {
         method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -367,7 +368,7 @@ const AdminDashboard = () => {
   const handleCreateAnnouncement = async () => {
     setIsSubmitting(true); setActionFeedback(null);
     try {
-      const res = await fetch('http://localhost:3000/api/cms/announcements', {
+      const res = await fetch(`${API_BASE}/api/cms/announcements`, {
         method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(annForm)
       });
@@ -915,7 +916,7 @@ const AdminDashboard = () => {
               </button>
               
               <div style={{ display: 'flex', gap: '10px' }}>
-                <button className="dash-btn-outline" style={{ flex: 1, justifyContent: 'center' }} onClick={() => { setIsBulkModalOpen(false); setActionFeedback(null); setBulkFile(null); }} disabled={isSubmitting}>Cancel</button>
+                <button className="dash-btn-outline" style={{ flex: 1, justifyContent: 'center' }} onClick={() => { setIsBulkModalOpen(null); setActionFeedback(null); setBulkFile(null); }} disabled={isSubmitting}>Cancel</button>
                 <button className="dash-btn-primary" style={{ flex: 1, justifyContent: 'center' }} onClick={handleBulkSubmit} disabled={isSubmitting}>{isSubmitting ? 'Processing...' : 'Upload & Allot'}</button>
               </div>
             </div>

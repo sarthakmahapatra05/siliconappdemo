@@ -5,7 +5,7 @@ import { facultyAdvisorGroups } from '../../db/schema/03_subroles';
 import { eq } from 'drizzle-orm';
 import * as bcrypt from 'bcryptjs';
 import * as jwt from 'jsonwebtoken';
-import { valkey } from '../valkey';
+import { cacheSet } from '../valkey';
 import { jwtMiddleware } from '../middleware/auth';
 
 const authRoutes = new Hono();
@@ -67,7 +67,7 @@ authRoutes.post('/login', async (c) => {
       { expiresIn: '7d' }
     );
 
-    await valkey.set(`auth:role:${user[0].id}`, userRole, 'EX', 7 * 24 * 3600);
+    await cacheSet(`auth:role:${user[0].id}`, userRole, 7 * 24 * 3600);
 
     return c.json({ token, user: { id: user[0].id, role: userRole, username: user[0].username, display_name: user[0].display_name, email: user[0].email } });
   } catch (error: any) {

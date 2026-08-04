@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { API_BASE } from '../../../core/api';
 
 export const ChangePasswordModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) => {
   const [oldPassword, setOldPassword] = useState('');
@@ -16,7 +17,7 @@ export const ChangePasswordModal = ({ isOpen, onClose }: { isOpen: boolean, onCl
     
     try {
       const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-      const res = await fetch('http://localhost:3000/api/auth/change-password', {
+      const res = await fetch(`${API_BASE}/api/auth/change-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

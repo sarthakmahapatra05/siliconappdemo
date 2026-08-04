@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Database, Table as TableIcon, RefreshCw, ChevronLeft, ChevronRight, Upload, AlertTriangle, Save, X } from 'lucide-react';
 import { useAuth } from '../../../core/components/AuthContext';
 import Papa from 'papaparse';
+import { API_BASE } from '../../../core/api';
 
 const DatabaseViewer = () => {
   const [tables, setTables] = useState<string[]>([]);
@@ -39,7 +40,7 @@ const DatabaseViewer = () => {
   const fetchTables = async () => {
     setLoadingTables(true);
     try {
-      const res = await fetch('http://localhost:3000/api/system/db/tables', {
+      const res = await fetch(`${API_BASE}/api/system/db/tables`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (!res.ok) throw new Error('Failed to fetch tables');
@@ -57,7 +58,7 @@ const DatabaseViewer = () => {
     setError('');
     setEditingCell(null);
     try {
-      const res = await fetch(`http://localhost:3000/api/system/db/tables/${tableName}?page=${targetPage}&limit=${limit}`, {
+      const res = await fetch(`${API_BASE}/api/system/db/tables/${tableName}?page=${targetPage}&limit=${limit}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (!res.ok) throw new Error('Failed to fetch table data');
@@ -116,7 +117,7 @@ const DatabaseViewer = () => {
     const pk = getPrimaryKey(row);
     
     try {
-      const res = await fetch(`http://localhost:3000/api/system/db/tables/${selectedTable}`, {
+      const res = await fetch(`${API_BASE}/api/system/db/tables/${selectedTable}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -180,7 +181,7 @@ const DatabaseViewer = () => {
         const mode = window.confirm("Do you want to OVERWRITE the existing data? \n\nClick OK to OVERWRITE (truncate first).\nClick Cancel to APPEND.") ? 'overwrite' : 'append';
         
         setLoadingData(true);
-        const res = await fetch(`http://localhost:3000/api/system/db/tables/${selectedTable}/import`, {
+        const res = await fetch(`${API_BASE}/api/system/db/tables/${selectedTable}/import`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -211,7 +212,7 @@ const DatabaseViewer = () => {
 
     setLoadingData(true);
     try {
-      const res = await fetch('http://localhost:3000/api/system/db/reset', {
+      const res = await fetch(`${API_BASE}/api/system/db/reset`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

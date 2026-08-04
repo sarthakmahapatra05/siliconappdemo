@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Search, Upload, FileText, Download, Trash2, Edit2 } from 'lucide-react';
+import { API_BASE } from '../../../core/api';
 
 
 
@@ -13,7 +14,7 @@ const DocumentsCMS = () => {
 
   const fetchDocs = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/cms/documents', {
+      const res = await fetch(`${API_BASE}/api/cms/documents`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -49,7 +50,7 @@ const DocumentsCMS = () => {
   const handleDelete = async (id: any) => {
     try {
       if (typeof id === 'string' && id !== '') {
-        await fetch(`http://localhost:3000/api/cms/documents/${id}`, {
+        await fetch(`${API_BASE}/api/cms/documents/${id}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -69,7 +70,7 @@ const DocumentsCMS = () => {
 
       if (editingDoc) {
         if (typeof editingDoc.id === 'string' && editingDoc.id !== '') {
-          const res = await fetch(`http://localhost:3000/api/cms/documents/${editingDoc.id}`, {
+          const res = await fetch(`${API_BASE}/api/cms/documents/${editingDoc.id}`, {
             method: 'PUT',
             headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -79,7 +80,7 @@ const DocumentsCMS = () => {
           setDocs(docs.map(d => d.id === editingDoc.id ? { ...editingDoc, ...formData } : d));
         }
       } else {
-        const res = await fetch('http://localhost:3000/api/cms/documents', {
+        const res = await fetch(`${API_BASE}/api/cms/documents`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
