@@ -46,15 +46,20 @@ app.use('*', async (c, next) => {
 /**
  * Normalises one allowlist entry or one incoming Origin so the two are
  * comparable. Values are pasted into a dashboard by hand, so tolerate the
- * usual damage: surrounding quotes, a trailing slash (an Origin header never
- * has one, so a pasted URL with one would never match), and casing.
+ * usual damage: surrounding quotes, casing, a trailing slash, and a path.
+ *
+ * The path case is the one that bites: an Origin header is only
+ * scheme + host + port, so an entry copied from the browser address bar
+ * ("https://app.vercel.app/login") can never match anything, while looking
+ * entirely correct in the dashboard.
  */
 function normaliseOrigin(value: string): string {
-  return value
-    .trim()
-    .replace(/^["']|["']$/g, '')
-    .replace(/\/+$/, '')
-    .toLowerCase();
+  const cleaned = value.trim().replace(/^["']|["']$/g, '').toLowerCase();
+  // Keep scheme + authority, drop any path/query/fragment. Written as a regex
+  // rather than `new URL()` because entries may contain a `*` wildcard label,
+  // which is not a parseable hostname.
+  const match = cleaned.match(/^([a-z][a-z0-9+.-]*:\/\/[^/?#]+)/);
+  return (match ? match[1] : cleaned).replace(/\/+$/, '');
 }
 
 const allowedOrigins = (process.env.CORS_ORIGINS ?? '')
